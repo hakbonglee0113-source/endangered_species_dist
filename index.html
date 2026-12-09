@@ -382,7 +382,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충)  v1.0
    ========================================================= */
-const APP_VER = '1.4.0';
+const APP_VER = '1.4.1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -533,7 +533,7 @@ const SCHEMA = {
       { k: 'thrEff', label: '영향', t: 'radio', opts: EFF },
       { k: 'thrRange', label: '범위', t: 'radio', opts: RANGE }],
     [{ t: 'sec', label: '환경요소 (서식지 평가항목)' },
-      { k: 'rock', label: '암석노출', t: 'radio', opts: ['0%', '<5%', '<25%', '<50%', '≥51%'] },
+      { k: 'rock', label: '암석노출', t: 'radio', opts: ['0%', '<5%', '<25%', '<50%', '≥50%'] },
       { t: 'row', items: [{ k: 'plotArea', label: '조사범위', t: 'number', unit: '㎡' }, { k: 'aspect', label: '방위', t: 'number', unit: '°' }] },
       { t: 'sensor', kind: 'aspect' },
       { k: 'litter', label: '낙엽층 (cm)', t: 'radio', opts: ['0-5', '6-10', '11-30', '31-100', '100이상'] },
@@ -1503,7 +1503,7 @@ fb.addEventListener('click', async e => {
 const round7 = v => Math.round(v * 1e7) / 1e7;
 
 /* ---------- 이전 표기 정정 (레지스트리 1.2.0: ISS-003·ISS-004) — 코드는 같고 화면 표기만 바뀜 ---------- */
-const OLD_LABELS = { countCls: { '50-100': '51-100' }, rock: { '>51%': '≥51%' } };
+const OLD_LABELS = { countCls: { '50-100': '51-100' }, rock: { '>51%': '≥50%', '≥51%': '≥50%' } };
 function fixOldLabels(f) { let ch = false; for (const [k, m] of Object.entries(OLD_LABELS)) if (f && m[f[k]]) { f[k] = m[f[k]]; ch = true; } return ch; }
 async function migrateOldLabels() {   // 저장된 기록의 이전 표기를 한 번 정정 (수정 시각·차수는 바꾸지 않음)
   for (const r of RECS) if (fixOldLabels(r.f)) { if (r.std && REG) r.std = toStd(r).values; try { await DB.put(r); } catch (_) {} }
