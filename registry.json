@@ -36,7 +36,7 @@
    {
     "version": "1.1.0",
     "date": "2026-12-09",
-    "note": "개체수 추정 조사 세트(ES.POP.EST_SETS) 추가 — 사이트 내 공간적으로 이격된 여러 지점의 단위면적당 개체수·단위면적·분포면적을 반복 기록. 추정 개체수는 세트별 추정값의 합. 기존 단일 항목(EST_DENSITY·EST_UNIT_AREA·EST_AREA)은 1번 세트 값으로 유지"
+    "note": "개체수 추정 반복 측정(ES.POP.EST_SETS) 추가 — 분포면적은 1회(ES.POP.EST_AREA), 단위면적당 개체수·단위면적은 사이트 내 공간적으로 이격된 지점마다 반복 기록. 추정 개체수 = 측정별 밀도(단위면적당 개체수÷단위면적)의 평균 × 분포면적. 기존 EST_DENSITY·EST_UNIT_AREA는 1번 측정값으로 유지"
    }
   ]
  },
@@ -2113,7 +2113,7 @@
    "group": "POP",
    "nameKo": "단위면적당 개체수",
    "nameEn": "Individuals per unit area",
-   "definition": "개체수 추정 시 단위면적당 개체수 (1번 조사 세트 값. 전체 세트는 ES.POP.EST_SETS)",
+   "definition": "개체수 추정 시 단위면적당 개체수 (1번 측정값. 전체 반복 측정은 ES.POP.EST_SETS)",
    "dataType": "decimal",
    "key": "estDen",
    "applicability": [
@@ -2139,7 +2139,7 @@
    "group": "POP",
    "nameKo": "단위면적",
    "nameEn": "Unit area",
-   "definition": "개체수 추정 시 단위면적 (1번 조사 세트 값. 전체 세트는 ES.POP.EST_SETS)",
+   "definition": "개체수 추정 시 단위면적 (1번 측정값. 전체 반복 측정은 ES.POP.EST_SETS)",
    "dataType": "decimal",
    "key": "estUnit",
    "applicability": [
@@ -2165,7 +2165,7 @@
    "group": "POP",
    "nameKo": "추정 분포면적",
    "nameEn": "Area for estimation",
-   "definition": "개체수 추정 시 분포면적 (1번 조사 세트 값. 전체 세트는 ES.POP.EST_SETS)",
+   "definition": "개체수 추정 시 분포면적 (사이트당 1회 입력)",
    "dataType": "decimal",
    "key": "estArea",
    "applicability": [
@@ -2189,9 +2189,9 @@
   {
    "id": "ES.POP.EST_SETS",
    "group": "POP",
-   "nameKo": "개체수 추정 조사 세트",
-   "nameEn": "Count estimation plot sets",
-   "definition": "단위면적당 개체수로 개체수를 추정할 때, 사이트 내 공간적으로 이격된 지점별로 기록한 단위면적당 개체수·단위면적·분포면적 세트 (1개 이상)",
+   "nameKo": "단위면적당 개체수 반복 측정",
+   "nameEn": "Repeated density measurements",
+   "definition": "단위면적당 개체수로 개체수를 추정할 때, 사이트 내 공간적으로 이격된 지점마다 반복 측정한 단위면적당 개체수·단위면적 (1회 이상)",
    "dataType": "list",
    "key": "estSets",
    "applicability": [
@@ -2211,23 +2211,16 @@
      "dataType": "decimal",
      "unit": "㎡",
      "min": 0
-    },
-    {
-     "name": "area",
-     "nameKo": "분포면적",
-     "dataType": "decimal",
-     "unit": "㎡",
-     "min": 0
     }
    ],
    "obligation": {
     "plant": "O"
    },
    "formRef": {
-    "plant": "6. 기타사항 > 개체수 추정 시 > 조사 세트"
+    "plant": "6. 기타사항 > 개체수 추정 시 > 측정"
    },
    "formLabel": {
-    "plant": "개체수 추정 조사 세트"
+    "plant": "단위면적당 개체수 반복 측정"
    },
    "sensitivity": "public",
    "status": "candidate",
@@ -2302,7 +2295,7 @@
    "group": "POP",
    "nameKo": "추정 개체수",
    "nameEn": "Estimated count",
-   "definition": "조사 세트별 (단위면적당 개체수 ÷ 단위면적 × 분포면적)의 합",
+   "definition": "반복 측정한 밀도(단위면적당 개체수 ÷ 단위면적)의 평균 × 분포면적",
    "dataType": "decimal",
    "unit": "개체",
    "applicability": [
@@ -2311,7 +2304,7 @@
    "obligation": {
     "plant": "O"
    },
-   "derived": "Σ ES.POP.EST_SETS[den ÷ unit × area]",
+   "derived": "mean(ES.POP.EST_SETS[den ÷ unit]) × ES.POP.EST_AREA",
    "sensitivity": "public",
    "status": "standard",
    "since": "1.0.0"
