@@ -382,7 +382,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충)  v1.0
    ========================================================= */
-const APP_VER = '1.3.0';
+const APP_VER = '1.4.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -533,7 +533,7 @@ const SCHEMA = {
       { k: 'thrEff', label: '영향', t: 'radio', opts: EFF },
       { k: 'thrRange', label: '범위', t: 'radio', opts: RANGE }],
     [{ t: 'sec', label: '환경요소 (서식지 평가항목)' },
-      { k: 'rock', label: '암석노출', t: 'radio', opts: ['0%', '<5%', '<25%', '<50%', '>51%'] },
+      { k: 'rock', label: '암석노출', t: 'radio', opts: ['0%', '<5%', '<25%', '<50%', '≥51%'] },
       { t: 'row', items: [{ k: 'plotArea', label: '조사범위', t: 'number', unit: '㎡' }, { k: 'aspect', label: '방위', t: 'number', unit: '°' }] },
       { t: 'sensor', kind: 'aspect' },
       { k: 'litter', label: '낙엽층 (cm)', t: 'radio', opts: ['0-5', '6-10', '11-30', '31-100', '100이상'] },
@@ -576,7 +576,7 @@ const SCHEMA = {
     [{ t: 'prev' },
       { t: 'sec', label: '개체수' },
       { k: 'count', label: '개체수', t: 'number', unit: '개체' },
-      { k: 'countCls', label: '개체수 구간 (자동 선택)', t: 'radio', opts: ['0', '1-10', '11-50', '50-100', '101 이상'] },
+      { k: 'countCls', label: '개체수 구간 (자동 선택)', t: 'radio', opts: ['0', '1-10', '11-50', '51-100', '101 이상'] },
       { t: 'sec', label: '개체군' },
       { k: 'method', label: '조사방법', t: 'check', opts: ['선조사', '정점조사', '뜰채', '유아등', { v: '함정트랩', x: '먹이' }, '말레이즈트랩', { v: '기타', x: '조사방법' }] },
       { k: 'stage', label: '성장단계', t: 'check', opts: ['알', '유충', '번데기', '성충'] },
@@ -850,7 +850,14 @@ function detailHTML(r) {
     const rows = tab.flatMap(flatFields).map(fd => { const v = fmtVal(fd, r.f); return v ? `<dt>${esc(fd.dl || fd.label)}</dt><dd>${v}</dd>` : ''; }).join('');
     const media = tab.some(fd => fd.t === 'media') ? mediaView(r.f) : '';
     return rows || media ? `<h4>${TABS[r.taxon][ti]}</h4><dl>${rows}</dl>${media}` : '';
-  }).join('') + stdInfoHTML(r);
+  }).join('') + timingHTML(r) + stdInfoHTML(r);
+}
+function timingHTML(r) {
+  const t = timingSummary(r); if (!t) return '';
+  const dt = x => new Date(x).toLocaleString('ko-KR');
+  return `<h4>작성 시간 (자동 기록)</h4><dl>${t.first ? `<dt>작성 시작(＋ 버튼)</dt><dd>${dt(t.first.start)}</dd><dt>최초 저장(저장 버튼)</dt><dd>${dt(t.first.end)}</dd>
+    <dt>최초 작성 소요</dt><dd>${fmtDur(t.first.wallSec)} <span class="hint">(앱 사용 ${fmtDur(t.first.activeSec)}${t.first.resumed ? ` · 이어쓰기 ${t.first.resumed}회` : ''})</span></dd>` : ''}
+    <dt>수정 저장</dt><dd>${t.edits}회 · 누적 앱 사용 ${fmtDur(t.totalActive)}</dd>${t.items != null ? `<dt>입력 항목 수</dt><dd>${t.items}개</dd>` : ''}</dl>`;
 }
 function mediaView(f) {
   let o = ''; if (f.sketch) o += `<div class="lab" style="margin-top:8px">약도</div><img class="sketch-prev" src="${f.sketch}">`;
@@ -961,6 +968,15 @@ function statsBody(L, print) {
   }
   const ins = L.filter(r => r.taxon === 'insect');
   if (ins.length) h += `<div class="card"><h3>곤충 조사방법</h3>${bars(tally(ins, r => r.f.method))}</div>`;
+  const TM = L.map(timingSummary).filter(t => t && t.first);
+  if (TM.length) {
+    const rowsT = [['최초 작성 소요 (경과, 분)', TM.map(t => t.first.wallSec / 60)], ['최초 작성 소요 (앱 사용, 분)', TM.map(t => t.first.activeSec / 60)],
+      ['입력 항목 수', TM.map(t => t.items)], ['분당 입력 항목 수 (앱 사용 기준)', TM.map(t => t.items != null && t.first.activeSec ? t.items / (t.first.activeSec / 60) : null)]]
+      .map(([l, a]) => [l, stat(a)]).filter(x => x[1]);
+    h += `<div class="card"><h3>전자야장 작성 시간</h3><div class="tbl-wrap"><table class="st"><tr><th>항목</th><th>n</th><th>평균</th><th>SD</th><th>중앙값</th><th>최소</th><th>최대</th></tr>${
+      rowsT.map(([l, s]) => `<tr><td>${l}</td><td>${s.n}</td><td>${fx(s.mean)}</td><td>${fx(s.sd)}</td><td>${fx(s.med)}</td><td>${fx(s.min)}</td><td>${fx(s.max)}</td></tr>`).join('')}</table></div>
+      <div class="hint" style="margin-top:6px">＋ 버튼을 누른 시각부터 저장 버튼을 누른 시각까지. 앱 사용 시간은 다른 앱을 쓰거나 화면이 꺼져 있던 시간을 뺀 값입니다. v1.4 이후 새로 작성한 ${TM.length}건 기준 (${L.length - TM.length}건은 기록 없음)</div></div>`;
+  }
   return h;
 }
 function paneStats() {
@@ -1052,12 +1068,16 @@ async function saveFile(blob, name) {
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+function timingCols(r) {
+  const t = timingSummary(r), m = x => x == null ? '' : Math.round(x / 6) / 10, d = x => x ? new Date(x).toLocaleString('ko-KR') : '';
+  return t ? [d(t.first && t.first.start), d(t.first && t.first.end), m(t.first && t.first.wallSec), m(t.first && t.first.activeSec), t.edits, m(t.totalActive), t.items ?? ''] : ['', '', '', '', '', '', ''];
+}
 function exportCSV(taxon) {
   const list = RECS.filter(r => r.taxon === taxon); if (!list.length) return toast('내보낼 자료가 없습니다');
   const fields = []; SCHEMA[taxon].forEach((tab, ti) => tab.flatMap(flatFields).forEach(fd => fields.push([`${ti + 1}.${fd.dl || fd.label}`, fd])));
-  const head = ['분류군', ...fields.map(x => x[0]), '실측위도(십진)', '실측경도(십진)', '사진수', '최종수정'];
+  const head = ['분류군', ...fields.map(x => x[0]), '실측위도(십진)', '실측경도(십진)', '사진수', '최종수정', '작성시작(＋버튼)', '최초저장(저장버튼)', '최초작성 경과(분)', '최초작성 앱사용(분)', '수정 저장 횟수', '누적 앱사용(분)', '입력 항목 수'];
   const q = v => { v = String(v ?? ''); return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
-  const rows = list.map(r => [taxon === 'plant' ? '식물' : '곤충', ...fields.map(([, fd]) => fmtVal(fd, r.f, true)), r.f.lat ?? '', r.f.lon ?? '', (r.f.photos || []).length, new Date(r.updatedAt).toLocaleString('ko-KR')]);
+  const rows = list.map(r => [taxon === 'plant' ? '식물' : '곤충', ...fields.map(([, fd]) => fmtVal(fd, r.f, true)), r.f.lat ?? '', r.f.lon ?? '', (r.f.photos || []).length, new Date(r.updatedAt).toLocaleString('ko-KR'), ...timingCols(r)]);
   const csv = '﻿' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
   saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `현지조사표_${taxon === 'plant' ? '식물' : '곤충'}_${todayStr().replace(/-/g, '')}.csv`);
 }
@@ -1078,6 +1098,7 @@ async function importJSON(e) {
    ========================================================= */
 const DRAFT_KEY = 'es-draft';
 $('#btnAdd').onclick = () => {
+  ADD_AT = Date.now();   // 작성시간 측정 시작점
   const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
   $('#draftBox').innerHTML = d ? `<div class="draft-box"><div><b>작성 중인 야장</b><br>${d.taxon === 'plant' ? '식물' : '곤충'} · ${esc(d.f.species || '종명 미기재')} · ${esc(dotDate(d.f.date))}</div><button class="btn sm" id="dRes">이어쓰기</button><button class="btn sm red" id="dDel">삭제</button></div>` : '';
   if (d) { $('#dRes').onclick = () => openForm(d.taxon, d.id, d); $('#dDel').onclick = () => { localStorage.removeItem(DRAFT_KEY); $('#draftBox').innerHTML = ''; }; }
@@ -1097,7 +1118,10 @@ function openForm(taxon, id, draft) {
   else F = { taxon, id: uid(), isNew: true, tab: 0, dirty: false, serialManual: false,
     f: { date: todayStr(), chiefName: SET.name, chiefOrg: SET.org, asstName: SET.aName, asstOrg: SET.aOrg, sub: [], co: [], photos: [], hab: '' } };
   if (draft) { const p = JSON.parse(localStorage.getItem(DRAFT_KEY + '-m') || 'null'); if (p && p.id === F.id) { F.f.photos = p.photos || []; F.f.sketch = p.sketch; } }
-  F.f.sub ||= []; F.f.co ||= []; F.f.photos ||= []; F.f.hab = habVal(F.f.hab);
+  if (draft && draft.sess) { F.sess = { ...draft.sess, awayAt: null }; F.sess.away += Math.max(0, Date.now() - (draft.sess.seenAt || Date.now())); F.sess.resumed = (F.sess.resumed || 0) + 1; }   // 앱을 닫았던 시간은 '화면에 없던 시간'
+  else F.sess = newSess(ex && !draft ? 'edit' : draft && !draft.isNew ? 'edit' : 'new', !ex && !draft ? ADD_AT : null);
+  ADD_AT = null;
+  F.f.sub ||= []; F.f.co ||= []; F.f.photos ||= []; F.f.hab = habVal(F.f.hab); fixOldLabels(F.f);
   if (taxon === 'plant') {
     const area0 = (F.f.estSets || []).map(x => x && x.area).find(x => !isEmpty(x));   // v1.3 초안(세트별 분포면적) → 단일 분포면적
     if (isEmpty(F.f.estArea) && area0 != null) F.f.estArea = area0;
@@ -1394,7 +1418,7 @@ function changed(k) {
 }
 function saveDraft() {
   if (!F) return; const { photos, sketch, ...rest } = F.f;
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ taxon: F.taxon, id: F.id, isNew: F.isNew, serialManual: F.serialManual, f: rest })); } catch (_) {}
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ taxon: F.taxon, id: F.id, isNew: F.isNew, serialManual: F.serialManual, f: rest, sess: F.sess ? { ...F.sess, seenAt: Date.now() } : null })); } catch (_) {}
   try { localStorage.setItem(DRAFT_KEY + '-m', JSON.stringify({ id: F.id, photos, sketch })); } catch (_) { localStorage.removeItem(DRAFT_KEY + '-m'); }
 }
 function setInput(k, v) { $$(sel(k), $('#fbody')).forEach(el => { if (el.tagName !== 'DIV' && el.value !== String(v ?? '')) el.value = v ?? ''; }); }
@@ -1411,7 +1435,7 @@ function hooks(k) {
   const f = F.f;
   if ((k === 'species' || k === 'date') && !F.serialManual) { f.serial = autoSerial(); setInput('serial', f.serial); }
   if (k === 'serial') F.serialManual = true;
-  if (k === 'count' && F.taxon === 'insect') { const c = num(f.count); f.countCls = c == null ? '' : c === 0 ? '0' : c <= 10 ? '1-10' : c <= 50 ? '11-50' : c <= 100 ? '50-100' : '101 이상'; syncChips('countCls'); }
+  if (k === 'count' && F.taxon === 'insect') { const c = num(f.count); f.countCls = c == null ? '' : c === 0 ? '0' : c <= 10 ? '1-10' : c <= 50 ? '11-50' : c <= 100 ? '51-100' : '101 이상'; syncChips('countCls'); }
   if (k.startsWith('stageN.') && num(getP(k)) > 0) { const s = k.slice(7); f.stage ||= []; if (!f.stage.includes(s)) { f.stage.push(s); syncChips('stage'); } }
   if (F.taxon === 'insect' && THR_CAT[k] && (f[k] || []).length) { f.thrCat ||= []; if (!f.thrCat.includes(THR_CAT[k])) { f.thrCat = f.thrCat.filter(x => x !== '해당사항 없음'); f.thrCat.push(THR_CAT[k]); syncChips('thrCat'); } }
   if (k.startsWith('estSets') || k === 'estArea') { syncEstMirror(); refreshEstCalc(); }
@@ -1477,6 +1501,35 @@ fb.addEventListener('click', async e => {
   if (act === 'slope') measureSlope(b);
 });
 const round7 = v => Math.round(v * 1e7) / 1e7;
+
+/* ---------- 이전 표기 정정 (레지스트리 1.2.0: ISS-003·ISS-004) — 코드는 같고 화면 표기만 바뀜 ---------- */
+const OLD_LABELS = { countCls: { '50-100': '51-100' }, rock: { '>51%': '≥51%' } };
+function fixOldLabels(f) { let ch = false; for (const [k, m] of Object.entries(OLD_LABELS)) if (f && m[f[k]]) { f[k] = m[f[k]]; ch = true; } return ch; }
+async function migrateOldLabels() {   // 저장된 기록의 이전 표기를 한 번 정정 (수정 시각·차수는 바꾸지 않음)
+  for (const r of RECS) if (fixOldLabels(r.f)) { if (r.std && REG) r.std = toStd(r).values; try { await DB.put(r); } catch (_) {} }
+}
+
+/* ---------- 작성시간 기록 (전자야장 효율 증빙용 메타데이터) ----------
+   세션 = ＋ 버튼(새 야장) 또는 수정 열기 ~ 저장 성공한 저장 버튼 누름.
+   경과(wall) = 끝 − 시작, 앱 사용(active) = 경과 − 앱이 화면에 없던 시간 */
+let ADD_AT = null;
+function newSess(kind, start) { return { kind, start: start || Date.now(), away: 0, awayAt: null, tries: 0 }; }
+document.addEventListener('visibilitychange', () => {
+  const s = F && F.sess; if (!s) return;
+  if (document.hidden) s.awayAt = Date.now();
+  else if (s.awayAt) { s.away += Date.now() - s.awayAt; s.awayAt = null; }
+});
+function closeSess(s, end) {
+  const away = s.away + (s.awayAt ? end - s.awayAt : 0), wall = Math.max(0, Math.round((end - s.start) / 1000));
+  return { kind: s.kind, start: s.start, end, wallSec: wall, activeSec: Math.max(0, Math.min(wall, Math.round((end - s.start - away) / 1000))), tries: s.tries, resumed: s.resumed || 0 };
+}
+function timingSummary(r) {
+  const S = (r.timing && r.timing.sessions) || []; if (!S.length) return null;
+  const first = S.find(x => x.kind === 'new');
+  return { first, edits: S.filter(x => x.kind === 'edit').length, totalActive: S.reduce((a, x) => a + (x.activeSec || 0), 0), items: S[S.length - 1].items ?? null };
+}
+const fmtDur = sec => sec == null ? '-' : sec < 60 ? `${sec}초` : `${Math.floor(sec / 60)}분 ${String(sec % 60).padStart(2, '0')}초`;
+function itemCount(std) { return std ? Object.keys(std).filter(k => !k.startsWith('ES.REC.') && !['ES.TAX.SCI_NAME', 'ES.TAX.CODE', 'ES.TAX.ES_GRADE', 'ES.POP.EST_COUNT'].includes(k)).length : null; }
 
 /* ---------- 입력 충돌 경고 ---------- */
 // 식물: '서식 가능 여부'를 체크해 둔 뒤 개체수(0 초과, 소수 포함)를 입력한 경우
@@ -1564,7 +1617,8 @@ const chkBox = res => new Promise(r => {
 
 /* ---------- 저장 ---------- */
 $('#fSave').onclick = async () => {
-  const f = F.f;
+  const f = F.f, pressedAt = Date.now();   // 작성시간: 저장 버튼을 누른 시각 (이후 확인 창에 머문 시간은 제외)
+  if (F.sess) F.sess.tries++;
   if (!f.species || !f.species.trim()) { setTab(0); return toast('조사종명(국명)을 입력하세요'); }
   if (!f.date) { setTab(0); return toast('조사일자를 입력하세요'); }
   if (num(f.lat) == null || num(f.lon) == null) { if (!(await confirmBox('실측 좌표가 없어 지도에 표시되지 않습니다.<br>그대로 저장할까요?', '저장'))) return; }
@@ -1579,8 +1633,10 @@ $('#fSave').onclick = async () => {
   const rec = { id: F.id, taxon: F.taxon, createdAt: old ? old.createdAt : Date.now(), updatedAt: Date.now(), f,
     rev: old ? (old.rev || 1) + 1 : 1, deviceId: (old && old.deviceId) || DEVICE_ID,
     owner: { surveyorId: (old && old.owner && old.owner.surveyorId) || SET.sid || null, name: f.chiefName || null, org: f.chiefOrg || null },
-    sync: { serverId: null, lastSyncedAt: null, ...(os || {}), status: os && os.status === 'synced' ? 'modified' : (os && os.status) || 'local' } };
-  if (REG) { stamp(rec); if (rec.qc.issues.length && !(await qcBox(rec.qc.issues))) return; }
+    sync: { serverId: null, lastSyncedAt: null, ...(os || {}), status: os && os.status === 'synced' ? 'modified' : (os && os.status) || 'local' },
+    timing: { sessions: [...((old && old.timing && old.timing.sessions) || [])] } };
+  if (F.sess) rec.timing.sessions.push(closeSess(F.sess, pressedAt));
+  if (REG) { stamp(rec); const ss = rec.timing.sessions; if (ss.length) { ss[ss.length - 1].items = itemCount(rec.std); stamp(rec); } if (rec.qc.issues.length && !(await qcBox(rec.qc.issues))) return; }
   try { await DB.put(rec); } catch (er) { return toast('저장 실패: 저장공간을 확인하세요'); }
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (_) {}
   if (!SET.name && f.chiefName) { SET.name = f.chiefName; SET.org = f.chiefOrg || ''; saveSet(); updateWatermark(); }
@@ -1860,7 +1916,7 @@ function toStd(rec) {
   if ((v['ES.LOC.LAT_OBS'] == null) !== (v['ES.LOC.LON_OBS'] == null)) add('error', 'ES.LOC.LAT_OBS', '위도·경도 중 하나만 입력됨');
   if (v['ES.EVT.TIME_START'] && v['ES.EVT.TIME_END'] && v['ES.EVT.TIME_END'] < v['ES.EVT.TIME_START']) add('warn', 'ES.EVT.TIME_END', '종료시각이 시작시각보다 이름');
   const sp = speciesLookup(f.species);
-  if (sp) { if (sp.sci) v['ES.TAX.SCI_NAME'] = sp.sci; if (sp.code) v['ES.TAX.CODE'] = sp.code; }
+  if (sp) { if (sp.sci) v['ES.TAX.SCI_NAME'] = sp.sci; if (sp.code) v['ES.TAX.CODE'] = sp.code; if (sp.grade) v['ES.TAX.ES_GRADE'] = sp.grade; }
   else if (f.species && speciesList().length) {
     const near = speciesList().map(s => [s.nameKo, lev(s.nameKo, String(f.species).trim())]).sort((a, b) => a[1] - b[1])[0];
     add('warn', 'ES.TAX.VERNACULAR', near && near[1] <= 2 ? `종 코드표에 없는 국명 — '${near[0]}'의 오기인지 확인` : '종 코드표에 없는 국명 (목록 외 종인지 확인)');
@@ -1870,6 +1926,11 @@ function toStd(rec) {
   Object.assign(v, { 'ES.REC.ID': rec.id, 'ES.REC.CREATED': iso(rec.createdAt), 'ES.REC.MODIFIED': iso(rec.updatedAt), 'ES.REC.REVISION': rec.rev || 1,
     'ES.REC.REGISTRY_VERSION': REG.registry.version, 'ES.REC.DEVICE_ID': rec.deviceId || DEVICE_ID });
   if (rec.owner && rec.owner.surveyorId) v['ES.REC.SURVEYOR_ID'] = rec.owner.surveyorId;
+  const tm = timingSummary(rec);
+  if (tm) {
+    if (tm.first) Object.assign(v, { 'ES.REC.ENTRY_START': iso(tm.first.start), 'ES.REC.ENTRY_SAVED': iso(tm.first.end), 'ES.REC.ENTRY_DURATION': tm.first.wallSec, 'ES.REC.ENTRY_ACTIVE': tm.first.activeSec });
+    Object.assign(v, { 'ES.REC.EDIT_COUNT': tm.edits, 'ES.REC.TOTAL_ACTIVE': tm.totalActive }); if (tm.items != null) v['ES.REC.ITEM_COUNT'] = tm.items;
+  }
   return { values: v, issues: iss };
 }
 function stamp(rec) {
@@ -1897,7 +1958,7 @@ const SYNC = {
 function envelope(r) {
   return { id: r.id, taxon: r.taxon, registryId: r.regId || null, registryVersion: r.rv || null, revision: r.rev || 1,
     createdAt: iso(r.createdAt), updatedAt: iso(r.updatedAt), owner: r.owner || null, deviceId: r.deviceId || DEVICE_ID,
-    sync: r.sync || { status: 'local' }, qc: r.qc ? { errors: r.qc.errors, warns: r.qc.warns, checkedAt: iso(r.qc.at) } : null,
+    sync: r.sync || { status: 'local' }, timing: r.timing || null, qc: r.qc ? { errors: r.qc.errors, warns: r.qc.warns, checkedAt: iso(r.qc.at) } : null,
     values: r.std || (REG ? toStd(r).values : null) };
 }
 function stdPackage(list) {
@@ -2011,6 +2072,7 @@ function regIO() {
       <label class="btn line" style="cursor:pointer">레지스트리 JSON 가져오기 (새 버전 적용)<input type="file" id="rgImp" accept=".json,application/json" hidden></label></div></div>
     <div class="card"><h3>종 코드표 <span class="hint">${sp.length}종 (배포본 ${sp.length - spLoc} · 로컬 ${spLoc})</span></h3><div class="stack">
       <label class="btn line" style="cursor:pointer">종 코드표 CSV 가져오기<input type="file" id="spImp" accept=".csv,text/csv" hidden></label>
+      <button class="btn line" id="spExp">종 코드표 CSV 내보내기</button>
       <button class="btn line" id="spTpl">종 코드표 CSV 양식 받기</button>${spLoc ? '<button class="btn red" id="spDel">로컬 종 코드표 삭제</button>' : ''}</div>
       <div class="hint" style="margin-top:6px">국명·학명·국가생물종코드·분류군·멸종위기등급·이명 열. 가져오면 종명 입력 목록과 오기 검사에 쓰입니다.</div></div>
     <div class="card"><h3>개정 제안 <span class="hint">${proposals().length}건</span></h3>
@@ -2024,7 +2086,7 @@ function regIO() {
     saveFile(new Blob([JSON.stringify(stdPackage(RECS), null, 1)], { type: 'application/json' }), `전자야장_표준패키지_${todayStr().replace(/-/g, '')}.json`); };
   $('#rgDict').onclick = exportDict; $('#rgCl').onclick = exportCodeLists;
   $('#rgJson').onclick = () => saveFile(new Blob([JSON.stringify(REG, null, 1)], { type: 'application/json' }), `registry_v${REG.registry.version}.json`);
-  $('#rgImp').onchange = importRegistry; $('#spImp').onchange = importSpecies; $('#spTpl').onclick = speciesTemplate;
+  $('#rgImp').onchange = importRegistry; $('#spImp').onchange = importSpecies; $('#spTpl').onclick = speciesTemplate; $('#spExp').onclick = exportSpecies;
   if ($('#spDel')) $('#spDel').onclick = async () => { if (await confirmBox('로컬에서 가져온 종 코드표를 삭제할까요?', '삭제', true)) { localStorage.removeItem(SPEC_KEY); paneReg(); } };
   $('#rgProp').onclick = exportProposals;
 }
@@ -2113,6 +2175,12 @@ async function importSpecies(ev) {
   const map = {}; [...(JSON.parse(localStorage.getItem(SPEC_KEY) || '[]')), ...list].forEach(s => map[s.nameKo] = s);
   localStorage.setItem(SPEC_KEY, JSON.stringify(Object.values(map))); paneReg(); toast(`종 코드 ${list.length}건을 가져왔습니다`);
 }
+function exportSpecies() {
+  const L = speciesList(); if (!L.length) return toast('종 코드표가 비어 있습니다');
+  saveFile(csvBlob([['국명', '학명', '국가생물종코드', '분류군', '멸종위기등급', '이명', '멸종위기종 코드', 'NIBR 학명', '과', 'NIBR 정이명', 'NIBR URL', '출처'],
+    ...L.map(s => [s.nameKo, s.sci || '', s.code || '', s.group || '', s.grade || '', (s.synonyms || []).join(';'), s.esCode || '', s.nibrSci || '', s.family || '', s.nibrStatus || '', s.nibrUrl || '', s._src])]),
+    `종코드표_${todayStr().replace(/-/g, '')}.csv`);
+}
 function speciesTemplate() {
   saveFile(csvBlob([['국명', '학명', '국가생물종코드', '분류군', '멸종위기등급', '이명'], ['(예시) 한라송이풀', 'Pedicularis hallaisanensis', '', '식물', '', ''], ['(예시) 붉은점모시나비', 'Parnassius bremeri', '', '곤충', '', '']]), '종코드표_양식.csv');
 }
@@ -2136,7 +2204,7 @@ function stdInfoHTML(r) {
 window.showDetail = showDetail; window.openForm = openForm;
 (async () => {
   initRegistry();
-  try { await DB.open(); await reload(); if (RECS.length) fitAll(); } catch (e) { toast('저장소를 열 수 없습니다: ' + e); }
+  try { await DB.open(); await reload(); if (RECS.some(r => OLD_LABELS.countCls[r.f.countCls] || OLD_LABELS.rock[r.f.rock])) { await migrateOldLabels(); await reload(); } if (RECS.length) fitAll(); } catch (e) { toast('저장소를 열 수 없습니다: ' + e); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   if (!SET.name) setTimeout(() => toast('☰ 메뉴 > 설정·백업에서 조사자 정보를 먼저 입력해 두세요', 3500), 1200);
 })();

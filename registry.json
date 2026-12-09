@@ -4,7 +4,7 @@
   "id": "KR-ES-FIELD-MDR",
   "nameKo": "멸종위기 야생생물 현지조사 전자야장 메타데이터 레지스트리",
   "nameEn": "Endangered Wildlife Field Survey Metadata Registry",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "pilot",
   "issued": "2026-11-06",
   "publisher": "(관리기관 지정 예정)",
@@ -37,6 +37,11 @@
     "version": "1.1.0",
     "date": "2026-12-09",
     "note": "개체수 추정 반복 측정(ES.POP.EST_SETS) 추가 — 분포면적은 1회(ES.POP.EST_AREA), 단위면적당 개체수·단위면적은 사이트 내 공간적으로 이격된 지점마다 반복 기록. 추정 개체수 = 측정별 밀도(단위면적당 개체수÷단위면적)의 평균 × 분포면적. 기존 EST_DENSITY·EST_UNIT_AREA는 1번 측정값으로 유지"
+   },
+   {
+    "version": "1.2.0",
+    "date": "2026-12-09",
+    "note": "곤충 개체수 구간 '50-100'→'51-100'(ISS-003), 식물 암석노출 '>51%'→'≥51%' 표기 정정(ISS-004), 종 코드표 282종 수록 및 멸종위기 등급 요소 추가(ISS-012), 작성시간 메타데이터 요소 7개 추가(ES.REC.ENTRY_* 등)"
    }
   ]
  },
@@ -2269,6 +2274,26 @@
    "since": "1.0.0"
   },
   {
+   "id": "ES.TAX.ES_GRADE",
+   "group": "TAX",
+   "nameKo": "멸종위기 등급",
+   "nameEn": "Endangered species grade",
+   "definition": "종 코드표에서 국명으로 조회한 멸종위기 야생생물 등급 (Ⅰ급/Ⅱ급)",
+   "dataType": "string",
+   "applicability": [
+    "plant",
+    "insect"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O"
+   },
+   "derived": "종 코드표 조회(ES.TAX.VERNACULAR)",
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.2.0"
+  },
+  {
    "id": "ES.REC.TAXON_GROUP",
    "group": "REC",
    "nameKo": "조사 분류군",
@@ -2450,6 +2475,149 @@
    "sensitivity": "personal",
    "status": "standard",
    "since": "1.0.0"
+  },
+  {
+   "id": "ES.REC.ENTRY_START",
+   "group": "REC",
+   "nameKo": "최초 작성 시작 시각",
+   "nameEn": "Entry started at",
+   "definition": "첫 화면에서 ＋(새 야장) 버튼을 누른 시각 (ISO 8601, UTC). 작성 효율 비교용",
+   "dataType": "datetime",
+   "applicability": [
+    "plant",
+    "insect"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.2.0"
+  },
+  {
+   "id": "ES.REC.ENTRY_SAVED",
+   "group": "REC",
+   "nameKo": "최초 저장 버튼 시각",
+   "nameEn": "Entry save pressed at",
+   "definition": "최초 작성 중 저장에 성공한 저장 버튼을 누른 시각 (ISO 8601, UTC). 입력 확인·검증 창에 머문 시간은 제외",
+   "dataType": "datetime",
+   "applicability": [
+    "plant",
+    "insect"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.2.0"
+  },
+  {
+   "id": "ES.REC.ENTRY_DURATION",
+   "group": "REC",
+   "nameKo": "최초 작성 소요시간(경과)",
+   "nameEn": "Entry elapsed time",
+   "definition": "ES.REC.ENTRY_START부터 ES.REC.ENTRY_SAVED까지 경과 시간(초). 앱을 닫거나 다른 앱을 쓴 시간 포함",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O"
+   },
+   "system": true,
+   "unit": "s",
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.2.0"
+  },
+  {
+   "id": "ES.REC.ENTRY_ACTIVE",
+   "group": "REC",
+   "nameKo": "최초 작성 소요시간(앱 사용)",
+   "nameEn": "Entry active time",
+   "definition": "최초 작성 경과 시간에서 앱이 화면에 없던 시간(백그라운드·화면 꺼짐·앱 종료 후 이어쓰기 전)을 뺀 시간(초)",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O"
+   },
+   "system": true,
+   "unit": "s",
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.2.0"
+  },
+  {
+   "id": "ES.REC.EDIT_COUNT",
+   "group": "REC",
+   "nameKo": "수정 저장 횟수",
+   "nameEn": "Edit sessions",
+   "definition": "최초 작성 이후 기록을 열어 수정·저장한 횟수",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.2.0"
+  },
+  {
+   "id": "ES.REC.TOTAL_ACTIVE",
+   "group": "REC",
+   "nameKo": "누적 작성시간(앱 사용)",
+   "nameEn": "Total active time",
+   "definition": "최초 작성과 모든 수정 세션의 앱 사용 시간 합계(초)",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O"
+   },
+   "system": true,
+   "unit": "s",
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.2.0"
+  },
+  {
+   "id": "ES.REC.ITEM_COUNT",
+   "group": "REC",
+   "nameKo": "입력 항목 수",
+   "nameEn": "Filled element count",
+   "definition": "마지막 저장 시점에 값이 있는 표준 데이터 요소 수 (기록 관리·자동 산출 요소 제외). 단위 시간당 입력량 산출용",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.2.0"
   }
  ],
  "codeLists": [
@@ -2939,12 +3107,16 @@
     },
     {
      "code": "CC-04",
-     "labelKo": "50-100",
+     "labelKo": "51-100",
      "applicability": [
       "insect"
      ],
      "status": "standard",
-     "since": "1.0.0"
+     "since": "1.0.0",
+     "aliases": [
+      "50-100"
+     ],
+     "note": "1.2.0에서 '50-100'을 '51-100'으로 정정 (경계 중복 해소). 이전 표기는 별칭으로 인식"
     },
     {
      "code": "CC-05",
@@ -5429,12 +5601,16 @@
     },
     {
      "code": "RK-05",
-     "labelKo": ">51%",
+     "labelKo": "≥51%",
      "applicability": [
       "plant"
      ],
      "status": "standard",
-     "since": "1.0.0"
+     "since": "1.0.0",
+     "aliases": [
+      ">51%"
+     ],
+     "note": "1.2.0에서 '>51%'를 '≥51%'로 표기 정정. 이전 표기는 별칭으로 인식"
     }
    ]
   },
@@ -5673,7 +5849,3030 @@
    ]
   }
  ],
- "species": [],
+ "species": [
+  {
+   "esCode": "ES-MA-1-001",
+   "nameKo": "늑대",
+   "sci": "Canis lupus coreanus",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-002",
+   "nameKo": "대륙사슴",
+   "sci": "Cervus nippon hortulorum",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-003",
+   "nameKo": "무산쇠족제비",
+   "sci": "Mustela nivalis",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-004",
+   "nameKo": "물범",
+   "sci": "Phoca largha",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-005",
+   "nameKo": "반달가슴곰",
+   "sci": "Ursus thibetanus ussuricus",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-006",
+   "nameKo": "붉은박쥐",
+   "sci": "Myotis rufoniger",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-007",
+   "nameKo": "사향노루",
+   "sci": "Moschus moschiferus",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-008",
+   "nameKo": "산양",
+   "sci": "Naemorhedus caudatus",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-009",
+   "nameKo": "수달",
+   "sci": "Lutra lutra",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-010",
+   "nameKo": "스라소니",
+   "sci": "Lynx lynx",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-011",
+   "nameKo": "여우",
+   "sci": "Vulpes vulpes peculiosa",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-012",
+   "nameKo": "작은관코박쥐",
+   "sci": "Murina ussuriensis",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-013",
+   "nameKo": "표범",
+   "sci": "Panthera pardus orientalis",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-1-014",
+   "nameKo": "호랑이",
+   "sci": "Panthera tigris altaica",
+   "group": "포유류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-2-001",
+   "nameKo": "담비",
+   "sci": "Martes flavigula",
+   "group": "포유류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-2-002",
+   "nameKo": "물개",
+   "sci": "Callorhinus ursinus",
+   "group": "포유류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-2-003",
+   "nameKo": "삵",
+   "sci": "Prionailurus bengalensis",
+   "group": "포유류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-2-004",
+   "nameKo": "큰바다사자",
+   "sci": "Eumetopias jubatus",
+   "group": "포유류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-2-005",
+   "nameKo": "토끼박쥐",
+   "sci": "Plecotus ognevi",
+   "group": "포유류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-MA-2-006",
+   "nameKo": "하늘다람쥐",
+   "sci": "Pteromys volans aluco",
+   "group": "포유류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-001",
+   "nameKo": "검독수리",
+   "sci": "Aquila chrysaetos",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-002",
+   "nameKo": "고니",
+   "sci": "Cygnus columbianus",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-003",
+   "nameKo": "넓적부리도요",
+   "sci": "Eurynorhynchus pygmeus",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-004",
+   "nameKo": "노랑부리백로",
+   "sci": "Egretta eulophotes",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-005",
+   "nameKo": "느시",
+   "sci": "Otis tarda",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-006",
+   "nameKo": "두루미",
+   "sci": "Grus japonensis",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-007",
+   "nameKo": "먹황새",
+   "sci": "Ciconia nigra",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-008",
+   "nameKo": "뿔제비갈매기",
+   "sci": "Thalasseus bernsteini",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-009",
+   "nameKo": "저어새",
+   "sci": "Platalea minor",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-010",
+   "nameKo": "참수리",
+   "sci": "Haliaeetus pelagicus",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-011",
+   "nameKo": "청다리도요사촌",
+   "sci": "Tringa guttifer",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-012",
+   "nameKo": "크낙새",
+   "sci": "Dryocopus javensis",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-013",
+   "nameKo": "호사비오리",
+   "sci": "Mergus squamatus",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-014",
+   "nameKo": "혹고니",
+   "sci": "Cygnus olor",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-015",
+   "nameKo": "황새",
+   "sci": "Ciconia boyciana",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-1-016",
+   "nameKo": "흰꼬리수리",
+   "sci": "Haliaeetus albicilla",
+   "group": "조류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-001",
+   "nameKo": "개리",
+   "sci": "Anser cygnoides",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-002",
+   "nameKo": "검은머리갈매기",
+   "sci": "Larus saundersi",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-003",
+   "nameKo": "검은머리물떼새",
+   "sci": "Haematopus ostralegus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-004",
+   "nameKo": "검은머리촉새",
+   "sci": "Emberiza aureola",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-005",
+   "nameKo": "검은목두루미",
+   "sci": "Grus grus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-006",
+   "nameKo": "고대갈매기",
+   "sci": "Larus relictus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-007",
+   "nameKo": "긴꼬리딱새",
+   "sci": "Terpsiphone atrocaudata",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-008",
+   "nameKo": "긴점박이올빼미",
+   "sci": "Strix uralensis",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-009",
+   "nameKo": "까막딱다구리",
+   "sci": "Dryocopus martius",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-010",
+   "nameKo": "노랑부리저어새",
+   "sci": "Platalea leucorodia",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-011",
+   "nameKo": "독수리",
+   "sci": "Aegypius monachus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-012",
+   "nameKo": "따오기",
+   "sci": "Nipponia nippon",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-013",
+   "nameKo": "뜸부기",
+   "sci": "Gallicrex cinerea",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-014",
+   "nameKo": "매",
+   "sci": "Falco peregrinus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-015",
+   "nameKo": "무당새",
+   "sci": "Emberiza sulphurata",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-016",
+   "nameKo": "물수리",
+   "sci": "Pandion haliaetus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-017",
+   "nameKo": "벌매",
+   "sci": "Pernis ptilorhynchus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-018",
+   "nameKo": "붉은가슴흰죽지",
+   "sci": "Aythya baeri",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-019",
+   "nameKo": "붉은배새매",
+   "sci": "Accipiter soloensis",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-020",
+   "nameKo": "붉은어깨도요",
+   "sci": "Calidris tenuirostris",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-021",
+   "nameKo": "붉은해오라기",
+   "sci": "Gorsachius goisagi",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-022",
+   "nameKo": "뿔쇠오리",
+   "sci": "Synthliboramphus wumizusume",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-023",
+   "nameKo": "뿔종다리",
+   "sci": "Galerida cristata",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-024",
+   "nameKo": "새매",
+   "sci": "Accipiter nisus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-025",
+   "nameKo": "새호리기",
+   "sci": "Falco subbuteo",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-026",
+   "nameKo": "섬개개비",
+   "sci": "Locustella pleskei",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-027",
+   "nameKo": "솔개",
+   "sci": "Milvus migrans",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-028",
+   "nameKo": "쇠검은머리쑥새",
+   "sci": "Emberiza yessoensis",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-029",
+   "nameKo": "쇠제비갈매기",
+   "sci": "Sterna albifrons",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-030",
+   "nameKo": "수리부엉이",
+   "sci": "Bubo bubo",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-031",
+   "nameKo": "시베리아흰두루미",
+   "sci": "Grus leucogeranus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-032",
+   "nameKo": "알락개구리매",
+   "sci": "Circus melanoleucos",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-033",
+   "nameKo": "알락꼬리마도요",
+   "sci": "Numenius madagascariensis",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-034",
+   "nameKo": "양비둘기",
+   "sci": "Columba rupestris",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-035",
+   "nameKo": "올빼미",
+   "sci": "Strix aluco",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-036",
+   "nameKo": "재두루미",
+   "sci": "Grus vipio",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-037",
+   "nameKo": "잿빛개구리매",
+   "sci": "Circus cyaneus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-038",
+   "nameKo": "조롱이",
+   "sci": "Accipiter gularis",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-039",
+   "nameKo": "참매",
+   "sci": "Accipiter gentilis",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-040",
+   "nameKo": "청호반새",
+   "sci": "Halcyon pileata",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-041",
+   "nameKo": "큰고니",
+   "sci": "Cygnus cygnus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-042",
+   "nameKo": "큰기러기",
+   "sci": "Anser fabalis",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-043",
+   "nameKo": "큰덤불해오라기",
+   "sci": "Ixobrychus eurhythmus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-044",
+   "nameKo": "큰뒷부리도요",
+   "sci": "Limosa lapponica",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-045",
+   "nameKo": "큰말똥가리",
+   "sci": "Buteo hemilasius",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-046",
+   "nameKo": "팔색조",
+   "sci": "Pitta nympha",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-047",
+   "nameKo": "항라머리검독수리",
+   "sci": "Aquila clanga",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-048",
+   "nameKo": "흑기러기",
+   "sci": "Branta bernicla",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-049",
+   "nameKo": "흑두루미",
+   "sci": "Grus monacha",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-050",
+   "nameKo": "흑비둘기",
+   "sci": "Columba janthina",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-051",
+   "nameKo": "흰목물떼새",
+   "sci": "Charadrius placidus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-052",
+   "nameKo": "흰이마기러기",
+   "sci": "Anser erythropus",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AV-2-053",
+   "nameKo": "흰죽지수리",
+   "sci": "Aquila heliaca",
+   "group": "조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-HE-1-001",
+   "nameKo": "비바리뱀",
+   "sci": "Sibynophis chinensis",
+   "group": "양서류·파충류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-HE-1-002",
+   "nameKo": "수원청개구리",
+   "sci": "Dryophytes suweonensis",
+   "group": "양서류·파충류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-HE-2-001",
+   "nameKo": "고리도롱뇽",
+   "sci": "Hynobius yangi",
+   "group": "양서류·파충류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-HE-2-002",
+   "nameKo": "구렁이",
+   "sci": "Elaphe schrenckii",
+   "group": "양서류·파충류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-HE-2-003",
+   "nameKo": "금개구리",
+   "sci": "Pelophylax chosenicus",
+   "group": "양서류·파충류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-HE-2-004",
+   "nameKo": "남생이",
+   "sci": "Mauremys reevesii",
+   "group": "양서류·파충류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-HE-2-005",
+   "nameKo": "맹꽁이",
+   "sci": "Kaloula borealis",
+   "group": "양서류·파충류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-HE-2-006",
+   "nameKo": "표범장지뱀",
+   "sci": "Eremias argus",
+   "group": "양서류·파충류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-001",
+   "nameKo": "감돌고기",
+   "sci": "Pseudopungtungia nigra",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-002",
+   "nameKo": "꼬치동자개",
+   "sci": "Pseudobagrus brevicorpus",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-003",
+   "nameKo": "남방동사리",
+   "sci": "Odontobutis obscura",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-004",
+   "nameKo": "모래주사",
+   "sci": "Microphysogobio koreensis",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-005",
+   "nameKo": "미호종개",
+   "sci": "Cobitis choii",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-006",
+   "nameKo": "얼룩새코미꾸리",
+   "sci": "Koreocobitis naktongensis",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-007",
+   "nameKo": "여울마자",
+   "sci": "Microphysogobio rapidus",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-008",
+   "nameKo": "임실납자루",
+   "sci": "Acheilognathus somjinensis",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-009",
+   "nameKo": "좀수수치",
+   "sci": "Kichulchoia brevifasciata",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-010",
+   "nameKo": "퉁사리",
+   "sci": "Liobagrus obesus",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-1-011",
+   "nameKo": "흰수마자",
+   "sci": "Gobiobotia nakdongensis",
+   "group": "어류",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-001",
+   "nameKo": "가는돌고기",
+   "sci": "Pseudopungtungia tenuicorpa",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-002",
+   "nameKo": "가시고기",
+   "sci": "Pungitius sinensis",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-003",
+   "nameKo": "꺽저기",
+   "sci": "Coreoperca kawamebari",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-004",
+   "nameKo": "꾸구리",
+   "sci": "Gobiobotia macrocephala",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-005",
+   "nameKo": "다묵장어",
+   "sci": "Lethenteron reissneri",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-006",
+   "nameKo": "돌상어",
+   "sci": "Gobiobotia brevibarba",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-007",
+   "nameKo": "둑중개",
+   "sci": "Cottus koreanus",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-008",
+   "nameKo": "묵납자루",
+   "sci": "Acheilognathus signifer",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-009",
+   "nameKo": "버들가지",
+   "sci": "Rhynchocypris semotilus",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-010",
+   "nameKo": "부안종개",
+   "sci": "Iksookimia pumila",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-011",
+   "nameKo": "새미",
+   "sci": "Ladislavia taczanowskii",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-012",
+   "nameKo": "어름치",
+   "sci": "Hemibarbus mylodon",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-013",
+   "nameKo": "연준모치",
+   "sci": "Phoxinus phoxinus",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-014",
+   "nameKo": "열목어",
+   "sci": "Brachymystax lenok tsinlingensis",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-015",
+   "nameKo": "칠성장어",
+   "sci": "Lethenteron japonicus",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-016",
+   "nameKo": "큰줄납자루",
+   "sci": "Acheilognathus majusculus",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-017",
+   "nameKo": "한강납줄개",
+   "sci": "Rhodeus pseudosericeus",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PI-2-018",
+   "nameKo": "한둑중개",
+   "sci": "Cottus hangiongensis",
+   "group": "어류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IN-1-001",
+   "nameKo": "닻무늬길앞잡이",
+   "sci": "Cicindela (Abroscelis) anchoralis",
+   "group": "곤충류",
+   "grade": "Ⅰ급",
+   "code": "120000137736",
+   "synonyms": [],
+   "nibrSci": "Abroscelis anchoralis (Chevrolat, 1845)",
+   "family": "딱정벌레과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000137736"
+  },
+  {
+   "esCode": "ES-IN-1-002",
+   "nameKo": "붉은점모시나비",
+   "sci": "Parnassius bremeri",
+   "group": "곤충류",
+   "grade": "Ⅰ급",
+   "code": "120000035922",
+   "synonyms": [],
+   "nibrSci": "Parnassius bremeri Bremer, 1864",
+   "family": "호랑나비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000035922"
+  },
+  {
+   "esCode": "ES-IN-1-003",
+   "nameKo": "비단벌레",
+   "sci": "Chrysochroa (Chrysochroa) coreana",
+   "group": "곤충류",
+   "grade": "Ⅰ급",
+   "code": "120000212953",
+   "synonyms": [],
+   "nibrSci": "Chrysochroa (Chrysochroa) coreana Han and Park, 2012",
+   "family": "비단벌레과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000212953"
+  },
+  {
+   "esCode": "ES-IN-1-004",
+   "nameKo": "산굴뚝나비",
+   "sci": "Hipparchia autonoe",
+   "group": "곤충류",
+   "grade": "Ⅰ급",
+   "code": "120000035769",
+   "synonyms": [],
+   "nibrSci": "Hipparchia autonoe (Esper, 1783)",
+   "family": "네발나비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000035769"
+  },
+  {
+   "esCode": "ES-IN-1-005",
+   "nameKo": "상제나비",
+   "sci": "Aporia crataegi",
+   "group": "곤충류",
+   "grade": "Ⅰ급",
+   "code": "120000035935",
+   "synonyms": [],
+   "nibrSci": "Aporia crataegi (Linnaeus, 1758)",
+   "family": "흰나비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000035935"
+  },
+  {
+   "esCode": "ES-IN-1-006",
+   "nameKo": "수염풍뎅이",
+   "sci": "Polyphylla laticollis manchurica",
+   "group": "곤충류",
+   "grade": "Ⅰ급",
+   "code": "120000018126",
+   "synonyms": [],
+   "nibrSci": "Polyphylla laticollis manchurica Semenov, 1900",
+   "family": "풍뎅이과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000018126"
+  },
+  {
+   "esCode": "ES-IN-1-007",
+   "nameKo": "장수하늘소",
+   "sci": "Callipogon (Eoxenus) relictus",
+   "group": "곤충류",
+   "grade": "Ⅰ급",
+   "code": "120000102871",
+   "synonyms": [],
+   "nibrSci": "Callipogon (Eoxenus) relictus Semenov, 1899",
+   "family": "하늘소과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000102871"
+  },
+  {
+   "esCode": "ES-IN-1-008",
+   "nameKo": "큰홍띠점박이푸른부전나비",
+   "sci": "Sinia divina",
+   "group": "곤충류",
+   "grade": "Ⅰ급",
+   "code": "120000034474",
+   "synonyms": [],
+   "nibrSci": "Sinia divina (Fixsen, 1887)",
+   "family": "부전나비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000034474"
+  },
+  {
+   "esCode": "ES-IN-2-001",
+   "nameKo": "깊은산부전나비",
+   "sci": "Protantigius superans",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000034456",
+   "synonyms": [],
+   "nibrSci": "Protantigius superans (Oberthür, 1914)",
+   "family": "부전나비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000034456"
+  },
+  {
+   "esCode": "ES-IN-2-002",
+   "nameKo": "노란잔산잠자리",
+   "sci": "Macromia daimoji",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000037438",
+   "synonyms": [],
+   "nibrSci": "Macromia daimoji Okumura, 1949",
+   "family": "잔산잠자리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000037438"
+  },
+  {
+   "esCode": "ES-IN-2-003",
+   "nameKo": "대모잠자리",
+   "sci": "Libellula angelina",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000037391",
+   "synonyms": [],
+   "nibrSci": "Libellula angelina Selys, 1883",
+   "family": "잠자리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000037391"
+  },
+  {
+   "esCode": "ES-IN-2-004",
+   "nameKo": "두점박이사슴벌레",
+   "sci": "Prosopocoilus astacoides blanchardi",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000017745",
+   "synonyms": [],
+   "nibrSci": "Prosopocoilus astacoides blanchardi (Parry, 1873)",
+   "family": "사슴벌레과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000017745"
+  },
+  {
+   "esCode": "ES-IN-2-005",
+   "nameKo": "뚱보주름메뚜기",
+   "sci": "Haplotropis brunneriana",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000037672",
+   "synonyms": [],
+   "nibrSci": "Haplotropis brunneriana Saussure, 1888",
+   "family": "주름메뚜기과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000037672"
+  },
+  {
+   "esCode": "ES-IN-2-006",
+   "nameKo": "멋조롱박딱정벌레",
+   "sci": "Acoptolabrus mirabilissimus mirabilissimus",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000014255",
+   "synonyms": [],
+   "nibrSci": "Acoptolabrus mirabilissimus mirabilissimus (Ishikawa and Deuve, 1982)",
+   "family": "딱정벌레과",
+   "nibrStatus": "이명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000014255"
+  },
+  {
+   "esCode": "ES-IN-2-007",
+   "nameKo": "물방개",
+   "sci": "Cybister (Cybister) chinensis",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000017015",
+   "synonyms": [],
+   "nibrSci": "Cybister (Cybister) chinensis Motschulsky, 1854",
+   "family": "물방개과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000017015"
+  },
+  {
+   "esCode": "ES-IN-2-008",
+   "nameKo": "물장군",
+   "sci": "Lethocerus deyrolli",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000525839",
+   "synonyms": [],
+   "nibrSci": "Kirkaldyia deyrolli (Vuillefroy, 1864)",
+   "family": "물장군과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000525839"
+  },
+  {
+   "esCode": "ES-IN-2-009",
+   "nameKo": "불나방",
+   "sci": "Arctia caja",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000032374",
+   "synonyms": [],
+   "nibrSci": "Arctia caja (Linnaeus, 1758)",
+   "family": "태극나방과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000032374"
+  },
+  {
+   "esCode": "ES-IN-2-010",
+   "nameKo": "소똥구리",
+   "sci": "Gymnopleurus (Gymnopleurus) mopsus",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000212951",
+   "synonyms": [],
+   "nibrSci": "Gymnopleurus (Gymnopleurus) mopsus (Pallas, 1781)",
+   "family": "풍뎅이과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000212951"
+  },
+  {
+   "esCode": "ES-IN-2-011",
+   "nameKo": "쌍꼬리부전나비",
+   "sci": "Cigaritis takanonis",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000034404",
+   "synonyms": [],
+   "nibrSci": "Cigaritis takanonis (Matsumura, 1906)",
+   "family": "부전나비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000034404"
+  },
+  {
+   "esCode": "ES-IN-2-012",
+   "nameKo": "애기뿔소똥구리",
+   "sci": "Copris (Copris) tripartitus",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000212952",
+   "synonyms": [],
+   "nibrSci": "Copris (Copris) tripartitus Waterhouse, 1875",
+   "family": "풍뎅이과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000212952"
+  },
+  {
+   "esCode": "ES-IN-2-013",
+   "nameKo": "여름어리표범나비",
+   "sci": "Mellicta ambigua",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000035809",
+   "synonyms": [],
+   "nibrSci": "Mellicta ambigua (Ménétriès, 1859)",
+   "family": "네발나비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000035809"
+  },
+  {
+   "esCode": "ES-IN-2-014",
+   "nameKo": "왕은점표범나비",
+   "sci": "Argynnis nerippe",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000121401",
+   "synonyms": [],
+   "nibrSci": "Argynnis nerippe C. Felder and R. Felder, 1862",
+   "family": "네발나비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000121401"
+  },
+  {
+   "esCode": "ES-IN-2-015",
+   "nameKo": "윤조롱박딱정벌레",
+   "sci": "Acoptolabrus leechi yooni",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000014250",
+   "synonyms": [],
+   "nibrSci": "Acoptolabrus leechi yooni Deuve, 1990",
+   "family": "딱정벌레과",
+   "nibrStatus": "이명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000014250"
+  },
+  {
+   "esCode": "ES-IN-2-016",
+   "nameKo": "은줄팔랑나비",
+   "sci": "Leptalina unicolor",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000034221",
+   "synonyms": [],
+   "nibrSci": "Leptalina unicolor (Bremer and Grey, 1852)",
+   "family": "팔랑나비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000034221"
+  },
+  {
+   "esCode": "ES-IN-2-017",
+   "nameKo": "참호박뒤영벌",
+   "sci": "Bombus (Megabombus) koreanus",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000027403",
+   "synonyms": [],
+   "nibrSci": "Bombus (Megabombus) koreanus (Skorikov, 1933)",
+   "family": "꿀벌과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000027403"
+  },
+  {
+   "esCode": "ES-IN-2-018",
+   "nameKo": "창언조롱박딱정벌레",
+   "sci": "Acoptolabrus changeonleei",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000014235",
+   "synonyms": [],
+   "nibrSci": "Acoptolabrus changeonleei (Ishikawa and Kim, 1983)",
+   "family": "딱정벌레과",
+   "nibrStatus": "이명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000014235"
+  },
+  {
+   "esCode": "ES-IN-2-019",
+   "nameKo": "큰자색호랑꽃무지",
+   "sci": "Osmoderma caeleste",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000213112",
+   "synonyms": [],
+   "nibrSci": "Osmoderma caeleste (Gusakov, 2002)",
+   "family": "풍뎅이과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000213112"
+  },
+  {
+   "esCode": "ES-IN-2-020",
+   "nameKo": "한국꼬마잠자리",
+   "sci": "Nannophya koreana",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000236048",
+   "synonyms": [],
+   "nibrSci": "Nannophya koreana Bae, 2020",
+   "family": "잠자리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000236048"
+  },
+  {
+   "esCode": "ES-IN-2-021",
+   "nameKo": "홍줄나비",
+   "sci": "Chalinga pratti",
+   "group": "곤충류",
+   "grade": "Ⅱ급",
+   "code": "120000212310",
+   "synonyms": [],
+   "nibrSci": "Chalinga pratti (Leech, 1890)",
+   "family": "네발나비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000212310"
+  },
+  {
+   "esCode": "ES-IV-1-001",
+   "nameKo": "귀이빨대칭이",
+   "sci": "Cristaria plicata",
+   "group": "무척추동물",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-1-002",
+   "nameKo": "나팔고둥",
+   "sci": "Charonia lampas",
+   "group": "무척추동물",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-1-003",
+   "nameKo": "남방방게",
+   "sci": "Pseudohelice subquadrata",
+   "group": "무척추동물",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-1-004",
+   "nameKo": "두드럭조개",
+   "sci": "Aculamprotula coreana",
+   "group": "무척추동물",
+   "grade": "Ⅰ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-001",
+   "nameKo": "갯게",
+   "sci": "Chasmagnathus convexus",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-002",
+   "nameKo": "거제외줄달팽이",
+   "sci": "Satsuma myomphala",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-003",
+   "nameKo": "검붉은수지맨드라미",
+   "sci": "Dendronephthya suensoni",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-004",
+   "nameKo": "금빛나팔돌산호",
+   "sci": "Tubastraea coccinea",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-005",
+   "nameKo": "기수갈고둥",
+   "sci": "Clithon retropictum",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-006",
+   "nameKo": "깃산호",
+   "sci": "Plumarella spinosa",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-007",
+   "nameKo": "대추귀고둥",
+   "sci": "Ellobium chinense",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-008",
+   "nameKo": "둔한진총산호",
+   "sci": "Euplexaura crassa",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-009",
+   "nameKo": "망상맵시산호",
+   "sci": "Echinogorgia reticulata",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-010",
+   "nameKo": "물거미",
+   "sci": "Argyroneta aquatica",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-011",
+   "nameKo": "밤수지맨드라미",
+   "sci": "Dendronephthya castanea",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-012",
+   "nameKo": "별혹산호",
+   "sci": "Ellisella ceratophyta",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-013",
+   "nameKo": "붉은발말똥게",
+   "sci": "Sesarmops intermedius",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-014",
+   "nameKo": "선침거미불가사리",
+   "sci": "Ophiacantha linea",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-015",
+   "nameKo": "연수지맨드라미",
+   "sci": "Dendronephthya mollis",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-016",
+   "nameKo": "염주알다슬기",
+   "sci": "Koreanomelania nodifila",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-017",
+   "nameKo": "울릉도달팽이",
+   "sci": "Karaftohelix adamsi",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-018",
+   "nameKo": "유착나무돌산호",
+   "sci": "Dendrophyllia cribrosa",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-019",
+   "nameKo": "의염통성게",
+   "sci": "Nacospatangus alta",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-020",
+   "nameKo": "자색수지맨드라미",
+   "sci": "Dendronephthya putteri",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-021",
+   "nameKo": "잔가지나무돌산호",
+   "sci": "Dendrophyllia ijimai",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-022",
+   "nameKo": "착생깃산호",
+   "sci": "Plumarella adhaerens",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-023",
+   "nameKo": "참달팽이",
+   "sci": "Koreanohadra koreana",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-024",
+   "nameKo": "측맵시산호",
+   "sci": "Echinogorgia complexa",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-025",
+   "nameKo": "칼세오리옆새우",
+   "sci": "Gammarus zeongogensis",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-026",
+   "nameKo": "해송",
+   "sci": "Myriopathes japonica",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-027",
+   "nameKo": "흰발농게",
+   "sci": "Austruca lactea",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-IV-2-028",
+   "nameKo": "흰수지맨드라미",
+   "sci": "Dendronephthya alba",
+   "group": "무척추동물",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-PL-1-001",
+   "nameKo": "광릉요강꽃",
+   "sci": "Cypripedium japonicum",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000065524",
+   "synonyms": [],
+   "nibrSci": "Cypripedium japonicum Thunb.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065524"
+  },
+  {
+   "esCode": "ES-PL-1-002",
+   "nameKo": "금자란",
+   "sci": "Gastrochilus fuscopunctatus",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000065544",
+   "synonyms": [],
+   "nibrSci": "Gastrochilus fuscopunctatus (Hayata)Hayata",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065544"
+  },
+  {
+   "esCode": "ES-PL-1-003",
+   "nameKo": "나도풍란",
+   "sci": "Sedirea japonica",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000528383",
+   "synonyms": [],
+   "nibrSci": "Phalaenopsis japonica (Rchb.f.)Kocyan & Schuit.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000528383"
+  },
+  {
+   "esCode": "ES-PL-1-004",
+   "nameKo": "만년콩",
+   "sci": "Euchresta japonica",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000062045",
+   "synonyms": [],
+   "nibrSci": "Euchresta japonica Hook. f. ex Regel",
+   "family": "콩과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000062045"
+  },
+  {
+   "esCode": "ES-PL-1-005",
+   "nameKo": "비자란",
+   "sci": "Thrixspermum japonicum",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000065628",
+   "synonyms": [],
+   "nibrSci": "Thrixspermum japonicum (Miq.)Rchb. f.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065628"
+  },
+  {
+   "esCode": "ES-PL-1-006",
+   "nameKo": "암매",
+   "sci": "Diapensia lapponica var. obovata",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000061446",
+   "synonyms": [],
+   "nibrSci": "Diapensia lapponica var. obovata F. Schmidt",
+   "family": "암매과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061446"
+  },
+  {
+   "esCode": "ES-PL-1-007",
+   "nameKo": "제주고사리삼",
+   "sci": "Mankyua chejuense",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000516994",
+   "synonyms": [],
+   "nibrSci": "Mankyua chejuensis B.-Y. Sun, M. H. Kim & C. H. Kim",
+   "family": "고사리삼과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000516994"
+  },
+  {
+   "esCode": "ES-PL-1-008",
+   "nameKo": "죽백란",
+   "sci": "Cymbidium lancifolium",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000065518",
+   "synonyms": [],
+   "nibrSci": "Cymbidium lancifolium Hook.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065518"
+  },
+  {
+   "esCode": "ES-PL-1-009",
+   "nameKo": "탐라란",
+   "sci": "Gastrochilus japonicus",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000065545",
+   "synonyms": [],
+   "nibrSci": "Gastrochilus japonicus (Makino)Schltr.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065545"
+  },
+  {
+   "esCode": "ES-PL-1-010",
+   "nameKo": "털복주머니란",
+   "sci": "Cypripedium guttatum",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000065522",
+   "synonyms": [],
+   "nibrSci": "Cypripedium guttatum Sw.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065522"
+  },
+  {
+   "esCode": "ES-PL-1-011",
+   "nameKo": "풍란",
+   "sci": "Neofinetia falcata",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000065590",
+   "synonyms": [],
+   "nibrSci": "Neofinetia falcata (Thunb.)Hu",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065590"
+  },
+  {
+   "esCode": "ES-PL-1-012",
+   "nameKo": "한라솜다리",
+   "sci": "Leontopodium coreanum var. hallaisanense",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000232880",
+   "synonyms": [],
+   "nibrSci": "Leontopodium coreanum var. hallaisanense (Hand.–Mazz.)D.H. Lee & B.H. Choi",
+   "family": "국화과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000232880"
+  },
+  {
+   "esCode": "ES-PL-1-013",
+   "nameKo": "한란",
+   "sci": "Cymbidium kanran",
+   "group": "육상식물",
+   "grade": "Ⅰ급",
+   "code": "120000065517",
+   "synonyms": [],
+   "nibrSci": "Cymbidium kanran Makino",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065517"
+  },
+  {
+   "esCode": "ES-PL-2-001",
+   "nameKo": "가는동자꽃",
+   "sci": "Lychnis kiusiana",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060761",
+   "synonyms": [],
+   "nibrSci": "Lychnis kiusiana Makino",
+   "family": "석죽과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060761"
+  },
+  {
+   "esCode": "ES-PL-2-002",
+   "nameKo": "가시연",
+   "sci": "Euryale ferox",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060115",
+   "synonyms": [],
+   "nibrSci": "Euryale ferox Salisb.",
+   "family": "수련과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060115"
+  },
+  {
+   "esCode": "ES-PL-2-003",
+   "nameKo": "가시오갈피나무",
+   "sci": "Eleutherococcus senticosus",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000062646",
+   "synonyms": [],
+   "nibrSci": "Eleutherococcus senticosus (Rupr. & Maxim.)Maxim.",
+   "family": "두릅나무과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000062646"
+  },
+  {
+   "esCode": "ES-PL-2-004",
+   "nameKo": "각시수련",
+   "sci": "Nymphaea tetragona var. minima",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060122",
+   "synonyms": [],
+   "nibrSci": "Nymphaea tetragona var. minima (Nakai)W. T. Lee",
+   "family": "수련과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060122"
+  },
+  {
+   "esCode": "ES-PL-2-005",
+   "nameKo": "개가시나무",
+   "sci": "Quercus gilva",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060581",
+   "synonyms": [],
+   "nibrSci": "Quercus gilva Blume",
+   "family": "참나무과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060581"
+  },
+  {
+   "esCode": "ES-PL-2-006",
+   "nameKo": "갯봄맞이꽃",
+   "sci": "Glaux maritima var. obtusifolia",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061485",
+   "synonyms": [],
+   "nibrSci": "Glaux maritima var. obtusifolia Fernald",
+   "family": "앵초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061485"
+  },
+  {
+   "esCode": "ES-PL-2-007",
+   "nameKo": "검은별고사리",
+   "sci": "Cyclosorus interruptus",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000059716",
+   "synonyms": [],
+   "nibrSci": "Cyclosorus interruptus (Willd.)H. Itô",
+   "family": "처녀고사리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000059716"
+  },
+  {
+   "esCode": "ES-PL-2-008",
+   "nameKo": "구름병아리난초",
+   "sci": "Neottianthe cucullata",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000528382",
+   "synonyms": [],
+   "nibrSci": "Hemipilia cucullata (L.)Y.Tang, H.Peng & T.Yukawa",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000528382"
+  },
+  {
+   "esCode": "ES-PL-2-009",
+   "nameKo": "기생꽃",
+   "sci": "Trientalis europaea subsp. arctica",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061511",
+   "synonyms": [],
+   "nibrSci": "Trientalis europaea subsp. arctica (Fisch. ex Hook.)Hultén",
+   "family": "앵초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061511"
+  },
+  {
+   "esCode": "ES-PL-2-010",
+   "nameKo": "끈끈이귀개",
+   "sci": "Drosera peltata var. nipponica",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061045",
+   "synonyms": [],
+   "nibrSci": "Drosera peltata var. nipponica (Masam.)Ohwi ex E. Walker",
+   "family": "끈끈이귀개과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061045"
+  },
+  {
+   "esCode": "ES-PL-2-011",
+   "nameKo": "나도범의귀",
+   "sci": "Mitella nuda",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061661",
+   "synonyms": [],
+   "nibrSci": "Mitella nuda L.",
+   "family": "범의귀과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061661"
+  },
+  {
+   "esCode": "ES-PL-2-012",
+   "nameKo": "나도승마",
+   "sci": "Kirengeshoma koreana",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061542",
+   "synonyms": [],
+   "nibrSci": "Kirengeshoma koreana Nakai",
+   "family": "수국과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061542"
+  },
+  {
+   "esCode": "ES-PL-2-013",
+   "nameKo": "나도여로",
+   "sci": "Zigadenus sibiricus",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065386",
+   "synonyms": [],
+   "nibrSci": "Zigadenus sibiricus (L.)A. Gray",
+   "family": "백합과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065386"
+  },
+  {
+   "esCode": "ES-PL-2-014",
+   "nameKo": "날개하늘나리",
+   "sci": "Lilium dauricum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065299",
+   "synonyms": [],
+   "nibrSci": "Lilium dauricum Ker Gawl.",
+   "family": "백합과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065299"
+  },
+  {
+   "esCode": "ES-PL-2-015",
+   "nameKo": "넓은잎제비꽃",
+   "sci": "Viola mirabilis",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061084",
+   "synonyms": [],
+   "nibrSci": "Viola mirabilis L.",
+   "family": "제비꽃과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061084"
+  },
+  {
+   "esCode": "ES-PL-2-016",
+   "nameKo": "노랑만병초",
+   "sci": "Rhododendron aureum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061386",
+   "synonyms": [],
+   "nibrSci": "Rhododendron aureum Georgi",
+   "family": "진달래과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061386"
+  },
+  {
+   "esCode": "ES-PL-2-017",
+   "nameKo": "노랑붓꽃",
+   "sci": "Iris koreana",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065426",
+   "synonyms": [],
+   "nibrSci": "Iris koreana Nakai",
+   "family": "붓꽃과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065426"
+  },
+  {
+   "esCode": "ES-PL-2-018",
+   "nameKo": "눈썹고사리",
+   "sci": "Asplenium wrightii",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000059710",
+   "synonyms": [],
+   "nibrSci": "Asplenium wrightii D. C. Eaton ex Hook.",
+   "family": "꼬리고사리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000059710"
+  },
+  {
+   "esCode": "ES-PL-2-019",
+   "nameKo": "단양쑥부쟁이",
+   "sci": "Aster altaicus var. uchiyamae",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000520886",
+   "synonyms": [],
+   "nibrSci": "Aster danyangensis J.Y.Kim & G.Y.Chung",
+   "family": "국화과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000520886"
+  },
+  {
+   "esCode": "ES-PL-2-020",
+   "nameKo": "대성쓴풀",
+   "sci": "Anagallidium dichotomum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000062800",
+   "synonyms": [],
+   "nibrSci": "Anagallidium dichotomum (L.)Griseb.",
+   "family": "용담과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000062800"
+  },
+  {
+   "esCode": "ES-PL-2-021",
+   "nameKo": "대청부채",
+   "sci": "Iris dichotoma",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065422",
+   "synonyms": [],
+   "nibrSci": "Iris dichotoma Pall.",
+   "family": "붓꽃과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065422"
+  },
+  {
+   "esCode": "ES-PL-2-022",
+   "nameKo": "대흥란",
+   "sci": "Cymbidium macrorhizon",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000096077",
+   "synonyms": [],
+   "nibrSci": "Cymbidium macrorhizon Lindl.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000096077"
+  },
+  {
+   "esCode": "ES-PL-2-023",
+   "nameKo": "독미나리",
+   "sci": "Cicuta virosa",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000062702",
+   "synonyms": [],
+   "nibrSci": "Cicuta virosa L.",
+   "family": "미나리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000062702"
+  },
+  {
+   "esCode": "ES-PL-2-024",
+   "nameKo": "두잎약난초",
+   "sci": "Cremastra unguiculata",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065513",
+   "synonyms": [],
+   "nibrSci": "Cremastra unguiculata (Finet)Finet",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065513"
+  },
+  {
+   "esCode": "ES-PL-2-025",
+   "nameKo": "매화마름",
+   "sci": "Ranunculus trichophyllus var. kadzusensis",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000158027",
+   "synonyms": [],
+   "nibrSci": "Ranunculus kadzusensis Makino",
+   "family": "미나리아재비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000158027"
+  },
+  {
+   "esCode": "ES-PL-2-026",
+   "nameKo": "무주나무",
+   "sci": "Lasianthus japonicus",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000063534",
+   "synonyms": [],
+   "nibrSci": "Lasianthus japonicus Miq.",
+   "family": "꼭두선이과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000063534"
+  },
+  {
+   "esCode": "ES-PL-2-027",
+   "nameKo": "물고사리",
+   "sci": "Ceratopteris thalictroides",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000059677",
+   "synonyms": [],
+   "nibrSci": "Ceratopteris thalictroides (L.)Brongn.",
+   "family": "물고사리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000059677"
+  },
+  {
+   "esCode": "ES-PL-2-028",
+   "nameKo": "물석송",
+   "sci": "Lycopodiella cernua",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000059524",
+   "synonyms": [],
+   "nibrSci": "Lycopodiella cernua (L.)Pic. Serm.",
+   "family": "석송과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000059524"
+  },
+  {
+   "esCode": "ES-PL-2-029",
+   "nameKo": "방울난초",
+   "sci": "Habenaria flagellifera",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065562",
+   "synonyms": [],
+   "nibrSci": "Habenaria flagellifera Makino",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065562"
+  },
+  {
+   "esCode": "ES-PL-2-030",
+   "nameKo": "백부자",
+   "sci": "Aconitum coreanum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060143",
+   "synonyms": [],
+   "nibrSci": "Aconitum coreanum (H.Lév.)Rapaics",
+   "family": "미나리아재비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060143"
+  },
+  {
+   "esCode": "ES-PL-2-031",
+   "nameKo": "백양더부살이",
+   "sci": "Orobanche filicicola",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000063382",
+   "synonyms": [],
+   "nibrSci": "Orobanche filicicola Nakai ex J. O. Hyun, Y. Im & H. Shin",
+   "family": "열당과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000063382"
+  },
+  {
+   "esCode": "ES-PL-2-032",
+   "nameKo": "백운란",
+   "sci": "Kuhlhasseltia nakaiana",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000528380",
+   "synonyms": [],
+   "nibrSci": "Odontochilus nakaianus (F.Maek.)T.Yukawa",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000528380"
+  },
+  {
+   "esCode": "ES-PL-2-033",
+   "nameKo": "복주머니란",
+   "sci": "Cypripedium macranthos",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065525",
+   "synonyms": [],
+   "nibrSci": "Cypripedium macranthos Sw.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065525"
+  },
+  {
+   "esCode": "ES-PL-2-034",
+   "nameKo": "분홍장구채",
+   "sci": "Silene capitata",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060796",
+   "synonyms": [],
+   "nibrSci": "Silene capitata Kom.",
+   "family": "석죽과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060796"
+  },
+  {
+   "esCode": "ES-PL-2-035",
+   "nameKo": "산분꽃나무",
+   "sci": "Viburnum burejaeticum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000063605",
+   "synonyms": [],
+   "nibrSci": "Viburnum burejaeticum Regel & Herder",
+   "family": "산분꽃나무과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000063605"
+  },
+  {
+   "esCode": "ES-PL-2-036",
+   "nameKo": "산작약",
+   "sci": "Paeonia obovata",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060932",
+   "synonyms": [],
+   "nibrSci": "Paeonia obovata Maxim.",
+   "family": "작약과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060932"
+  },
+  {
+   "esCode": "ES-PL-2-037",
+   "nameKo": "삼백초",
+   "sci": "Saururus chinensis",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060083",
+   "synonyms": [],
+   "nibrSci": "Saururus chinensis (Lour.)Baill.",
+   "family": "삼백초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060083"
+  },
+  {
+   "esCode": "ES-PL-2-038",
+   "nameKo": "새깃아재비",
+   "sci": "Woodwardia japonica",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000059802",
+   "synonyms": [],
+   "nibrSci": "Woodwardia japonica (L. f.)Sm.",
+   "family": "새깃아재비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000059802"
+  },
+  {
+   "esCode": "ES-PL-2-039",
+   "nameKo": "서울개발나물",
+   "sci": "Pterygopleurum neurophyllum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000062774",
+   "synonyms": [],
+   "nibrSci": "Pterygopleurum neurophyllum (Maxim.)Kitag.",
+   "family": "미나리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000062774"
+  },
+  {
+   "esCode": "ES-PL-2-040",
+   "nameKo": "석곡",
+   "sci": "Dendrobium moniliforme",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065533",
+   "synonyms": [],
+   "nibrSci": "Dendrobium moniliforme (L.)Sw.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065533"
+  },
+  {
+   "esCode": "ES-PL-2-041",
+   "nameKo": "선모시대",
+   "sci": "Adenophora erecta",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000063431",
+   "synonyms": [],
+   "nibrSci": "Adenophora erecta S. Lee, J. Kim & S. Kim",
+   "family": "초롱꽃과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000063431"
+  },
+  {
+   "esCode": "ES-PL-2-042",
+   "nameKo": "선제비꽃",
+   "sci": "Viola raddeana",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061090",
+   "synonyms": [],
+   "nibrSci": "Viola raddeana Regel",
+   "family": "제비꽃과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061090"
+  },
+  {
+   "esCode": "ES-PL-2-043",
+   "nameKo": "섬개야광나무",
+   "sci": "Cotoneaster wilsonii",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061707",
+   "synonyms": [],
+   "nibrSci": "Cotoneaster wilsonii Nakai",
+   "family": "장미과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061707"
+  },
+  {
+   "esCode": "ES-PL-2-044",
+   "nameKo": "섬시호",
+   "sci": "Bupleurum latissimum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000062693",
+   "synonyms": [],
+   "nibrSci": "Bupleurum latissimum Nakai",
+   "family": "미나리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000062693"
+  },
+  {
+   "esCode": "ES-PL-2-045",
+   "nameKo": "섬현삼",
+   "sci": "Scrophularia takesimensis",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000063352",
+   "synonyms": [],
+   "nibrSci": "Scrophularia takesimensis Nakai",
+   "family": "현삼과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000063352"
+  },
+  {
+   "esCode": "ES-PL-2-046",
+   "nameKo": "세뿔투구꽃",
+   "sci": "Aconitum austrokoreense",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060138",
+   "synonyms": [],
+   "nibrSci": "Aconitum austrokoreense Koidz.",
+   "family": "미나리아재비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060138"
+  },
+  {
+   "esCode": "ES-PL-2-047",
+   "nameKo": "손바닥난초",
+   "sci": "Gymnadenia conopsea",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065558",
+   "synonyms": [],
+   "nibrSci": "Gymnadenia conopsea (L.)R. Br.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065558"
+  },
+  {
+   "esCode": "ES-PL-2-048",
+   "nameKo": "솔잎난",
+   "sci": "Psilotum nudum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000059572",
+   "synonyms": [],
+   "nibrSci": "Psilotum nudum (L.)P. Beauv.",
+   "family": "솔잎난과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000059572"
+  },
+  {
+   "esCode": "ES-PL-2-049",
+   "nameKo": "순채",
+   "sci": "Brasenia schreberi",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060125",
+   "synonyms": [],
+   "nibrSci": "Brasenia schreberi J. F. Gmel.",
+   "family": "어항마름과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060125"
+  },
+  {
+   "esCode": "ES-PL-2-050",
+   "nameKo": "신안새우난초",
+   "sci": "Calanthe aristulifera",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065486",
+   "synonyms": [],
+   "nibrSci": "Calanthe aristulifera Rchb. f.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065486"
+  },
+  {
+   "esCode": "ES-PL-2-051",
+   "nameKo": "애기송이풀",
+   "sci": "Pedicularis ishidoyana",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000063312",
+   "synonyms": [],
+   "nibrSci": "Pedicularis ishidoyana Koidz. & Ohwi",
+   "family": "현삼과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000063312"
+  },
+  {
+   "esCode": "ES-PL-2-052",
+   "nameKo": "연잎꿩의다리",
+   "sci": "Thalictrum coreanum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060287",
+   "synonyms": [],
+   "nibrSci": "Thalictrum coreanum H.Lév.",
+   "family": "미나리아재비과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060287"
+  },
+  {
+   "esCode": "ES-PL-2-053",
+   "nameKo": "왕제비꽃",
+   "sci": "Viola websteri",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061106",
+   "synonyms": [],
+   "nibrSci": "Viola websteri Hemsl. ex F.B. Forbes & Hemsl.",
+   "family": "제비꽃과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061106"
+  },
+  {
+   "esCode": "ES-PL-2-054",
+   "nameKo": "으름난초",
+   "sci": "Cyrtosia septentrionalis",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065531",
+   "synonyms": [],
+   "nibrSci": "Cyrtosia septentrionalis (Rchb. f.)Garay",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065531"
+  },
+  {
+   "esCode": "ES-PL-2-055",
+   "nameKo": "자주땅귀개",
+   "sci": "Utricularia yakusimensis",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000214290",
+   "synonyms": [],
+   "nibrSci": "Utricularia uliginosa Vahl",
+   "family": "통발과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000214290"
+  },
+  {
+   "esCode": "ES-PL-2-056",
+   "nameKo": "장백제비꽃",
+   "sci": "Viola biflora",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000061061",
+   "synonyms": [],
+   "nibrSci": "Viola biflora L.",
+   "family": "제비꽃과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000061061"
+  },
+  {
+   "esCode": "ES-PL-2-057",
+   "nameKo": "전주물꼬리풀",
+   "sci": "Dysophylla yatabeana",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000063057",
+   "synonyms": [],
+   "nibrSci": "Dysophylla yatabeana Makino",
+   "family": "꿀풀과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000063057"
+  },
+  {
+   "esCode": "ES-PL-2-058",
+   "nameKo": "정향풀",
+   "sci": "Amsonia elliptica",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000062836",
+   "synonyms": [],
+   "nibrSci": "Amsonia elliptica (Thunb.)Roem. & Schult.",
+   "family": "협죽도과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000062836"
+  },
+  {
+   "esCode": "ES-PL-2-059",
+   "nameKo": "제비동자꽃",
+   "sci": "Lychnis wilfordii",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060762",
+   "synonyms": [],
+   "nibrSci": "Lychnis wilfordii (Regel)Maxim.",
+   "family": "석죽과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060762"
+  },
+  {
+   "esCode": "ES-PL-2-060",
+   "nameKo": "제비붓꽃",
+   "sci": "Iris laevigata",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065429",
+   "synonyms": [],
+   "nibrSci": "Iris laevigata Fisch.",
+   "family": "붓꽃과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065429"
+  },
+  {
+   "esCode": "ES-PL-2-061",
+   "nameKo": "조름나물",
+   "sci": "Menyanthes trifoliata",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000062944",
+   "synonyms": [],
+   "nibrSci": "Menyanthes trifoliata L.",
+   "family": "조름나물과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000062944"
+  },
+  {
+   "esCode": "ES-PL-2-062",
+   "nameKo": "죽절초",
+   "sci": "Sarcandra glabra",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060078",
+   "synonyms": [],
+   "nibrSci": "Sarcandra glabra (Thunb.)Nakai",
+   "family": "홀아비꽃대과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060078"
+  },
+  {
+   "esCode": "ES-PL-2-063",
+   "nameKo": "지네발란",
+   "sci": "Cleisostoma scolopendrifolium",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000528378",
+   "synonyms": [],
+   "nibrSci": "Pelatantheria scolopendrifolia (Makino)Aver.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000528378"
+  },
+  {
+   "esCode": "ES-PL-2-064",
+   "nameKo": "진노랑상사화",
+   "sci": "Lycoris chinensis var. sinuolata",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065398",
+   "synonyms": [],
+   "nibrSci": "Lycoris chinensis var. sinuolata K.H.Tae & S.C.Ko ex K.H.Tae & S.C.Ko",
+   "family": "수선화과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065398"
+  },
+  {
+   "esCode": "ES-PL-2-065",
+   "nameKo": "차걸이란",
+   "sci": "Oberonia japonica",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065599",
+   "synonyms": [],
+   "nibrSci": "Oberonia japonica (Maxim.)Makino",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065599"
+  },
+  {
+   "esCode": "ES-PL-2-066",
+   "nameKo": "참닻꽃",
+   "sci": "Halenia coreana",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000231832",
+   "synonyms": [],
+   "nibrSci": "Halenia coreana S. M. Han, H. Won & C. E. Lim",
+   "family": "용담과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000231832"
+  },
+  {
+   "esCode": "ES-PL-2-067",
+   "nameKo": "참물부추",
+   "sci": "Isoetes coreana",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000059542",
+   "synonyms": [],
+   "nibrSci": "Isoetes coreana Y. H. Chung & H.-K. Choi",
+   "family": "물부추과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000059542"
+  },
+  {
+   "esCode": "ES-PL-2-068",
+   "nameKo": "초령목",
+   "sci": "Michelia compressa",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060042",
+   "synonyms": [],
+   "nibrSci": "Michelia compressa (Maxim.)Sarg.",
+   "family": "목련과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060042"
+  },
+  {
+   "esCode": "ES-PL-2-069",
+   "nameKo": "칠보치마",
+   "sci": "Metanarthecium luteo-viride",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065320",
+   "synonyms": [],
+   "nibrSci": "Metanarthecium luteo-viride Maxim.",
+   "family": "백합과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065320"
+  },
+  {
+   "esCode": "ES-PL-2-070",
+   "nameKo": "콩짜개란",
+   "sci": "Bulbophyllum drymoglossum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065483",
+   "synonyms": [],
+   "nibrSci": "Bulbophyllum drymoglossum Maxim. ex Ökubo",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065483"
+  },
+  {
+   "esCode": "ES-PL-2-071",
+   "nameKo": "큰바늘꽃",
+   "sci": "Epilobium hirsutum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000062284",
+   "synonyms": [],
+   "nibrSci": "Epilobium hirsutum L.",
+   "family": "바늘꽃과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000062284"
+  },
+  {
+   "esCode": "ES-PL-2-072",
+   "nameKo": "파초일엽",
+   "sci": "Asplenium antiquum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000059690",
+   "synonyms": [],
+   "nibrSci": "Asplenium antiquum Makino",
+   "family": "꼬리고사리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000059690"
+  },
+  {
+   "esCode": "ES-PL-2-073",
+   "nameKo": "피뿌리풀",
+   "sci": "Stellera chamaejasme",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000062246",
+   "synonyms": [],
+   "nibrSci": "Stellera chamaejasme L.",
+   "family": "팥꽃나무과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000062246"
+  },
+  {
+   "esCode": "ES-PL-2-074",
+   "nameKo": "한라송이풀",
+   "sci": "Pedicularis hallaisanensis",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000063311",
+   "synonyms": [],
+   "nibrSci": "Pedicularis hallaisanensis Hurus.",
+   "family": "현삼과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000063311"
+  },
+  {
+   "esCode": "ES-PL-2-075",
+   "nameKo": "한라옥잠난초",
+   "sci": "Liparis auriculata",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065574",
+   "synonyms": [],
+   "nibrSci": "Liparis auriculata Blume ex Miq.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065574"
+  },
+  {
+   "esCode": "ES-PL-2-076",
+   "nameKo": "한라장구채",
+   "sci": "Silene fasciculata",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000060797",
+   "synonyms": [],
+   "nibrSci": "Silene fasciculata Nakai",
+   "family": "석죽과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000060797"
+  },
+  {
+   "esCode": "ES-PL-2-077",
+   "nameKo": "해오라비난초",
+   "sci": "Habenaria radiata",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065565",
+   "synonyms": [],
+   "nibrSci": "Habenaria radiata (Thunb.)Spreng.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065565"
+  },
+  {
+   "esCode": "ES-PL-2-078",
+   "nameKo": "혹난초",
+   "sci": "Bulbophyllum inconspicuum",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000065484",
+   "synonyms": [],
+   "nibrSci": "Bulbophyllum inconspicuum Maxim.",
+   "family": "난초과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000065484"
+  },
+  {
+   "esCode": "ES-PL-2-079",
+   "nameKo": "홍월귤",
+   "sci": "Arctous rubra",
+   "group": "육상식물",
+   "grade": "Ⅱ급",
+   "code": "120000235421",
+   "synonyms": [],
+   "nibrSci": "Arctous rubra (Rehder & E.H. Wilson)Nakai",
+   "family": "진달래과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000235421"
+  },
+  {
+   "esCode": "ES-AL-2-001",
+   "nameKo": "그물공말",
+   "sci": "Dictyosphaeria cavernosa",
+   "group": "해조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-AL-2-002",
+   "nameKo": "삼나무말",
+   "sci": "Coccophora langsdorfii",
+   "group": "해조류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  },
+  {
+   "esCode": "ES-FU-2-001",
+   "nameKo": "화경솔밭버섯",
+   "sci": "Omphalotus guepiniiformis",
+   "group": "고등균류",
+   "grade": "Ⅱ급",
+   "code": null,
+   "synonyms": []
+  }
+ ],
  "issues": [
   {
    "id": "ISS-001",
@@ -5701,9 +8900,9 @@
    "elements": [
     "ES.POP.COUNT_CLASS"
    ],
-   "status": "open",
+   "status": "resolved",
    "detail": "곤충 조사표의 '11-50'과 '50-100' 구간이 50에서 겹침.",
-   "resolution": "'51-100'으로 정정 검토. 현재 전자야장은 50을 '11-50'으로 자동 분류."
+   "resolution": "'51-100'으로 정정(1.2.0). 구간: 0 / 1-10 / 11-50 / 51-100 / 101 이상. 코드(CC-04)는 그대로이고 이전 표기 '50-100'은 별칭으로 같은 코드에 연결. 전자야장은 개체수 입력 시 구간 자동 선택"
   },
   {
    "id": "ISS-004",
@@ -5713,7 +8912,7 @@
    ],
    "status": "open",
    "detail": "식물 조사표의 '<50%'와 '>51%' 사이(50~51%)가 정의되지 않음.",
-   "resolution": "'≥50%'로 정정 검토."
+   "resolution": "'>51%'를 '≥51%'로 표기 정정(1.2.0, 코드 RK-05 유지). 정확히 50%(50 이상 51 미만)의 귀속은 아직 정의되지 않음 — 기록 규칙 확정 필요"
   },
   {
    "id": "ISS-005",
@@ -5797,9 +8996,14 @@
     "ES.TAX.SCI_NAME",
     "ES.TAX.CODE"
    ],
-   "status": "open",
+   "status": "resolved",
    "detail": "현재 국명 자유입력으로 오기·이명 혼용 가능성이 있음.",
-   "resolution": "국가생물종목록 기준 종 코드표(국명·학명·종코드·등급) 구축 후 레지스트리에 수록. 앱에서 CSV로 가져오기 지원."
+   "resolution": "종 코드표 282종 수록(1.2.0): 야생생물법 시행규칙 [별표 1](2022.12.9. 개정)의 국명·학명·분류군·등급. 육상식물 92종·곤충류 29종은 국가생물종목록(NIBR) 종 ID(ES.TAX.CODE)와 NIBR 학명·과명 연결 — 조롱박딱정벌레 3종은 NIBR에서 이명 레코드로만 확인되어 해당 ID 사용. 그 외 분류군은 NIBR 연결 미완(국가생물종 코드 공란). 로컬 CSV 가져오기로 보완 가능"
   }
- ]
+ ],
+ "speciesSource": {
+  "list": "야생생물 보호 및 관리에 관한 법률 시행규칙 [별표 1] 멸종위기 야생생물 (2022.12.9. 개정)",
+  "codes": "국가생물종목록(NIBR) 관속식물·곤충 목록의 종 상세 URL 식별번호",
+  "esCode": "ES-{분류군}-{등급}-{별표 내 순번}: MA 포유류, AV 조류, HE 양서·파충류, PI 어류, IN 곤충류, IV 무척추동물, PL 육상식물, AL 해조류, FU 고등균류"
+ }
 }
