@@ -1,9 +1,10 @@
 /* 멸종위기종 전자야장 Service Worker */
-const VER = 'v1.2.0';
+const VER = 'v1.3.0';
 const SHELL = 'es-shell-' + VER;
 const TILES = 'es-tiles';
 const SHELL_FILES = ['./', './index.html', './registry.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
-  './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+  './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
+  './data/endangered.json', './data/plants.json', './data/insects.json'];
 const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 const TILE_HOSTS = ['tile.openstreetmap.org', 'server.arcgisonline.com'];

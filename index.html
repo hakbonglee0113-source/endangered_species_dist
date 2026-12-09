@@ -251,6 +251,25 @@ textarea:focus{border-color:var(--navy2)}
 .thumbs .x{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
 .sketch-prev{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
 .calc{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:12px}
+/* v1.3 추가 */
+.tree-g summary .sumR{display:flex;gap:6px;align-items:center}
+.tree-g summary .hab-x{border:0;background:#fdecea;color:var(--danger);border-radius:999px;font-size:11.5px;font-weight:800;padding:3px 10px;line-height:1.3}
+.est-set .hint b{color:var(--navy)}
+.ac-pop{position:fixed;z-index:940;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(20,30,60,.22);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ac-pop button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border:0;border-bottom:1px solid #eef0f6;background:#fff;text-align:left;padding:10px 12px;font-size:15px}
+.ac-pop button:last-child{border-bottom:0}
+.ac-pop button.on{background:var(--navy-soft)}
+.ac-pop b{color:var(--navy)}
+.ac-pop small{color:var(--muted);font-size:11.5px;white-space:nowrap;text-align:right;line-height:1.25}
+.ac-pop small i{display:block;font-style:italic;font-size:10.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.ac-pop .ac-more{padding:7px 12px;font-size:11.5px;color:var(--muted);background:#fafbfd}
+.chk-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.chk-list li{border-radius:10px;padding:9px 11px;font-size:13.5px;background:#eaf5ee}
+.chk-list li.miss{background:#fff1e6;cursor:pointer}
+.chk-list li b{color:var(--navy)}
+.chk-list li .st{font-weight:800;color:var(--ok)}
+.chk-list li.miss .st{color:#b0560b}
+.chk-list li span.m{display:block;font-size:12px;color:var(--muted);margin-top:3px}
 
 /* modal */
 .modal{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:18px}
@@ -363,7 +382,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충)  v1.0
    ========================================================= */
-const APP_VER = '1.2.0';
+const APP_VER = '1.3.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -462,7 +481,7 @@ const TABS = {
 const common1 = (taxon) => [
   { t: 'auto' },
   { t: 'sec', label: '기본 항목' },
-  { k: 'species', label: '조사종명(국명)', t: 'text', req: 1, list: 1, ph: taxon === 'plant' ? '예: 한라송이풀' : '예: 붉은점모시나비' },
+  { k: 'species', label: '조사종명(국명)', t: 'text', req: 1, ac: 'endangered', ph: taxon === 'plant' ? '예: 한라송이풀' : '예: 붉은점모시나비' },
   { t: 'serial' },
   { k: 'date', label: '조사일자', t: 'date', req: 1 },
   { t: 'row', items: [{ k: 'tStart', label: '시작시각', t: 'time', now: 1 }, { k: 'tEnd', label: '종료시각', t: 'time', now: 1 }] },
@@ -535,7 +554,8 @@ const SCHEMA = {
       { k: 'comment', label: '코멘트 및 기타 (주요 특이사항, 생태 현황)', t: 'area' },
       { k: 'popReason', label: '개체군(개체수) 판단 사유', t: 'area' },
       { t: 'sec', label: '개체수 추정 시' },
-      { t: 'row', items: [{ k: 'estDen', label: '단위면적당 개체수', t: 'number', unit: '개체' }, { k: 'estUnit', label: '단위면적', t: 'number', unit: '㎡' }, { k: 'estArea', label: '분포면적', t: 'number', unit: '㎡' }] },
+      { t: 'note', label: '단위면적당 개체수로 개체수를 추정할 때는 사이트 안에서 공간적으로 떨어진 지점마다 조사 세트(단위면적당 개체수 · 단위면적 · 분포면적)를 1개 이상 기록합니다. ＋ 버튼으로 세트를 추가하세요.' },
+      { t: 'estSets' },
       { t: 'est' },
       { t: 'sec', label: '서식처 특성' },
       { k: 'habDesc', label: '서식처 특성 기술', t: 'area' },
@@ -1077,6 +1097,7 @@ function openForm(taxon, id, draft) {
     f: { date: todayStr(), chiefName: SET.name, chiefOrg: SET.org, asstName: SET.aName, asstOrg: SET.aOrg, sub: [], co: [], photos: [], hab: '' } };
   if (draft) { const p = JSON.parse(localStorage.getItem(DRAFT_KEY + '-m') || 'null'); if (p && p.id === F.id) { F.f.photos = p.photos || []; F.f.sketch = p.sketch; } }
   F.f.sub ||= []; F.f.co ||= []; F.f.photos ||= []; F.f.hab = habVal(F.f.hab);
+  if (taxon === 'plant' && !(Array.isArray(F.f.estSets) && F.f.estSets.length)) F.f.estSets = estSetsOf(F.f).length ? estSetsOf(F.f) : [{}];
   $('#fTitle').textContent = `${taxon === 'plant' ? '식물' : '곤충'} 현지조사표${F.isNew ? '' : ' · 수정'}`;
   $('#fTabs').innerHTML = TABS[taxon].map((n, i) => `<button data-t="${i}">${n}</button>`).join('');
   const wasLayer = LAY.length && ['taxon', 'modal'].includes(LAY[LAY.length - 1].name);
@@ -1098,7 +1119,7 @@ function setTab(i) {
   const last = TABS[F.taxon].length - 1;
   $('#fPrev').disabled = i === 0; $('#fNext').textContent = i === last ? '마지막 탭' : '다음 ▶'; $('#fNext').disabled = i === last;
 }
-function renderTab() { const st = $('#fbody').scrollTop; $('#fbody').innerHTML = SCHEMA[F.taxon][F.tab].map(fd => R(fd)).join(''); $('#fbody').scrollTop = st; refreshDatalist(); }
+function renderTab() { acClose(); const st = $('#fbody').scrollTop; $('#fbody').innerHTML = SCHEMA[F.taxon][F.tab].map(fd => R(fd)).join(''); $('#fbody').scrollTop = st; }
 
 /* ---------- 경로 기반 값 접근 ---------- */
 function getP(path) { return path.split('.').reduce((o, k) => o == null ? undefined : o[k], F.f); }
@@ -1113,7 +1134,7 @@ function R(fd) {
     case 'note': return `<div class="note ${fd.big ? 'big' : ''}">${esc(fd.label).replace(/\n/g, '<br>')}</div>`;
     case 'row': return `<div class="row">${fd.items.map(R).join('')}</div>`;
     case 'text': case 'number': case 'date': case 'time':
-      return `<label class="fld"><span>${lab(fd)}</span><div class="inrow"><input data-k="${fd.k}" type="${fd.t}" ${fd.t === 'number' ? `inputmode="decimal" step="${fd.step || 'any'}"${fd.min != null ? ` min="${fd.min}"` : ''}${fd.max != null ? ` max="${fd.max}"` : ''}` : ''} ${fd.list ? 'list="spList"' : ''} placeholder="${esc(fd.ph || '')}" value="${esc(f[fd.k] ?? '')}">${fd.unit ? `<span class="u">${fd.unit}</span>` : ''}${fd.now ? `<button type="button" class="nb" data-act="now" data-for="${fd.k}">지금</button>` : ''}</div></label>`;
+      return `<label class="fld"><span>${lab(fd)}</span><div class="inrow"><input data-k="${fd.k}" type="${fd.t}" ${fd.t === 'number' ? `inputmode="decimal" step="${fd.step || 'any'}"${fd.min != null ? ` min="${fd.min}"` : ''}${fd.max != null ? ` max="${fd.max}"` : ''}` : ''} ${fd.ac ? `data-ac="${fd.ac}" autocomplete="off" autocapitalize="off" spellcheck="false"` : ''} placeholder="${esc(fd.ph || '')}" value="${esc(f[fd.k] ?? '')}">${fd.unit ? `<span class="u">${fd.unit}</span>` : ''}${fd.now ? `<button type="button" class="nb" data-act="now" data-for="${fd.k}">지금</button>` : ''}</div></label>`;
     case 'area': return `<label class="fld"><span>${lab(fd)}</span><textarea data-k="${fd.k}" placeholder="${esc(fd.ph || '')}">${esc(f[fd.k] ?? '')}</textarea></label>`;
     case 'radio': case 'check': return chipGroup(fd.k, fd.label, fd.opts, fd.t, fd.list, fd.req);
     case 'auto': return `<div class="auto-card"><p>조사일자 · 시각 · 날씨 · 기온 · 행정구역 · 경위도 · 고도를 한 번에 기입합니다. 조사지점에 서서 눌러 주세요.</p>
@@ -1127,8 +1148,9 @@ function R(fd) {
     case 'rank': return rankHTML(fd);
     case 'prev': return prevHTML();
     case 'sensor': return `<div class="cbtns" style="margin:-4px 0 12px"><button type="button" class="btn sm line" data-act="${fd.kind}">${fd.kind === 'aspect' ? '🧭 휴대폰 나침반으로 방위 측정' : '📐 휴대폰을 경사면에 놓고 경사도 측정'}</button>${fd.kind === 'aspect' && f.aspect !== '' && f.aspect != null ? `<span class="hint" style="align-self:center">${compass(f.aspect)}</span>` : ''}</div>`;
-    case 'est': { const d = num(f.estDen), u = num(f.estUnit), a = num(f.estArea);
-      return `<div class="calc">추정 개체수 = 단위면적당 개체수 ÷ 단위면적 × 분포면적 = <b>${d != null && u && a != null ? fx(d / u * a, 0) + ' 개체' : '-'}</b></div>`; }
+    case 'estSets': return estSetsHTML();
+    case 'est': { const t = estTotal(f);
+      return `<div class="calc">추정 개체수 = Σ(단위면적당 개체수 ÷ 단위면적 × 분포면적) = <b>${t.n ? fx(t.sum, 0) + ' 개체' : '-'}</b>${t.n > 1 ? ` <span class="hint">(${t.n}개 세트 합계)</span>` : ''}</div>`; }
     case 'media': return mediaHTML(fd);
   }
   return '';
@@ -1161,9 +1183,33 @@ function subHTML() {
     + `<button type="button" class="btn ghost block" data-act="subAdd">＋ 소집단 추가 ${s.length ? `(${s.length})` : ''}</button>
     ${s.length ? `<div class="hint" style="margin-top:6px">소집단 개체수 합계: <b>${s.reduce((a, g) => a + (num(g.n) || 0), 0)}</b></div>` : ''}`;
 }
+/* ---------- 개체수 추정 조사 세트 (단위면적당 개체수 · 단위면적 · 분포면적) ---------- */
+function estSetsOf(f) {
+  if (Array.isArray(f.estSets) && f.estSets.length) return f.estSets;
+  const o = { den: f.estDen ?? '', unit: f.estUnit ?? '', area: f.estArea ?? '' };   // v1.2 이전 기록 (세트 1개)
+  return ['den', 'unit', 'area'].some(x => !isEmpty(o[x])) ? [o] : [];
+}
+function estOne(s) { const d = num(s.den), u = num(s.unit), a = num(s.area); return d != null && u && a != null ? d / u * a : null; }
+function estTotal(f) { const v = estSetsOf(f).map(estOne).filter(x => x != null); return { n: v.length, sum: v.reduce((a, x) => a + x, 0) }; }
+function syncEstMirror() {   // 1번 세트를 기존 항목(estDen·estUnit·estArea)에 함께 기록 → 레지스트리 v1.0 항목과 호환
+  const s = (F.f.estSets || [])[0] || {}; F.f.estDen = s.den ?? ''; F.f.estUnit = s.unit ?? ''; F.f.estArea = s.area ?? '';
+}
+function refreshEstCalc() {
+  const c = $('.calc', fb); if (c) c.outerHTML = R({ t: 'est' });
+  (F.f.estSets || []).forEach((s, i) => { const b = $(`[data-estsub="${i}"]`, fb); if (b) { const e = estOne(s); b.textContent = e != null ? fx(e, 0) + ' 개체' : '-'; } });
+}
+function estSetsHTML() {
+  const S = F.f.estSets || [];
+  const inp = (i, k, label, unit) => `<label class="fld"><span>${label}</span><div class="inrow"><input data-k="estSets.${i}.${k}" type="number" inputmode="decimal" step="any" min="0" value="${esc(S[i][k] ?? '')}"><span class="u">${unit}</span></div></label>`;
+  return S.map((s, i) => { const e = estOne(s);
+    return `<div class="item est-set"><div class="item-h">조사 세트 ${i + 1}${S.length > 1 ? `<button type="button" class="btn sm red" data-act="estDel" data-i="${i}">삭제</button>` : ''}</div>
+      <div class="row">${inp(i, 'den', '단위면적당 개체수', '개체')}${inp(i, 'unit', '단위면적', '㎡')}${inp(i, 'area', '분포면적', '㎡')}</div>
+      <div class="hint">세트 ${i + 1} 추정: <b data-estsub="${i}">${e != null ? fx(e, 0) + ' 개체' : '-'}</b></div></div>`; }).join('')
+    + `<button type="button" class="btn ghost block" data-act="estAdd" style="margin-bottom:12px">＋ 조사 세트 추가 ${S.length ? `(${S.length})` : ''}</button>`;
+}
 function coHTML(mode) {
   const c = F.f.co;
-  return c.map((r, i) => `<div class="co-row"><input data-k="co.${i}.name" list="spList" placeholder="국명" value="${esc(r.name ?? '')}">
+  return c.map((r, i) => `<div class="co-row"><input data-k="co.${i}.name" data-ac="${F.taxon === 'plant' ? 'plants' : 'insects'}" autocomplete="off" spellcheck="false" placeholder="국명 (글자 입력 시 자동완성)" value="${esc(r.name ?? '')}">
       ${mode === 'layer' ? `<select data-k="co.${i}.layer">${['', 'T', 'S', 'H'].map(l => `<option ${r.layer === l ? 'selected' : ''} value="${l}">${l ? `${l} (${{ T: '교목', S: '관목', H: '초본' }[l]})` : '층'}</option>`).join('')}</select>`
         : `<input data-k="co.${i}.n" type="number" inputmode="numeric" placeholder="개체수" value="${esc(r.n ?? '')}">`}
       <button type="button" class="del" data-act="coDel" data-i="${i}">✕</button></div>`).join('')
@@ -1174,7 +1220,7 @@ function treeHTML(fd) {
   const v = habVal(F.f[fd.k]);
   return `<div class="tree-sel" data-sel="${fd.k}">${v ? '선택: <b>' + esc(v) + '</b>' : '아래에서 해당 유형을 <b>1개만</b> 선택하세요'}</div>` + fd.data.map(([big, mids]) => {
     const c = v.split(' > ')[0] === big;
-    return `<details class="tree-g" ${c ? 'open' : ''}><summary>${esc(big)}<span class="cnt">${c ? '선택됨' : ''}</span></summary><div class="tree-sub">
+    return `<details class="tree-g" ${c ? 'open' : ''}><summary>${esc(big)}<span class="sumR"><span class="cnt">${c ? '선택됨' : ''}</span><button type="button" class="hab-x" data-act="habClear" data-hk="${fd.k}" aria-label="${esc(big)} 서식 유형 선택 취소" ${c ? '' : 'hidden'}>선택취소 ✕</button></span></summary><div class="tree-sub">
       ${mids.map(([mid, smalls]) => {
         const os = smalls.map(normOpt).map(o => ({ ...o, path: [big, mid, o.v].filter(Boolean).join(' > ') }));
         return `${mid ? `<div class="lab" style="margin-top:6px">${esc(mid)}</div>` : ''}<div class="chips radio" data-k="${fd.k}" data-mode="radio">${os.map(o => `<button type="button" class="chip ${v === o.path ? 'on' : ''}" data-v="${esc(o.path)}">${esc(o.v)}</button>`).join('')}</div>
@@ -1208,17 +1254,94 @@ function mediaHTML(fd) {
     <label class="btn sm ghost" style="cursor:pointer">📷 사진 추가<input type="file" accept="image/*" multiple hidden data-act-file="photo"></label>`;
 }
 const compass = d => { if (d === '' || d == null) return ''; const n = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW']; return n[Math.round(((+d % 360) + 360) % 360 / 22.5) % 16] + ' 방향'; };
-function refreshDatalist() {
-  let dl = $('#spList'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'spList'; document.body.appendChild(dl); }
-  const names = new Set(REG ? speciesList().map(s => s.nameKo) : []); RECS.forEach(r => { r.f.species && names.add(r.f.species); (r.f.co || []).forEach(c => c.name && names.add(c.name)); });
-  dl.innerHTML = [...names].sort().map(n => `<option value="${esc(n)}">`).join('');
+
+/* ---------- 종명 자동완성 ----------
+   endangered : 멸종위기 야생생물 282종 (data/endangered.json, 시행규칙 [별표 1])  → 조사종명
+   plants     : NIBR 관속식물 국명 (data/plants.json)                           → 식물 공동/동서출현종
+   insects    : NIBR 곤충 국명 (data/insects.json)                              → 곤충 공동/동서출현종 */
+const AC_SRC = { endangered: 'data/endangered.json', plants: 'data/plants.json', insects: 'data/insects.json' };
+const AC = { data: {}, wait: {}, pop: null, input: null, items: [], idx: -1 };
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const choOf = w => [...w].map(ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch; }).join('');
+const acNorm = v => String(v || '').replace(/\s+/g, '');
+function acLoad(kind) {
+  if (AC.data[kind]) return Promise.resolve(AC.data[kind]);
+  return AC.wait[kind] ||= fetch(AC_SRC[kind]).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+    const L = kind === 'endangered' ? j.species.map(x => ({ n: x.name, sci: x.sci, sub: `${x.grade}급 · ${x.group}`, g: x.group })) : j.names.map(n => ({ n }));
+    L.forEach(o => { o.k = acNorm(o.n); });
+    return (AC.data[kind] = L);
+  }).catch(() => { delete AC.wait[kind]; toast('종 목록을 불러오지 못했습니다 (오프라인이면 온라인에서 앱을 한 번 열어 주세요)'); return []; });
 }
+const AC_PRI = { plant: ['육상식물'], insect: ['곤충류', '무척추동물'] };
+function acMatch(kind, q) {
+  const L = AC.data[kind] || [], k = acNorm(q); if (!k) return [];
+  const choOnly = /^[ㄱ-ㅎ]+$/.test(k), pri = (kind === 'endangered' && F && AC_PRI[F.taxon]) || [];
+  const out = [];
+  for (const o of L) {
+    let r;   // 1 일치 · 2 앞부분 일치 · 3 중간 일치 (초성만 입력하면 초성으로 비교)
+    if (choOnly) { const c = o.c ||= choOf(o.k); r = c.startsWith(k) ? 2 : c.includes(k) ? 3 : 0; }
+    else r = o.k === k ? 1 : o.k.startsWith(k) ? 2 : o.k.includes(k) ? 3 : 0;
+    if (!r) continue;
+    out.push([r * 10 + (pri.length && !pri.includes(o.g) ? 5 : 0), o]);   // 같은 순위면 해당 분류군(식물/곤충) 먼저
+  }
+  out.sort((a, b) => a[0] - b[0] || a[1].n.length - b[1].n.length || a[1].n.localeCompare(b[1].n, 'ko'));
+  return out.map(x => x[1]);
+}
+function acHi(name, q) { const k = acNorm(q), i = name.indexOf(k); return i < 0 || /^[ㄱ-ㅎ]+$/.test(k) ? esc(name) : esc(name.slice(0, i)) + '<b>' + esc(name.slice(i, i + k.length)) + '</b>' + esc(name.slice(i + k.length)); }
+async function acShow(inp) {
+  const kind = inp.dataset.ac; await acLoad(kind);
+  if (document.activeElement !== inp) return;
+  const q = inp.value, all = acMatch(kind, q);
+  if (!all.length || (all.length === 1 && all[0].k === acNorm(q))) return acClose();
+  const MAX = 40; AC.items = all.slice(0, MAX); AC.input = inp; AC.idx = -1;
+  if (!AC.pop) {
+    AC.pop = document.createElement('div'); AC.pop.className = 'ac-pop'; AC.pop.setAttribute('role', 'listbox'); document.body.appendChild(AC.pop);
+    AC.pop.addEventListener('mousedown', e => e.preventDefault());   // 입력칸 포커스 유지
+    AC.pop.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) acPick(+b.dataset.i); });
+  }
+  AC.pop.innerHTML = AC.items.map((o, i) => `<button type="button" role="option" data-i="${i}"><span>${acHi(o.n, q)}</span>${o.sub ? `<small>${esc(o.sub)}${o.sci ? `<i>${esc(o.sci)}</i>` : ''}</small>` : ''}</button>`).join('')
+    + (all.length > MAX ? `<div class="ac-more">외 ${all.length - MAX}건 — 글자를 더 입력하세요</div>` : '');
+  AC.pop.hidden = false; acPlace();
+}
+function acPlace() {
+  if (!AC.pop || AC.pop.hidden || !AC.input || !AC.input.isConnected) return acClose();
+  const r = (AC.input.closest('.inrow') || AC.input).getBoundingClientRect(), vv = window.visualViewport;
+  const top = vv ? vv.offsetTop : 0, bottom = vv ? vv.offsetTop + vv.height : innerHeight;
+  if (r.bottom < top || r.top > bottom) { AC.pop.style.visibility = 'hidden'; return; }
+  AC.pop.style.visibility = ''; AC.pop.style.left = Math.max(6, r.left) + 'px'; AC.pop.style.width = Math.max(220, r.width) + 'px';
+  const below = bottom - r.bottom - 8, above = r.top - top - 8;
+  if (below >= 150 || below >= above) { AC.pop.style.top = (r.bottom + 4) + 'px'; AC.pop.style.bottom = ''; AC.pop.style.maxHeight = Math.min(260, below) + 'px'; }
+  else { AC.pop.style.top = ''; AC.pop.style.bottom = (innerHeight - r.top + 4) + 'px'; AC.pop.style.maxHeight = Math.min(260, above) + 'px'; }
+  if (parseFloat(AC.pop.style.width) + parseFloat(AC.pop.style.left) > innerWidth - 6) AC.pop.style.left = Math.max(6, innerWidth - 6 - parseFloat(AC.pop.style.width)) + 'px';
+}
+function acClose() { if (AC.pop) { AC.pop.hidden = true; AC.pop.innerHTML = ''; } AC.items = []; AC.idx = -1; }
+function acPick(i) {
+  const o = AC.items[i], inp = AC.input; if (!o || !inp) return;
+  inp.value = o.n; acClose();
+  inp.dispatchEvent(new Event('input', { bubbles: true }));   // 기존 입력 처리(값 저장·조사표번호 갱신)로 전달
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+}
+document.addEventListener('input', e => { if (e.isTrusted && e.target.dataset && e.target.dataset.ac) acShow(e.target); });   // 목록에서 고른 뒤의 합성 이벤트는 제외
+document.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.ac) { acLoad(e.target.dataset.ac); if (e.target.value) acShow(e.target); } });
+document.addEventListener('focusout', e => { if (e.target === AC.input) setTimeout(() => { if (document.activeElement !== AC.input) acClose(); }, 120); });
+document.addEventListener('keydown', e => {
+  if (!AC.pop || AC.pop.hidden || e.target !== AC.input) return;
+  const n = AC.items.length;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); AC.idx = (AC.idx + (e.key === 'ArrowDown' ? 1 : -1) + n) % n;
+    $$('button', AC.pop).forEach((b, i) => b.classList.toggle('on', i === AC.idx)); const on = $('button.on', AC.pop); on && on.scrollIntoView({ block: 'nearest' }); }
+  else if (e.key === 'Enter' && AC.idx >= 0) { e.preventDefault(); acPick(AC.idx); }
+  else if (e.key === 'Escape') acClose();
+});
+$('#fbody').addEventListener('scroll', acPlace, { passive: true });
+window.addEventListener('resize', acPlace);
+if (window.visualViewport) { visualViewport.addEventListener('resize', acPlace); visualViewport.addEventListener('scroll', acPlace); }
 
 /* ---------- 표시용 포맷 (상세/검색/CSV 공용) ---------- */
 function flatFields(fd) {
   if (fd.t === 'row') return fd.items;
   if (['text', 'number', 'date', 'time', 'area', 'radio', 'check', 'coord', 'stageN', 'sub', 'co', 'tree', 'rank'].includes(fd.t)) return [fd];
   if (fd.t === 'serial') return [{ t: 'text', k: 'serial', label: '조사표번호' }];
+  if (fd.t === 'estSets') return [{ t: 'estSets', label: '개체수 추정 조사 세트' }];
   if (fd.t === 'est') return [{ t: 'est', label: '추정 개체수' }];
   return [];
 }
@@ -1236,7 +1359,10 @@ function fmtVal(fd, f, plain) {
       : f.sub.map((g, i) => `${i + 1}) N ${esc(dmsStr(g.lat))} · E ${esc(dmsStr(g.lon))} · ${esc(g.n ?? '-')}개체${g.co ? ` · ${esc(g.co)}` : ''}`).join('<br>')) : '';
     case 'co': { const c = (f.co || []).filter(x => x.name); return c.length ? X(c.map(x => x.layer ? `${x.name}(${x.layer})` : x.n ? `${x.name} ${x.n}` : x.name).join(plain ? '; ' : ', ')) : ''; }
     case 'rank': { const r = f[fd.k]; if (!r || !r.factor) return ''; return X(`요인(${r.factor}) 발생시기(${r.when || ''}) 강도(${r.sev || ''}) 영향(${r.eff || ''}) 범위(${r.range || ''}) 예측(${r.pred || ''})`); }
-    case 'est': { const d = num(f.estDen), u = num(f.estUnit), a = num(f.estArea); return d != null && u && a != null ? X(Math.round(d / u * a) + (plain ? '' : ' 개체')) : ''; }
+    case 'estSets': { const L = estSetsOf(f).map((s, i) => [i, s]).filter(([, s]) => ['den', 'unit', 'area'].some(x => !isEmpty(s[x])));
+      if (!L.length) return '';
+      return X(L.map(([i, s]) => { const e = estOne(s); return `[${i + 1}] ${s.den ?? '-'}개체/${s.unit ?? '-'}㎡ × ${s.area ?? '-'}㎡${e != null ? ` = ${Math.round(e)}개체` : ''}`; }).join(plain ? '; ' : ' · ')); }
+    case 'est': { const t = estTotal(f); return t.n ? X(Math.round(t.sum) + (plain ? '' : ' 개체')) : ''; }
   }
   return '';
 }
@@ -1268,7 +1394,8 @@ function syncChips(k) {
   $$(`.chips${sel(k)}`, $('#fbody')).forEach(g => $$('.chip', g).forEach(c => c.classList.toggle('on', g.dataset.mode === 'radio' ? v === c.dataset.v : (Array.isArray(v) && v.includes(c.dataset.v)))));
   $$(`.xtra[data-of="${CSS.escape(k)}"]`, $('#fbody')).forEach(x => { x.hidden = !(Array.isArray(v) ? v.includes(x.dataset.ov) : v === x.dataset.ov); });
   if (k === 'hab') { const hv = habVal(F.f.hab);
-    $$('.tree-g', $('#fbody')).forEach(d => { const big = d.querySelector('summary').firstChild.textContent; d.querySelector('.cnt').textContent = hv.split(' > ')[0] === big ? '선택됨' : ''; });
+    $$('.tree-g', $('#fbody')).forEach(d => { const big = d.querySelector('summary').firstChild.textContent, on = !!hv && hv.split(' > ')[0] === big;
+      d.querySelector('.cnt').textContent = on ? '선택됨' : ''; const x = d.querySelector('.hab-x'); if (x) x.hidden = !on; });
     const ts = $('.tree-sel', $('#fbody')); if (ts) ts.innerHTML = hv ? '선택: <b>' + esc(hv) + '</b>' : '아래에서 해당 유형을 <b>1개만</b> 선택하세요'; }
 }
 function hooks(k) {
@@ -1278,7 +1405,7 @@ function hooks(k) {
   if (k === 'count' && F.taxon === 'insect') { const c = num(f.count); f.countCls = c == null ? '' : c === 0 ? '0' : c <= 10 ? '1-10' : c <= 50 ? '11-50' : c <= 100 ? '50-100' : '101 이상'; syncChips('countCls'); }
   if (k.startsWith('stageN.') && num(getP(k)) > 0) { const s = k.slice(7); f.stage ||= []; if (!f.stage.includes(s)) { f.stage.push(s); syncChips('stage'); } }
   if (F.taxon === 'insect' && THR_CAT[k] && (f[k] || []).length) { f.thrCat ||= []; if (!f.thrCat.includes(THR_CAT[k])) { f.thrCat = f.thrCat.filter(x => x !== '해당사항 없음'); f.thrCat.push(THR_CAT[k]); syncChips('thrCat'); } }
-  if (['estDen', 'estUnit', 'estArea'].includes(k)) { const c = $('.calc', $('#fbody')); if (c) c.outerHTML = R({ t: 'est' }); }
+  if (k.startsWith('estSets')) { syncEstMirror(); refreshEstCalc(); }
   if (k.startsWith('sub.') && k.endsWith('.n')) { const h = $$('#fbody .hint b').pop(); if (h) h.textContent = f.sub.reduce((a, g) => a + (num(g.n) || 0), 0); }
 }
 function autoSerial() {
@@ -1300,13 +1427,18 @@ fb.addEventListener('input', e => {
   }
 });
 fb.addEventListener('change', e => { const el = e.target; if (el.dataset.k && el.tagName === 'SELECT') { setP(el.dataset.k, el.value); changed(el.dataset.k); }
+  if (F.taxon === 'insect' && el.dataset.k === 'count' && num(el.value) >= 1 && F.f.unconf) alertBox('이미 개체를 미확인으로 체크하셨습니다');
   if (el.dataset.actFile === 'photo') addPhotos(el.files); });
 // 좌표 입력칸은 다른 dms 좌표와 연동: 실측 위도 변경 시 표시 갱신 위해 위도 그룹의 data-dec 기준 사용
 fb.addEventListener('click', async e => {
   const chip = e.target.closest('.chip');
   if (chip) { const g = chip.parentElement, k = g.dataset.k, v = chip.dataset.v;
+    const cur = getP(k), turningOn = g.dataset.mode === 'radio' ? cur !== v : !(cur || []).includes(v);
+    if (turningOn && !(await chipGuard(k, v))) return;
     if (g.dataset.mode === 'radio') setP(k, getP(k) === v ? '' : v);
-    else { const a = [...(getP(k) || [])]; const i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v); setP(k, a); }
+    else { let a = [...(getP(k) || [])]; const i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v);
+      if (turningOn && k === 'thrCat' && F.taxon === 'insect') a = v === THR_NONE ? [THR_NONE] : a.filter(x => x !== THR_NONE);   // 해당사항 없음 ↔ 인위적·자연적·생물적 중복 불가
+      setP(k, a); }
     syncChips(k); changed(k); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, f = F.f;
@@ -1323,13 +1455,91 @@ fb.addEventListener('click', async e => {
   if (act === 'subDel') { f.sub.splice(+b.dataset.i, 1); changed('sub'); renderTab(); }
   if (act === 'coAdd') { f.co.push({}); changed('co'); renderTab(); const ins = $$('.co-row input', fb); ins.length && ins[ins.length - (F.taxon === 'plant' ? 1 : 2)].focus(); }
   if (act === 'coDel') { f.co.splice(+b.dataset.i, 1); changed('co'); renderTab(); }
+  if (act === 'estAdd') { f.estSets.push({}); changed('estSets'); renderTab(); const ins = $$('.est-set input', fb); ins.length && ins[ins.length - 3].focus(); }
+  if (act === 'estDel') { if (!(await confirmBox(`조사 세트 ${+b.dataset.i + 1}을(를) 삭제할까요?`, '삭제', true))) return; f.estSets.splice(+b.dataset.i, 1); if (!f.estSets.length) f.estSets.push({}); changed('estSets'); renderTab(); }
+  if (act === 'habClear') { e.preventDefault(); const k = b.dataset.hk; F.f[k] = ''; syncChips(k); changed(k); toast('서식처 유형 선택을 취소했습니다'); }
   if (act === 'sketch') openSketch();
   if (act === 'sketchDel') { f.sketch = null; changed('sketch'); renderTab(); }
   if (act === 'photoDel') { f.photos.splice(+b.dataset.i, 1); changed('photos'); renderTab(); }
-  if (act === 'aspect') measureAspect(b);
+  if (act === 'aspect') showModal(`<h3>🧭 방위 측정</h3><div><b>측정 이전에 디바이스의 방위계를 보정해 주십시오</b></div>
+      <div class="hint" style="margin-top:8px">휴대폰을 공중에서 8자 모양으로 몇 차례 돌리면 보정됩니다. 금속 구조물·차량·자석 근처에서는 오차가 커집니다.</div>`,
+      { acts: [['취소'], ['측정 시작', 'primary', () => { measureAspect(b); }]] });
   if (act === 'slope') measureSlope(b);
 });
 const round7 = v => Math.round(v * 1e7) / 1e7;
+
+/* ---------- 입력 충돌 경고 ---------- */
+const THR_NONE = '해당사항 없음';
+const alertBox = msg => new Promise(res => showModal(`<h3>⚠ 확인</h3><div>${msg}</div>`, { acts: [['확인', 'primary']], onClose: res }));
+// 칩을 새로 선택(체크)할 때 호출. false를 돌려주면 선택하지 않음
+async function chipGuard(k, v) {
+  const f = F.f;
+  if (F.taxon === 'plant' && k === 'habitable' && num(f.count) >= 1) { await alertBox('개체가 발견되었다면 이 항목의 체크는 요구되지 않습니다'); return false; }
+  if (F.taxon === 'insect' && k === 'countCls' && v !== '0' && f.unconf) { await alertBox('이미 개체를 미확인으로 체크하셨습니다'); return false; }
+  if (F.taxon === 'insect' && k === 'thrCat' && v === THR_NONE) {
+    const det = ['thrA', 'thrN', 'thrB'].reduce((n, x) => n + (f[x] || []).length, 0);
+    if (det) { if (!(await confirmBox(`‘해당사항 없음’은 인위적·자연적·생물적과 함께 선택할 수 없습니다.<br>선택해 둔 세부 위협요인 <b>${det}개</b>도 함께 해제할까요?`, '해제하고 선택'))) return false;
+      ['thrA', 'thrN', 'thrB'].forEach(x => { f[x] = []; syncChips(x); changed(x); }); }
+  }
+  return true;
+}
+
+/* ---------- 저장 전 입력 누락 확인 ----------
+   탭별로 비어 있는 항목 수를 셉니다. 공동/동서출현종·기타사항 탭은 선택 입력이라 제외합니다.
+   조건부 항목은 해당될 때만 셉니다 (예: 개체가 0이면 '서식 가능 여부'를, 1 이상이면 개체군 구조 항목을 확인). */
+const CHK_SKIP = new Set(['wxNote', 'gpsAcc', 'asstName', 'asstOrg', 'countCls', 'thrA', 'thrN', 'thrB']);   // 보조·자동 항목, 위협요인 세부는 아래에서 묶어서 확인
+const POP_STRUCT = { plant: ['distType', 'reproN', 'height', 'area', 'stage'], insect: ['stage', 'reproPct', 'size'] };
+function chkApplies(k, f, taxon) {
+  const n = num(f.count);
+  if (k === 'lat0') return f.siteType === '필수';                                    // 기존 좌표: 필수조사지만
+  if (k === 'src') return num(f.lat) != null;                                         // 실측 좌표가 있을 때만
+  if (taxon === 'insect' && ['popCode', 'siteCode'].includes(k)) return f.siteType === '필수';
+  if (k === 'habitable' || k === 'unconf') return n === 0;                            // 미확인(0개체)일 때만
+  if (POP_STRUCT[taxon].includes(k)) return n == null || n > 0;
+  if (taxon === 'plant') {
+    if (k === 'trend') return f.siteType === '필수';                                   // 신규 조사지는 비교 대상 없음
+    if (k === 'changeWhy') return ['증가', '감소'].includes(f.trend) || String(f.habitable || '').includes('불가');
+    if (['thrEff', 'thrRange'].includes(k)) return !!f.thrSev && f.thrSev !== '해당없음';
+  } else if (['thrWhen', 'thrSev', 'thrEff', 'thrRange', 'thrPred'].includes(k)) return !(f.thrCat || []).includes(THR_NONE);
+  return true;
+}
+function completeness() {
+  const t = F.taxon, f = F.f, seen = new Set(), res = [];
+  TABS[t].forEach((name, ti) => {
+    if (/공동\/동서출현종|기타사항/.test(name)) return;
+    const miss = [], flat = SCHEMA[t][ti].flatMap(fd => fd.t === 'row' ? fd.items : [fd]);
+    flat.forEach(fd => {
+      if (fd.t === 'serial') return;                                                     // 저장 시 자동 생성
+      const k = fd.t === 'coord' ? fd.lat : fd.k;
+      if (!k || seen.has(k) || CHK_SKIP.has(k) || !['text', 'number', 'date', 'time', 'area', 'radio', 'check', 'coord', 'tree'].includes(fd.t)) return;
+      seen.add(k); if (!chkApplies(k, f, t)) return;
+      const v = fd.t === 'tree' ? habVal(f[k]) : f[k];
+      if (fd.t === 'coord' ? (num(f[fd.lat]) == null || num(f[fd.lon]) == null) : isEmpty(v)) { miss.push(fd.label); return; }
+      // ‘기타’ 등 선택 시 내용 기재칸이 비었는지
+      if ((fd.t === 'radio' || fd.t === 'check' || fd.t === 'tree') && k !== 'src') {
+        const sel = Array.isArray(v) ? v : [v];
+        const xs = fd.t === 'tree' ? sel.filter(x => /기타/.test(x.split(' > ').pop())) : (fd.opts || []).map(normOpt).filter(o => o.x && sel.includes(o.v)).map(o => o.v);
+        xs.forEach(x => { if (isEmpty(f[k + '__' + x])) miss.push(`${fd.label} › ${x.split(' > ').pop()} 내용`); });
+      }
+    });
+    // 위협요인 세부 항목 (묶음 확인)
+    if (flat.some(fd => fd.k === 'thrA')) {
+      if (t === 'plant') { if (f.thrSev && f.thrSev !== '해당없음' && !['thrA', 'thrN', 'thrB'].some(x => (f[x] || []).length)) miss.push('위협요인 (인위적·자연적·생물적 중 1개 이상)'); }
+      else (f.thrCat || []).filter(c => c !== THR_NONE).forEach(c => { const x = Object.keys(THR_CAT).find(z => THR_CAT[z] === c); if (x && !(f[x] || []).length) miss.push(`${c} 위협요인 세부 항목`); });
+    }
+    res.push({ ti, name, miss });
+  });
+  return res;
+}
+// 결과: true(그대로 저장) 또는 이동할 탭 번호
+const chkBox = res => new Promise(r => {
+  let ok = false, jump = res.find(x => x.miss.length).ti; const opt = TABS[F.taxon].filter(n => /공동\/동서출현종|기타사항/.test(n)).join(', ');
+  const m = showModal(`<h3>입력 확인</h3><div class="hint">저장하기 전에 빠진 항목이 있는지 확인했습니다. 미입력 탭을 누르면 해당 탭으로 이동합니다.</div>
+    <ul class="chk-list">${res.map(x => `<li class="${x.miss.length ? 'miss' : 'ok'}" data-ti="${x.ti}"><b>${esc(x.name)}</b>: <span class="st">${x.miss.length ? `${x.miss.length}개 항목 미입력` : '입력 완료'}</span>${x.miss.length ? `<span class="m">${x.miss.map(esc).join(' · ')}</span>` : ''}</li>`).join('')}</ul>
+    <div class="hint" style="margin-top:8px">${esc(opt)} 항목은 선택 입력이라 확인하지 않습니다.</div>`,
+    { acts: [['돌아가서 입력'], ['그대로 저장', 'primary', () => { ok = true; }]], onClose: () => r(ok || jump) });
+  m.el.addEventListener('click', e => { const li = e.target.closest('li.miss'); if (li) { jump = +li.dataset.ti; m.close(); } });
+});
 
 /* ---------- 저장 ---------- */
 $('#fSave').onclick = async () => {
@@ -1339,7 +1549,10 @@ $('#fSave').onclick = async () => {
   if (num(f.lat) == null || num(f.lon) == null) { if (!(await confirmBox('실측 좌표가 없어 지도에 표시되지 않습니다.<br>그대로 저장할까요?', '저장'))) return; }
   else if (!f.src) { setTab(0); return toast('좌표값 취득원을 하나 선택하세요'); }
   if (!f.serial) f.serial = autoSerial();
-  if (!f.tEnd) f.tEnd = nowHM();
+  if (!f.tEnd) { f.tEnd = nowHM(); setInput('tEnd', f.tEnd); }
+  if (F.taxon === 'plant') syncEstMirror();
+  const chk = completeness();
+  if (chk.some(x => x.miss.length)) { const a = await chkBox(chk); if (a !== true) { if (F && F.tab !== a) setTab(a); return; } }
   const old = RECS.find(r => r.id === F.id);
   const os = old && old.sync;
   const rec = { id: F.id, taxon: F.taxon, createdAt: old ? old.createdAt : Date.now(), updatedAt: Date.now(), f,
@@ -1632,7 +1845,7 @@ function toStd(rec) {
     add('warn', 'ES.TAX.VERNACULAR', near && near[1] <= 2 ? `종 코드표에 없는 국명 — '${near[0]}'의 오기인지 확인` : '종 코드표에 없는 국명 (목록 외 종인지 확인)');
   }
   v['ES.REC.TAXON_GROUP'] = t === 'plant' ? 'PL' : 'IN';
-  const d = num(f.estDen), u = num(f.estUnit), a = num(f.estArea); if (t === 'plant' && d != null && u && a != null) v['ES.POP.EST_COUNT'] = Math.round(d / u * a);
+  const et = estTotal(f); if (t === 'plant' && et.n) v['ES.POP.EST_COUNT'] = Math.round(et.sum);
   Object.assign(v, { 'ES.REC.ID': rec.id, 'ES.REC.CREATED': iso(rec.createdAt), 'ES.REC.MODIFIED': iso(rec.updatedAt), 'ES.REC.REVISION': rec.rev || 1,
     'ES.REC.REGISTRY_VERSION': REG.registry.version, 'ES.REC.DEVICE_ID': rec.deviceId || DEVICE_ID });
   if (rec.owner && rec.owner.surveyorId) v['ES.REC.SURVEYOR_ID'] = rec.owner.surveyorId;
