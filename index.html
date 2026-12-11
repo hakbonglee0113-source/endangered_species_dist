@@ -206,6 +206,12 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
 textarea:focus{border-color:var(--navy2)}
 .row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
 .row .inrow input[type=time]{padding-right:4px}
+.stg-h{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:6px}
+.stg-h .lab{margin:0}
+.cgauge{position:relative;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;min-width:124px;height:28px;padding:0 12px;border-radius:999px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;overflow:hidden}
+.cgauge .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);transition:width .25s ease,background .25s}
+.cgauge .txt{position:relative;white-space:nowrap}
+.cgauge.over .fill{background:var(--danger)}
 .stg{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-bottom:12px}   /* 단계별 개체수: 휴대폰에서도 2칸×2줄 */
 .stg .inrow input{text-align:right;padding-right:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -424,7 +430,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충)  v1.0
    ========================================================= */
-const APP_VER = '2.5.0';
+const APP_VER = '2.5.1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1192,7 +1198,7 @@ function goTab(to) {
   if (!mm) return setTab(to);
   let go = false;
   showModal(`<h3>⚠ 개체수 불일치</h3><div>단계별 개체수 합계(<b>${fx(mm.sum, 0)}개체</b>)와 개체수(<b>${fx(mm.count, 0)}개체</b>)가 일치하지 않습니다.</div>
-    <div class="hint" style="margin-top:8px">단계별 개체수(알·유충·번데기·성충)를 모두 더한 값이 개체수와 같아야 합니다.</div>`,
+    <div class="hint" style="margin-top:8px">단계별 개체수(${esc(((SCHEMA[F.taxon][1].find(x => x.t === 'stageN') || {}).stages || []).join('·'))})를 모두 더한 값이 개체수와 같아야 합니다.</div>`,
     { acts: [['그대로 이동', '', () => { go = true; }], ['돌아가서 수정', 'primary']], onClose: () => { if (go) setTab(to); else $('input[data-k="count"]', fb) && $('input[data-k="count"]', fb).focus(); } });
 }
 $('#fPrev').onclick = () => F.tab > 0 && goTab(F.tab - 1);
@@ -1226,7 +1232,7 @@ function R(fd) {
       <button type="button" class="btn" data-act="auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>현재 위치·날씨 자동 기입</button><div id="autoStat"></div></div>`;
     case 'serial': return `<label class="fld"><span>조사표번호 <span class="hint">(일련번호_국명)</span></span><div class="inrow"><input data-k="serial" value="${esc(f.serial ?? '')}" placeholder="예: 001_${F.taxon === 'plant' ? '한라송이풀' : '붉은점모시나비'}"><button type="button" class="nb" data-act="serial">자동</button></div></label>`;
     case 'coord': return coordHTML(fd);
-    case 'stageN': return `<div class="lab">단계별 개체수 <span class="hint" style="font-weight:400">— 숫자를 넣으면 성장단계가 자동 선택됩니다</span></div><div class="stg">${fd.stages.map(s => `<div class="inrow"><span class="u" style="padding-left:10px;white-space:nowrap;font-size:12px">${esc(s)}</span><input data-k="stageN.${s}" type="number" inputmode="numeric" value="${esc((f.stageN || {})[s] ?? '')}"></div>`).join('')}</div>`;
+    case 'stageN': return `<div class="stg-h"><div class="lab">단계별 개체수 <span class="hint" style="font-weight:400">— 숫자를 넣으면 성장단계가 자동 선택됩니다</span></div>${gaugeHTML()}</div><div class="stg">${fd.stages.map(s => `<div class="inrow"><span class="u" style="padding-left:10px;white-space:nowrap;font-size:12px">${esc(s)}</span><input data-k="stageN.${s}" type="number" inputmode="numeric" value="${esc((f.stageN || {})[s] ?? '')}"></div>`).join('')}</div>`;
     case 'sub': return subHTML();
     case 'co': return coHTML(fd.mode);
     case 'tree': return treeHTML(fd);
@@ -1288,9 +1294,18 @@ function sizeSamplesHTML() {
       ${S.length > 1 ? `<button type="button" class="btn sm red" data-act="sizeDel" data-i="${i}">삭제</button>` : '<span></span>'}</div>`).join('')}
     <button type="button" class="btn ghost block" data-act="sizeAdd" style="margin:2px 0 8px">＋ 측정 추가 ${S.length ? `(${S.length})` : ''}</button>${sizeCalcHTML()}`;
 }
-// 곤충: 단계별 개체수 합계와 개체수가 다르면 {sum, count}
+// '개체수 일치' 게이지: 단계별 개체수 합계 ÷ 개체수 만큼 초록으로 채움 (일치 = 전부 초록, 초과 = 빨강)
+function stageSum(f) { const N = Object.values(f.stageN || {}).map(num).filter(x => x != null); return N.length ? N.reduce((a, x) => a + x, 0) : 0; }
+function gaugeHTML() {
+  const f = F.f, c = num(f.count), sum = stageSum(f), over = c != null && sum > c, ratio = c ? Math.min(1, sum / c) : (c === 0 && sum === 0 ? 1 : 0);
+  const done = c != null && sum === c && (c > 0 || Object.keys(f.stageN || {}).length);
+  return `<span class="cgauge ${over ? 'over' : ''}" id="cGauge" role="meter" aria-valuemin="0" aria-valuemax="${c ?? 0}" aria-valuenow="${sum}" title="단계별 개체수 합계 / 개체수">
+    <span class="fill" style="width:${over ? 100 : Math.round(ratio * 100)}%"></span><span class="txt">${over ? '개체수 초과' : done ? '✓ 개체수 일치' : '개체수 일치'} ${fx(sum, 0)}/${c == null ? '–' : fx(c, 0)}</span></span>`;
+}
+function refreshGauge() { const g = $('#cGauge', fb); if (g) g.outerHTML = gaugeHTML(); }
+// 단계별 개체수 합계와 개체수가 다르면 {sum, count} (식물·곤충)
 function stageMismatch(f, taxon) {
-  if (taxon !== 'insect') return null;
+  if (taxon !== 'insect' && taxon !== 'plant') return null;
   const N = Object.values(f.stageN || {}).map(num).filter(x => x != null), c = num(f.count);
   if (!N.length || c == null) return null; const sum = N.reduce((a, x) => a + x, 0);
   return sum !== c ? { sum, count: c } : null;
@@ -1522,6 +1537,7 @@ function hooks(k) {
   if ((k === 'species' || k === 'date') && !F.serialManual) { f.serial = autoSerial(); setInput('serial', f.serial); }
   if (k === 'serial') F.serialManual = true;
   if (k === 'count' && F.taxon === 'insect') { const c = num(f.count); f.countCls = c == null ? '' : c === 0 ? '0' : c <= 10 ? '1-10' : c <= 50 ? '11-50' : c <= 100 ? '51-100' : '101 이상'; syncChips('countCls'); }
+  if (k === 'count' || k.startsWith('stageN.')) refreshGauge();
   if (k.startsWith('stageN.')) {   // 단계별 개체수 ↔ 성장단계: 1 이상이면 선택, 지우거나 0이면 해제
     const s = k.slice(7), n = num(getP(k)); f.stage = Array.isArray(f.stage) ? f.stage : [];
     if (n > 0 && !f.stage.includes(s)) { f.stage.push(s); syncChips('stage'); }
