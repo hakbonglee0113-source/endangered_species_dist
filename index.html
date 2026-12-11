@@ -251,6 +251,35 @@ textarea:focus{border-color:var(--navy2)}
 .thumbs .x{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
 .sketch-prev{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
 .calc{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:12px}
+/* v1.5 로그인 */
+#scAuth{position:fixed;inset:0;z-index:900;background:linear-gradient(170deg,var(--navy) 0 34%,var(--bg) 34%);overflow:auto;-webkit-overflow-scrolling:touch}
+#scAuth[hidden]{display:none}
+.au-wrap{max-width:420px;margin:0 auto;padding:calc(34px + var(--sat,0px)) 18px 30px}
+.au-brand{text-align:center;color:#fff;margin-bottom:18px}
+.au-brand img{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.au-brand h1{font-size:21px;margin:10px 0 2px}
+.au-brand p{font-size:13px;opacity:.8;margin:0}
+.au-card{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(20,30,60,.14);padding:20px 18px}
+.au-card h2{font-size:18px;margin:0 0 4px;color:var(--navy)}
+.au-card .hint{margin-bottom:12px}
+.au-card input{flex:1;border:0;outline:0;padding:12px;font-size:16px;background:transparent;min-width:0}
+.au-card .inrow:focus-within{border-color:var(--navy2);box-shadow:0 0 0 3px var(--navy-soft)}
+.au-eye{border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:700;padding:0 12px}
+.au-msg{font-size:13px;margin:2px 0 12px;line-height:1.45}
+.au-msg:empty{display:none}
+.au-msg.err{color:var(--danger)}
+.au-msg.ok{color:var(--ok)}
+.au-links{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px}
+.au-links button{border:0;background:none;color:var(--navy);font-weight:700;font-size:14px;padding:8px 10px}
+.au-links span{color:var(--line)}
+.au-steps{margin:10px 0 14px;padding-left:20px;font-size:14px;line-height:1.6}
+.au-foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:14px}
+.au-warn{background:#fff4e5;color:#8a4b08;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.45}
+.acct-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eef0f6;font-size:13.5px}
+.acct-row:last-child{border-bottom:0}
+.acct-row small{display:block;color:var(--muted);font-size:12px}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800}
+.badge.pending{background:#fff4e5;color:#8a4b08}.badge.approved{background:#e6f4ec;color:var(--ok)}.badge.rejected{background:#fdecea;color:var(--danger)}.badge.admin{background:var(--navy-soft);color:var(--navy)}
 /* v1.3 추가 */
 .tree-g summary .sumR{display:flex;gap:6px;align-items:center}
 .tree-g summary .hab-x{border:0;background:#fdecea;color:var(--danger);border-radius:999px;font-size:11.5px;font-weight:800;padding:3px 10px;line-height:1.3}
@@ -339,6 +368,15 @@ textarea:focus{border-color:var(--navy2)}
 <div id="countChip">조사지점 0</div>
 <button id="btnAdd" aria-label="새 야장"><svg width="30" height="30" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 
+<!-- 로그인 (v1.5) -->
+<section id="scAuth" hidden>
+  <div class="au-wrap">
+    <div class="au-brand"><img src="icons/icon-192.png" alt=""><h1>멸종위기종 전자야장</h1><p>멸종위기 야생생물 현지조사</p></div>
+    <div class="au-card" id="auBody"></div>
+    <div class="au-foot" id="auFoot"></div>
+  </div>
+</section>
+
 <!-- Drawer -->
 <div class="backdrop" id="drBack"></div>
 <aside id="drawer">
@@ -377,12 +415,14 @@ textarea:focus{border-color:var(--navy2)}
 <div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
 <script>
 'use strict';
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충)  v1.0
    ========================================================= */
-const APP_VER = '1.4.1';
+const APP_VER = '1.5.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -425,11 +465,12 @@ const DB = {
   req(mode, fn) { return new Promise((res, rej) => { const q = fn(this.db.transaction('records', mode).objectStore('records')); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
   all() { return this.req('readonly', s => s.getAll()); },
   put(r) { return this.req('readwrite', s => s.put(r)); },
+  get(id) { return this.req('readonly', s => s.get(id)); },
   del(id) { return this.req('readwrite', s => s.delete(id)); },
   clear() { return this.req('readwrite', s => s.clear()); }
 };
 let RECS = [];
-async function reload() { RECS = (await DB.all()).sort((a, b) => (b.f.date || '').localeCompare(a.f.date || '') || b.updatedAt - a.updatedAt); drawMarkers(); }
+async function reload() { const me = AUTH.uid(); RECS = (await DB.all()).filter(r => !r.uid || r.uid === me).sort((a, b) => (b.f.date || '').localeCompare(a.f.date || '') || b.updatedAt - a.updatedAt); drawMarkers(); }
 
 /* ---------- 설정 ---------- */
 const SET = Object.assign({ name: '', org: '', aName: '', aOrg: '', sid: '' }, JSON.parse(localStorage.getItem('es-set') || '{}'));
@@ -873,7 +914,8 @@ function showDetail(id) {
 }
 async function delRec(r) {
   if (!(await confirmBox(`<b>${esc(r.f.species)}</b> (${esc(r.f.serial || '')}) 기록을 삭제할까요?<br>삭제한 자료는 복구할 수 없습니다.`, '삭제', true))) return;
-  await DB.del(r.id); await reload(); popLayer(); toast('삭제했습니다'); setTimeout(() => $('#drawer.on') && renderPane(), 80);
+  if (r.sync && r.sync.lastSyncedAt && AUTH.uid()) setTombs([...tombs(), r.id]);   // 서버 기록도 삭제 표시
+  await DB.del(r.id); await reload(); popLayer(); toast('삭제했습니다'); SYNC.soon(); setTimeout(() => $('#drawer.on') && renderPane(), 80);
 }
 function closeAllTo(n) { const k = LAY.length - n; if (k > 0) history.go(-k); }
 
@@ -1039,10 +1081,9 @@ function pdfStats() {
 async function paneSet() {
   let est = ''; try { const e = await navigator.storage.estimate(); est = `사용 ${(e.usage / 1048576).toFixed(1)}MB / 가용 ${(e.quota / 1048576).toFixed(0)}MB`; } catch (_) {}
   const persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false;
-  $('#drBody').innerHTML = `<div class="card set"><h3>기본 조사자 정보</h3><div class="hint">새 야장에 자동으로 입력되며, 통계의 ‘내 기록’ 기준과 지도 워터마크에 쓰입니다.</div>
+  $('#drBody').innerHTML = acctCardHTML() + `<div class="card set"><h3>기본 조사자 정보</h3><div class="hint">새 야장에 자동으로 입력되며, 통계의 ‘내 기록’ 기준과 지도 워터마크에 쓰입니다.</div>
       <div class="grid2"><div><label>책임 성명</label><input id="sN" value="${esc(SET.name)}"></div><div><label>소속</label><input id="sO" value="${esc(SET.org)}"></div>
       <div><label>보조 성명</label><input id="sAN" value="${esc(SET.aName)}"></div><div><label>소속</label><input id="sAO" value="${esc(SET.aOrg)}"></div></div>
-      <label>조사자 ID (향후 서버 계정 연결용 · 기관 부여 코드 또는 이메일)</label><input id="sID" value="${esc(SET.sid)}" placeholder="예: ES-2026-014">
       <button class="btn block" style="margin-top:10px" id="sSave">저장</button></div>
     <div class="card"><h3>내보내기</h3><div class="stack">
       <button class="btn ghost" id="xP">식물 야장 CSV (엑셀용)</button><button class="btn ghost" id="xI">곤충 야장 CSV (엑셀용)</button>
@@ -1055,11 +1096,12 @@ async function paneSet() {
       <button class="btn red" id="xDel">전체 자료 삭제</button></div>
       <div class="hint" style="margin-top:10px">⚠ 야장 자료는 이 휴대폰의 앱 저장소에만 보관됩니다. 브라우저 데이터를 지우거나 앱을 삭제하면 사라지므로 조사 후 백업 파일을 꼭 내보내 두세요.<br>${est}${persisted ? ' · 영구 저장 허용됨' : ''}</div></div>
     <div class="hint" style="text-align:center">멸종위기종 전자야장 v${APP_VER} · 지도 © OpenStreetMap, Esri · 날씨 Open-Meteo · 주소 Nominatim</div>`;
-  $('#sSave').onclick = () => { SET.name = $('#sN').value.trim(); SET.org = $('#sO').value.trim(); SET.aName = $('#sAN').value.trim(); SET.aOrg = $('#sAO').value.trim(); SET.sid = $('#sID').value.trim(); saveSet(); updateWatermark(); ST.who = null; toast('저장했습니다'); };
+  bindAcct();
+  $('#sSave').onclick = () => { SET.name = $('#sN').value.trim(); SET.org = $('#sO').value.trim(); SET.aName = $('#sAN').value.trim(); SET.aOrg = $('#sAO').value.trim(); saveSet(); updateWatermark(); ST.who = null; toast('저장했습니다'); };
   $('#pP').onclick = () => pdfRecords('plant'); $('#pI').onclick = () => pdfRecords('insect'); $('#pS').onclick = pdfStats;
   $('#xP').onclick = () => exportCSV('plant'); $('#xI').onclick = () => exportCSV('insect'); $('#xJ').onclick = exportJSON;
   $('#iJ').onchange = importJSON;
-  $('#xDel').onclick = async () => { if (!RECS.length) return toast('삭제할 자료가 없습니다'); if (await confirmBox(`저장된 야장 <b>${RECS.length}건</b>을 모두 삭제합니다. 되돌릴 수 없습니다.`, '모두 삭제', true)) { await DB.clear(); await reload(); paneSet(); toast('모두 삭제했습니다'); } };
+  $('#xDel').onclick = async () => { if (!RECS.length) return toast('삭제할 자료가 없습니다'); if (await confirmBox(`이 기기에 저장된 야장 <b>${RECS.length}건</b>을 모두 지웁니다.<br>서버에 올라간 기록은 남아 있고 다음 동기화 때 다시 내려받습니다. 서버에 올라가지 않은 기록(${SYNC.pending()}건)은 복구할 수 없습니다.`, '이 기기에서 모두 삭제', true)) { await DB.clear(); if (AUTH.uid()) localStorage.removeItem(PULL_KEY()); await reload(); paneSet(); toast('모두 삭제했습니다'); } };
 }
 async function saveFile(blob, name) {
   const file = new File([blob], name, { type: blob.type });
@@ -1088,7 +1130,8 @@ function exportJSON() {
 async function importJSON(e) {
   const f = e.target.files[0]; if (!f) return;
   try { const d = JSON.parse(await f.text()); const list = d.records || d; if (!Array.isArray(list)) throw 0;
-    let n = 0; for (const r of list) if (r && r.id && r.f && r.taxon) { await DB.put(r); n++; }
+    let n = 0; for (const r of list) if (r && r.id && r.f && r.taxon) { if (AUTH.uid()) { r.uid = AUTH.uid(); r.sync = { ...(r.sync || {}), status: 'local' }; } await DB.put(r); n++; }
+    SYNC.soon(2000);
     await reload(); toast(`${n}건을 불러왔습니다`); } catch (_) { toast('올바른 백업 파일이 아닙니다'); }
   e.target.value = '';
 }
@@ -1630,9 +1673,9 @@ $('#fSave').onclick = async () => {
   if (chk.some(x => x.miss.length)) { const a = await chkBox(chk); if (a !== true) { if (F && F.tab !== a) setTab(a); return; } }
   const old = RECS.find(r => r.id === F.id);
   const os = old && old.sync;
-  const rec = { id: F.id, taxon: F.taxon, createdAt: old ? old.createdAt : Date.now(), updatedAt: Date.now(), f,
+  const rec = { id: F.id, uid: (old && old.uid) || AUTH.uid(), taxon: F.taxon, createdAt: old ? old.createdAt : Date.now(), updatedAt: Date.now(), f,
     rev: old ? (old.rev || 1) + 1 : 1, deviceId: (old && old.deviceId) || DEVICE_ID,
-    owner: { surveyorId: (old && old.owner && old.owner.surveyorId) || SET.sid || null, name: f.chiefName || null, org: f.chiefOrg || null },
+    owner: { surveyorId: (old && old.owner && old.owner.surveyorId) || AUTH.uid() || null, email: (AUTH.profile && AUTH.profile.email) || null, name: f.chiefName || null, org: f.chiefOrg || null },
     sync: { serverId: null, lastSyncedAt: null, ...(os || {}), status: os && os.status === 'synced' ? 'modified' : (os && os.status) || 'local' },
     timing: { sessions: [...((old && old.timing && old.timing.sessions) || [])] } };
   if (F.sess) rec.timing.sessions.push(closeSess(F.sess, pressedAt));
@@ -1642,7 +1685,7 @@ $('#fSave').onclick = async () => {
   if (!SET.name && f.chiefName) { SET.name = f.chiefName; SET.org = f.chiefOrg || ''; saveSet(); updateWatermark(); }
   localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(DRAFT_KEY + '-m');
   F.dirty = false; const id = F.id;
-  await reload(); toast('야장을 저장했습니다');
+  await reload(); toast(navigator.onLine && AUTH.sb ? '야장을 저장했습니다 · 서버에 올리는 중' : '야장을 저장했습니다 (이 기기) — 인터넷 연결 시 서버에 자동 저장'); SYNC.soon(800);
   closeAllTo(0); setTimeout(() => flyTo(id), 400);
 };
 
@@ -1947,14 +1990,360 @@ const qcBox = iss => new Promise(res => {
     <div class="hint" style="margin-top:8px">그대로 저장해도 검증 결과가 기록에 함께 남습니다.</div>`, { acts: [['돌아가서 수정'], ['그대로 저장', 'primary', () => { ok = true; }]], onClose: () => res(ok) });
 });
 
-/* ---------- 서버 연동 준비 (현재 비활성) — SERVER_API.md 참고 ---------- */
-const SYNC = {
-  endpoint: localStorage.getItem('es-sync-endpoint') || null,
-  mode() { return this.endpoint ? '서버 연동' : '기기 전용'; },
-  pending() { return RECS.filter(r => !r.sync || r.sync.status !== 'synced').length; },
-  payload(list = RECS) { return stdPackage(list); },
-  async push() { throw new Error('서버 연동은 아직 설정되지 않았습니다'); }
+/* =========================================================
+   계정(로그인) · 서버 동기화 — Supabase (v1.5)
+   - 최초 1회 로그인 후에는 이 기기에서 오프라인으로도 사용 (기기 저장 + 서버 복제)
+   - 가입 신청 → (이메일 인증) → 관리자 승인 후 사용
+   - 설정: config.js, 서버 준비: SUPABASE_SETUP.md / supabase_setup.sql
+   ========================================================= */
+const CFG = Object.assign({ supabaseUrl: '', supabaseKey: '', photoBucket: 'photos' }, window.ES_CONFIG || {});
+const AUTH_KEY = 'es-auth', ALOG_KEY = 'es-access-queue';
+const AUTH = {
+  sb: null, profile: null, entered: false, _enter: null,
+  recovery: /type=recovery/.test(location.hash),
+  uid() { return this.profile ? this.profile.id : null; },
+  isAdmin() { return !!this.profile && this.profile.role === 'admin' && this.profile.status === 'approved'; }
 };
+try { AUTH.profile = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (_) {}
+const authConfigured = () => !!(CFG.supabaseUrl && CFG.supabaseKey && window.supabase && window.supabase.createClient);
+if (authConfigured()) {
+  AUTH.sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey,
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit', storageKey: 'es-sb-auth' } });
+  AUTH.sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { AUTH.recovery = true; showAuth('reset'); } });
+}
+const appURL = () => location.origin + location.pathname;
+function saveProfile(p) { AUTH.profile = p; if (p) localStorage.setItem(AUTH_KEY, JSON.stringify(p)); else localStorage.removeItem(AUTH_KEY); }
+function authErr(e) {
+  const m = String((e && (e.message || e.error_description || e.msg)) || e || ''), c = e && (e.code || e.error_code);
+  if (/fetch|network|Failed to fetch|NetworkError|Load failed/i.test(m) || !navigator.onLine) return '서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.';
+  if (c === 'invalid_credentials' || /Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 맞지 않습니다.';
+  if (c === 'email_not_confirmed' || /Email not confirmed/i.test(m)) return '이메일 인증이 아직 끝나지 않았습니다. 가입할 때 받은 메일의 인증 링크를 먼저 눌러 주세요.';
+  if (c === 'user_already_exists' || /already registered/i.test(m)) return '이미 가입된 이메일입니다. 로그인하거나 비밀번호 찾기를 이용하세요.';
+  if (c === 'weak_password' || /Password should/i.test(m)) return '비밀번호가 너무 단순합니다. 8자 이상, 영문·숫자를 섞어 주세요.';
+  if (c === 'same_password' || /different from the old/i.test(m)) return '이전과 다른 비밀번호를 입력해 주세요.';
+  if (c === 'over_email_send_rate_limit' || /rate limit/i.test(m) || (e && e.status === 429)) return '메일 발송 한도를 넘었습니다. 잠시 후 다시 시도해 주세요.';
+  if (/expired|invalid.*(token|link)|otp_expired/i.test(m + ' ' + c)) return '링크가 만료되었습니다. 비밀번호 찾기를 다시 요청해 주세요.';
+  return '오류: ' + m;
+}
+/* ---------- 로그인 화면 ---------- */
+const pwField = (id, label, ac) => `<label class="fld"><span>${label}</span><div class="inrow"><input id="${id}" type="password" autocomplete="${ac}" required><button type="button" class="au-eye" data-eye="${id}">보기</button></div></label>`;
+const txtField = (id, label, type, ac, extra = '') => `<label class="fld"><span>${label}</span><div class="inrow"><input id="${id}" type="${type}" autocomplete="${ac}" ${extra}></div></label>`;
+function showAuth(view, msg, kind) {
+  const el = $('#scAuth'); el.hidden = false;
+  const p = AUTH.profile, m = msg ? `<div class="au-msg ${kind || 'err'}">${msg}</div>` : '<div class="au-msg"></div>';
+  const noCfg = !authConfigured() ? `<div class="au-warn"><b>서버 설정이 비어 있습니다.</b><br>config.js에 Supabase 주소와 공개 키를 넣어야 로그인할 수 있습니다. (SUPABASE_SETUP.md 참고)</div>` : '';
+  const V = {
+    login: `<form id="auForm"><h2>로그인</h2><div class="hint">처음 한 번 로그인하면, 이 기기에서는 인터넷이 없어도 앱을 쓸 수 있습니다.</div>${noCfg}
+      ${txtField('auEmail', 'ID (이메일)', 'email', 'username', 'inputmode="email" autocapitalize="off" required')}${pwField('auPw', '비밀번호', 'current-password')}
+      ${m}<button class="btn block" id="auGo" ${authConfigured() ? '' : 'disabled'}>로그인</button></form>
+      <div class="au-links"><button type="button" data-av="signup">신규가입</button><span>|</span><button type="button" data-av="forgot">비밀번호 찾기</button></div>`,
+    signup: `<form id="auForm"><h2>신규가입</h2><div class="hint">가입 신청 후 <b>관리자가 승인</b>하면 사용할 수 있습니다. 이메일이 로그인 ID가 됩니다.</div>${noCfg}
+      ${txtField('auEmail', '이메일 (ID)', 'email', 'email', 'inputmode="email" autocapitalize="off" required')}
+      ${pwField('auPw', '비밀번호 (8자 이상)', 'new-password')}${pwField('auPw2', '비밀번호 확인', 'new-password')}
+      <div class="grid2">${txtField('auName', '성명', 'text', 'name', 'required')}${txtField('auOrg', '소속', 'text', 'organization')}</div>
+      ${m}<button class="btn block" ${authConfigured() ? '' : 'disabled'}>가입 신청</button></form>
+      <div class="au-links"><button type="button" data-av="login">로그인으로 돌아가기</button></div>`,
+    signupDone: `<h2>가입 신청 완료</h2><ol class="au-steps"><li><b>${esc(msg || '')}</b>로 보낸 <b>인증 메일</b>의 링크를 눌러 주세요.</li><li><b>관리자가 승인</b>하면 로그인해 사용할 수 있습니다.</li></ol>
+      <div class="hint">메일이 오지 않으면 스팸함을 확인해 주세요.</div><button class="btn block" data-av="login">로그인 화면으로</button>`,
+    forgot: `<form id="auForm"><h2>비밀번호 찾기</h2><div class="hint">가입한 이메일로 비밀번호 재설정 링크를 보내 드립니다.</div>${noCfg}
+      ${txtField('auEmail', '이메일 (ID)', 'email', 'username', 'inputmode="email" autocapitalize="off" required')}
+      ${m}<button class="btn block" ${authConfigured() ? '' : 'disabled'}>재설정 메일 보내기</button></form>
+      <div class="au-links"><button type="button" data-av="login">로그인으로 돌아가기</button></div>`,
+    reset: `<form id="auForm"><h2>새 비밀번호 설정</h2><div class="hint">새로 사용할 비밀번호를 입력하세요.</div>
+      ${pwField('auPw', '새 비밀번호 (8자 이상)', 'new-password')}${pwField('auPw2', '새 비밀번호 확인', 'new-password')}
+      ${m}<button class="btn block">비밀번호 변경</button></form>`,
+    resetDone: `<h2>비밀번호를 바꿨습니다</h2><div class="hint" style="margin:8px 0 14px">설치한 앱(홈 화면 아이콘)에서는 새 비밀번호로 다시 로그인해 주세요.</div><button class="btn block" data-av="login">로그인 화면으로</button>`,
+    pending: `<h2>${p && p.status === 'rejected' ? '가입이 승인되지 않았습니다' : '관리자 승인을 기다리고 있습니다'}</h2>
+      <div class="hint">${esc((p && (p.name || p.email)) || '')} · ${esc((p && p.email) || '')}</div>
+      <div class="au-steps" style="padding:0">${p && p.status === 'rejected' ? '관리자에게 문의해 주세요.' : '관리자가 가입을 승인하면 바로 사용할 수 있습니다. 승인 후 아래 버튼을 눌러 주세요.'}</div>
+      ${m}<button class="btn block" id="auRecheck">승인 여부 다시 확인</button><div class="au-links"><button type="button" id="auOut">로그아웃</button></div>`
+  };
+  $('#auBody').innerHTML = V[view] || V.login;
+  $('#auFoot').textContent = `v${APP_VER}`;
+  const f = $('#auForm'); if (f) f.onsubmit = e => { e.preventDefault(); authSubmit(view, f); };
+  const first = $('#auBody input'); if (first && view !== 'pending') setTimeout(() => first.focus(), 60);
+}
+function hideAuth() { $('#scAuth').hidden = true; }
+function authMsg(t, kind = 'err') { const m = $('#auBody .au-msg'); if (m) { m.className = 'au-msg ' + kind; m.innerHTML = t; } }
+$('#scAuth').addEventListener('click', async e => {
+  const eye = e.target.closest('[data-eye]'); if (eye) { const i = $('#' + eye.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; eye.textContent = i.type === 'password' ? '보기' : '숨김'; return; }
+  const av = e.target.closest('[data-av]'); if (av) { if (AUTH.recovery && av.dataset.av === 'login') { AUTH.recovery = false; history.replaceState(null, '', location.pathname); } return showAuth(av.dataset.av); }
+  if (e.target.id === 'auRecheck') return authRecheck();
+  if (e.target.id === 'auOut') return authLogout(true);
+});
+async function authSubmit(view, form) {
+  const btn = $('button.btn', form), v = id => ($('#' + id) ? $('#' + id).value.trim() : ''), pw = $('#auPw') ? $('#auPw').value : '';
+  const busy = on => { btn.disabled = on; btn.textContent = on ? '처리 중…' : btn.dataset.t || btn.textContent; };
+  btn.dataset.t = btn.textContent;
+  if ((view === 'signup' || view === 'reset') && pw.length < 8) return authMsg('비밀번호는 8자 이상이어야 합니다.');
+  if ((view === 'signup' || view === 'reset') && pw !== $('#auPw2').value) return authMsg('비밀번호 확인이 일치하지 않습니다.');
+  if (view !== 'reset' && !navigator.onLine) return authMsg('인터넷에 연결된 상태에서 진행해 주세요.');
+  busy(true);
+  try {
+    if (view === 'login') {
+      const { data, error } = await AUTH.sb.auth.signInWithPassword({ email: v('auEmail'), password: pw });
+      if (error) throw error; await authAfterLogin(data.user);
+    } else if (view === 'signup') {
+      const email = v('auEmail');
+      const { data, error } = await AUTH.sb.auth.signUp({ email, password: pw, options: { data: { name: v('auName'), org: v('auOrg') }, emailRedirectTo: appURL() } });
+      if (error) throw error;
+      if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw { code: 'user_already_exists' };
+      if (data.session) { await authAfterLogin(data.user); return; }   // 이메일 인증을 끈 경우 → 바로 승인 대기
+      showAuth('signupDone', email);
+    } else if (view === 'forgot') {
+      const { error } = await AUTH.sb.auth.resetPasswordForEmail(v('auEmail'), { redirectTo: appURL() });
+      if (error) throw error;
+      authMsg(`<b>${esc(v('auEmail'))}</b>로 재설정 메일을 보냈습니다. 메일의 링크를 눌러 새 비밀번호를 정하세요. (가입된 이메일일 때만 메일이 갑니다)`, 'ok');
+    } else if (view === 'reset') {
+      const { error } = await AUTH.sb.auth.updateUser({ password: pw }); if (error) throw error;
+      AUTH.recovery = false; history.replaceState(null, '', location.pathname); qLog('password_reset');
+      const { data } = await AUTH.sb.auth.getUser();
+      if (data && data.user && (await authAfterLogin(data.user, true)) === 'entered') { toast('비밀번호를 바꿨습니다'); return; }
+      if (!AUTH.profile || AUTH.profile.status === 'approved') showAuth('resetDone');   // 승인 대기 계정이면 대기 화면 유지
+    }
+  } catch (er) { authMsg(authErr(er)); }
+  finally { if (btn.isConnected) busy(false); }
+}
+async function fetchProfile(id) {
+  const { data, error } = await AUTH.sb.from('profiles').select('id,email,name,org,role,status,created_at,approved_at').eq('id', id).maybeSingle();
+  if (error) throw error; return data;
+}
+async function authAfterLogin(user, quiet) {
+  const prev = AUTH.uid();
+  let prof = await fetchProfile(user.id);
+  if (!prof) prof = { id: user.id, email: user.email, status: 'pending', role: 'surveyor' };
+  saveProfile(prof); if (!quiet) qLog('login'); flushLog();
+  if (prof.status !== 'approved') { showAuth('pending'); return 'pending'; }
+  if (AUTH.entered) { if (prev && prev !== prof.id) { location.reload(); return 'reload'; } hideAuth(); SYNC.soon(); return 'entered'; }
+  enterApp(); return 'entered';
+}
+async function authRecheck() {
+  try {
+    const { data } = await AUTH.sb.auth.getSession(); if (!data.session) { saveProfile(null); return showAuth('login', '다시 로그인해 주세요.'); }
+    const prof = await fetchProfile(data.session.user.id); if (prof) saveProfile(prof);
+    if (prof && prof.status === 'approved') { qLog('approved_enter'); return enterApp(); }
+    showAuth('pending', prof && prof.status === 'rejected' ? '' : '아직 승인되지 않았습니다.', 'err');
+  } catch (er) { authMsg(authErr(er)); }
+}
+function enterApp() {
+  hideAuth(); const p = AUTH.profile;
+  if (p && !SET.name && p.name) { SET.name = p.name; SET.org = p.org || ''; saveSet(); try { updateWatermark(); } catch (_) {} }
+  if (AUTH._enter) { const r = AUTH._enter; AUTH._enter = null; r(); }
+}
+// 앱 시작 시: 이미 승인된 계정이 이 기기에 있으면 바로 사용(오프라인 가능), 없으면 로그인 화면
+function authBoot() {
+  if (AUTH.recovery && AUTH.sb) { showAuth('reset'); return new Promise(res => { AUTH._enter = res; }); }
+  const p = AUTH.profile;
+  if (p && p.status === 'approved') { setTimeout(authVerify, 800); return Promise.resolve(); }
+  showAuth(p ? 'pending' : 'login');
+  if (p && AUTH.sb && navigator.onLine) setTimeout(authRecheck, 300);
+  return new Promise(res => { AUTH._enter = res; });
+}
+// 온라인일 때 세션·승인 상태 재확인 (오프라인·일시적 오류면 그대로 사용)
+async function authVerify() {
+  if (!AUTH.sb || !navigator.onLine) return;
+  let s;
+  try { const r = await AUTH.sb.auth.getSession(); if (r.error) return; s = r.data.session; } catch (_) { return; }
+  if (!s) { saveProfile(null); return showAuth('login', '로그인이 만료되었습니다. 다시 로그인해 주세요.'); }
+  try {
+    const prof = await fetchProfile(s.user.id);
+    if (prof) { saveProfile(prof); if (prof.status !== 'approved') return showAuth('pending'); }
+  } catch (_) { /* 네트워크 문제 — 다음에 다시 */ }
+  SYNC.soon(300);
+}
+async function authLogout(fromAuth) {
+  if (!fromAuth) {
+    const n = SYNC.pending();
+    const ok = await confirmBox(`로그아웃할까요?${n ? `<br><b style="color:var(--danger)">서버에 아직 올라가지 않은 기록 ${n}건</b>이 있습니다. 이 기기에는 남아 있고 다시 로그인하면 올라갑니다.` : '<br>이 기기의 기록은 그대로 남고, 다음 로그인 때 다시 보입니다.'}`, '로그아웃');
+    if (!ok) return;
+  }
+  qLog('logout'); await flushLog();
+  try { await AUTH.sb.auth.signOut({ scope: 'local' }); } catch (_) {}
+  saveProfile(null); localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(DRAFT_KEY + '-m');
+  location.replace(appURL());
+}
+/* ---------- 접속 기록 (서버 access_log) ---------- */
+function qLog(action, detail) {
+  let q = []; try { q = JSON.parse(localStorage.getItem(ALOG_KEY) || '[]'); } catch (_) {}
+  q.push({ action, at: new Date().toISOString(), device_id: DEVICE_ID, app_version: APP_VER, detail: detail || null });
+  localStorage.setItem(ALOG_KEY, JSON.stringify(q.slice(-500)));
+}
+async function flushLog() {
+  if (!AUTH.sb || !navigator.onLine) return; let q = []; try { q = JSON.parse(localStorage.getItem(ALOG_KEY) || '[]'); } catch (_) {}
+  if (!q.length) return;
+  try { const { error } = await AUTH.sb.from('access_log').insert(q); if (!error) localStorage.setItem(ALOG_KEY, '[]'); } catch (_) {}
+}
+
+/* ---------- 서버 동기화 ----------
+   push: 이 기기에서 저장·수정한 기록(sync.status ≠ synced) → records 테이블 upsert, 사진·약도는 Storage
+   pull: 서버에서 바뀐 내 기록(server_updated_at 기준) → 이 기기에 저장 (다른 기기에서 작성한 기록 포함)
+   삭제: 서버 기록은 deleted=true로 표시(이력 보존), 다른 기기에서도 지워짐 */
+const TOMB_KEY = () => 'es-tomb-' + AUTH.uid(), PULL_KEY = () => 'es-pull-' + AUTH.uid(), LAST_KEY = () => 'es-sync-last-' + AUTH.uid();
+const tombs = () => { try { return JSON.parse(localStorage.getItem(TOMB_KEY()) || '[]'); } catch (_) { return []; } };
+const setTombs = a => localStorage.setItem(TOMB_KEY(), JSON.stringify([...new Set(a)]));
+async function sha16(str) {
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); return [...new Uint8Array(b)].slice(0, 10).map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch (_) { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return 'h' + (h >>> 0).toString(16) + str.length.toString(16); }
+}
+function dataURLBlob(d) { const [h, b] = d.split(','), mime = (h.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream'; const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime }); }
+const blobDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+const SYNC = {
+  busy: false, t: null,
+  mode() { return AUTH.sb ? '서버 동기화 (Supabase)' : '기기 전용 (서버 설정 없음)'; },
+  mine() { const me = AUTH.uid(); return RECS.filter(r => r.uid === me); },
+  pending() { return AUTH.uid() ? this.mine().filter(r => !r.sync || r.sync.status !== 'synced').length + tombs().length : 0; },
+  last() { return +localStorage.getItem(LAST_KEY()) || 0; },
+  payload(list = RECS) { return stdPackage(list); },
+  soon(ms = 1500) { clearTimeout(this.t); this.t = setTimeout(() => this.run(), ms); },
+  ready() { return !!(AUTH.sb && AUTH.profile && AUTH.profile.status === 'approved' && navigator.onLine); },
+  async run({ loud = false } = {}) {
+    if (this.busy) return; if (!this.ready()) { if (loud) toast(navigator.onLine ? '로그인 상태를 확인해 주세요' : '오프라인입니다 — 인터넷이 연결되면 자동으로 올라갑니다'); return; }
+    let s; try { s = (await AUTH.sb.auth.getSession()).data.session; } catch (_) {}
+    if (!s) { if (loud) toast('로그인이 필요합니다'); return; }
+    this.busy = true; syncUI();
+    let up = 0, down = 0, del = 0, fail = 0, lastErr = '';
+    try {
+      for (const id of tombs()) {
+        const { error } = await AUTH.sb.from('records').update({ deleted: true }).eq('id', id);
+        if (!error) { setTombs(tombs().filter(x => x !== id)); del++; } else { fail++; lastErr = error.message; }
+      }
+      for (const r of this.mine().filter(r => !r.sync || r.sync.status !== 'synced')) {
+        try { await pushRec(r); up++; } catch (er) { fail++; lastErr = er.message || String(er); }
+      }
+      try { down = await pullRecs(); } catch (er) { fail++; lastErr = er.message || String(er); }
+      await flushLog();
+      if (!fail) localStorage.setItem(LAST_KEY(), String(Date.now()));
+      if (up || down || del) qLog('sync', { up, down, del, fail });
+    } finally { this.busy = false; }
+    if (up || down || del) await reload();
+    syncUI();
+    if (loud || fail) toast(fail ? `동기화 일부 실패 (${fail}건) — ${lastErr.slice(0, 60)}` : up + down + del ? `동기화 완료 · 올림 ${up} · 내려받음 ${down}${del ? ` · 삭제 ${del}` : ''}` : '이미 최신 상태입니다', fail ? 4500 : 2500);
+  }
+};
+async function upMedia(recId, d, pm) {
+  if (!d) return null; if (typeof d === 'object' && d.p) return d;
+  const h = await sha16(d); if (pm[h]) return { p: pm[h], h };
+  const blob = dataURLBlob(d), ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[blob.type] || 'bin';
+  const path = `${AUTH.uid()}/${recId}/${h}.${ext}`;
+  const { error } = await AUTH.sb.storage.from(CFG.photoBucket).upload(path, blob, { upsert: true, contentType: blob.type, cacheControl: '31536000' });
+  if (error) throw error; pm[h] = path; return { p: path, h };
+}
+async function downMedia(ref) {
+  if (!ref || typeof ref === 'string') return ref;
+  const { data, error } = await AUTH.sb.storage.from(CFG.photoBucket).download(ref.p); if (error) throw error;
+  return blobDataURL(data);
+}
+async function pushRec(r) {
+  const pm = { ...((r.sync && r.sync.media) || {}) };
+  const photos = []; for (const d of r.f.photos || []) photos.push(await upMedia(r.id, d, pm));
+  const sketch = await upMedia(r.id, r.f.sketch, pm);
+  const { sync, ...rest } = r;
+  const row = { id: r.id, user_id: AUTH.uid(), taxon: r.taxon, rev: r.rev || 1, species: r.f.species || null, survey_date: /^\d{4}-\d{2}-\d{2}$/.test(r.f.date || '') ? r.f.date : null,
+    registry_version: r.rv || null, created_at: iso(r.createdAt), updated_at: iso(r.updatedAt), deleted: false,
+    data: { ...rest, f: { ...r.f, photos, sketch } } };
+  const { data, error } = await AUTH.sb.from('records').upsert(row, { onConflict: 'id' }).select('rev,server_updated_at').single();
+  if (error) throw error;
+  const cur = await DB.get(r.id);   // 올리는 사이 다시 수정됐으면 '수정됨' 상태 유지
+  if (cur && cur.updatedAt === r.updatedAt) {
+    cur.rev = data.rev; cur.sync = { ...(cur.sync || {}), status: 'synced', serverId: r.id, lastSyncedAt: Date.now(), serverAt: data.server_updated_at, media: pm };
+    await DB.put(cur);
+  } else if (cur) { cur.sync = { ...(cur.sync || {}), media: pm }; await DB.put(cur); }
+}
+async function pullRecs() {
+  const me = AUTH.uid(); let since = localStorage.getItem(PULL_KEY()) || '1970-01-01T00:00:00Z', n = 0;
+  for (let guard = 0; guard < 100; guard++) {
+    const { data, error } = await AUTH.sb.from('records').select('id,rev,deleted,data,server_updated_at')
+      .eq('user_id', me).gt('server_updated_at', since).order('server_updated_at', { ascending: true }).limit(100);
+    if (error) throw error;
+    for (const row of data) {
+      const local = await DB.get(row.id), st = local && local.sync && local.sync.status;
+      if (row.deleted) { if (local && (!st || st === 'synced')) { await DB.del(row.id); n++; } }
+      else if (!local || (st === 'synced' && (local.rev || 1) < row.rev)) {
+        const rec = row.data, pm = {};
+        const refs = [...(rec.f.photos || []), rec.f.sketch].filter(x => x && x.p); refs.forEach(x => { pm[x.h] = x.p; });
+        rec.f.photos = await Promise.all((rec.f.photos || []).map(downMedia));   // 실패하면 예외 → since를 넘기지 않고 다음에 재시도
+        rec.f.sketch = rec.f.sketch ? await downMedia(rec.f.sketch) : null;
+        rec.rev = row.rev; rec.uid = me; rec.sync = { status: 'synced', serverId: row.id, lastSyncedAt: Date.now(), serverAt: row.server_updated_at, media: pm };
+        await DB.put(rec); n++;
+      }
+      since = row.server_updated_at; localStorage.setItem(PULL_KEY(), since);
+    }
+    if (data.length < 100) break;
+  }
+  return n;
+}
+function syncUI() {
+  const el = $('#acctSync'); if (!el) return;
+  const n = SYNC.pending(), l = SYNC.last();
+  el.innerHTML = SYNC.busy ? '동기화 중…' : `${n ? `<b style="color:#b0560b">전송 대기 ${n}건</b>` : '<b style="color:var(--ok)">모두 서버에 저장됨</b>'} · 마지막 동기화 ${l ? new Date(l).toLocaleString('ko-KR') : '없음'}${navigator.onLine ? '' : ' · 오프라인'}`;
+}
+window.addEventListener('online', () => { SYNC.soon(1000); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && AUTH.entered && Date.now() - SYNC.last() > 60000) SYNC.soon(2000); });
+// 로그인 전부터 이 기기에 있던 (계정 없는) 기록을 내 계정으로 올릴지 한 번 묻기
+async function claimLegacy() {
+  const me = AUTH.uid(), key = 'es-claim-asked-' + me; if (!me || localStorage.getItem(key)) return;
+  const L = (await DB.all()).filter(r => !r.uid); if (!L.length) return;
+  localStorage.setItem(key, '1');
+  if (!(await confirmBox(`계정 없이 이 기기에 저장된 야장 <b>${L.length}건</b>이 있습니다.<br>내 계정(${esc(AUTH.profile.email)})의 기록으로 서버에 올릴까요?`, '내 기록으로 올리기'))) return;
+  for (const r of L) { r.uid = me; r.owner = { ...(r.owner || {}), surveyorId: me, email: AUTH.profile.email }; r.sync = { ...(r.sync || {}), status: 'local' }; await DB.put(r); }
+  await reload(); SYNC.soon(300);
+}
+/* ---------- 설정 > 계정 카드 · 관리자 승인 ---------- */
+function acctCardHTML() {
+  const p = AUTH.profile || {};
+  return `<div class="card"><h3>계정 ${AUTH.isAdmin() ? '<span class="badge admin">관리자</span>' : ''}</h3>
+    <div class="acct-row"><div>${esc(p.name || '-')} <small>${esc(p.email || '')}${p.org ? ' · ' + esc(p.org) : ''}</small></div><span class="badge ${esc(p.status || '')}">${p.status === 'approved' ? '승인됨' : p.status === 'rejected' ? '반려' : '승인 대기'}</span></div>
+    <div class="hint" id="acctSync" style="margin:8px 0 10px"></div>
+    <div class="stack"><button class="btn" id="acSync">지금 동기화</button>${AUTH.isAdmin() ? '<button class="btn ghost" id="acAdmin">조사자 가입 승인 · 관리</button>' : ''}<button class="btn line" id="acOut">로그아웃</button></div>
+    <div class="hint" style="margin-top:8px">야장은 이 기기에 먼저 저장되고, 인터넷이 연결되면 서버에도 자동으로 저장됩니다. 다른 기기에서 로그인하면 내 기록을 내려받습니다.</div></div>`;
+}
+function bindAcct() {
+  syncUI();
+  $('#acSync').onclick = () => SYNC.run({ loud: true }).then(syncUI);
+  $('#acOut').onclick = () => authLogout(false);
+  if ($('#acAdmin')) $('#acAdmin').onclick = adminPanel;
+}
+// Supabase Data API는 한 번에 최대 1,000행 → 나눠 받기
+async function fetchAllRows(build, page = 1000) {
+  const out = []; for (let i = 0; i < 1e6; i += page) { const { data, error } = await build().range(i, i + page - 1); if (error) throw error; out.push(...data); if (data.length < page) break; } return out;
+}
+async function adminPanel() {
+  if (!navigator.onLine) return toast('인터넷 연결이 필요합니다');
+  let P, RC;
+  try { [P, RC] = await Promise.all([fetchAllRows(() => AUTH.sb.from('profiles').select('id,email,name,org,role,status,created_at,approved_at').order('created_at', { ascending: false })),
+    fetchAllRows(() => AUTH.sb.from('records').select('user_id,deleted').order('id'))]); }
+  catch (er) { return toast('조사자 목록을 불러오지 못했습니다: ' + (er.message || er)); }
+  const cnt = {}; RC.filter(r => !r.deleted).forEach(r => { cnt[r.user_id] = (cnt[r.user_id] || 0) + 1; });
+  const pend = P.filter(x => x.status === 'pending');
+  const row = x => `<div class="acct-row"><div>${esc(x.name || '(이름 없음)')} <small>${esc(x.email)}${x.org ? ' · ' + esc(x.org) : ''} · 신청 ${new Date(x.created_at).toLocaleDateString('ko-KR')}${x.status === 'approved' ? ` · 기록 ${cnt[x.id] || 0}건` : ''}</small></div>
+    <div style="display:flex;gap:6px;flex-shrink:0">${x.status !== 'approved' ? `<button class="btn sm" data-ap="${x.id}" data-st="approved">승인</button>` : ''}${x.status === 'pending' ? `<button class="btn sm red" data-ap="${x.id}" data-st="rejected">반려</button>` : ''}${x.status === 'approved' && x.id !== AUTH.uid() ? `<button class="btn sm line" data-ap="${x.id}" data-st="pending">승인 취소</button>` : ''}${x.role === 'admin' ? '<span class="badge admin">관리자</span>' : ''}</div></div>`;
+  const m = showModal(`<h3>조사자 가입 승인 · 관리</h3>
+    <div class="lab" style="margin-top:6px">승인 대기 ${pend.length}명</div>${pend.length ? pend.map(row).join('') : '<div class="hint">대기 중인 가입 신청이 없습니다.</div>'}
+    <div class="lab" style="margin-top:12px">전체 조사자 ${P.length}명</div><div style="max-height:40vh;overflow:auto">${P.filter(x => x.status !== 'pending').map(row).join('')}</div>
+    <button class="btn line block" id="adPkg" style="margin-top:12px">전체 조사자 기록 내려받기 (표준 패키지 JSON)</button>`, { acts: [['닫기', 'primary']] });
+  m.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-ap]');
+    if (b) {
+      const st = b.dataset.st, x = P.find(y => y.id === b.dataset.ap);
+      if (st !== 'approved' && !(await confirmBox(`${esc(x.name || x.email)}님을 ${st === 'rejected' ? '반려' : '승인 취소'}할까요?`, st === 'rejected' ? '반려' : '승인 취소', true))) return;
+      const { error } = await AUTH.sb.from('profiles').update({ status: st, approved_at: st === 'approved' ? new Date().toISOString() : null, approved_by: st === 'approved' ? AUTH.uid() : null }).eq('id', x.id);
+      if (error) return toast('변경 실패: ' + error.message);
+      qLog('admin_' + st, { target: x.email }); flushLog(); toast(`${x.name || x.email}: ${st === 'approved' ? '승인' : st === 'rejected' ? '반려' : '승인 취소'}했습니다`);
+      m.close(); setTimeout(adminPanel, 300);
+    }
+    if (e.target.id === 'adPkg') {
+      toast('서버에서 전체 기록을 받는 중…');
+      let data; try { data = await fetchAllRows(() => AUTH.sb.from('records').select('user_id,data,deleted,server_updated_at').eq('deleted', false).order('id'), 200); }
+      catch (er) { return toast('받기 실패: ' + (er.message || er)); }
+      const who = Object.fromEntries(P.map(x => [x.id, { email: x.email, name: x.name, org: x.org }]));
+      const pkg = stdPackage(data.map(d => d.data)); pkg.scope = 'all-surveyors';
+      pkg.records.forEach((r, i) => { r.surveyorAccount = who[data[i].user_id] || { id: data[i].user_id }; r.serverUpdatedAt = data[i].server_updated_at; });
+      saveFile(new Blob([JSON.stringify(pkg, null, 1)], { type: 'application/json' }), `전자야장_전체조사자_${todayStr().replace(/-/g, '')}.json`);
+      qLog('admin_export', { n: data.length }); flushLog();
+    }
+  });
+}
+
 function envelope(r) {
   return { id: r.id, taxon: r.taxon, registryId: r.regId || null, registryVersion: r.rv || null, revision: r.rev || 1,
     createdAt: iso(r.createdAt), updatedAt: iso(r.updatedAt), owner: r.owner || null, deviceId: r.deviceId || DEVICE_ID,
@@ -1963,7 +2352,7 @@ function envelope(r) {
 }
 function stdPackage(list) {
   return { format: 'ES-DataPackage', formatVersion: '1.0', registry: REG ? { id: REG.registry.id, version: REG.registry.version } : null,
-    exportedAt: new Date().toISOString(), deviceId: DEVICE_ID, surveyor: { id: SET.sid || null, name: SET.name || null, org: SET.org || null },
+    exportedAt: new Date().toISOString(), deviceId: DEVICE_ID, surveyor: { id: AUTH.uid() || SET.sid || null, email: (AUTH.profile && AUTH.profile.email) || null, name: SET.name || null, org: SET.org || null },
     note: '사진·약도 원본은 포함하지 않음 (전체 백업 파일 참고). 출현좌표는 민감정보로 취급.', recordCount: list.length, records: list.map(envelope) };
 }
 
@@ -2077,10 +2466,10 @@ function regIO() {
       <div class="hint" style="margin-top:6px">국명·학명·국가생물종코드·분류군·멸종위기등급·이명 열. 가져오면 종명 입력 목록과 오기 검사에 쓰입니다.</div></div>
     <div class="card"><h3>개정 제안 <span class="hint">${proposals().length}건</span></h3>
       <button class="btn line block" id="rgProp">개정 제안 CSV 내보내기</button></div>
-    <div class="card"><h3>서버 연동 준비</h3><div class="dt"><dl>
-      <dt>저장 방식</dt><dd>${SYNC.mode()}</dd><dt>기기 ID</dt><dd><code>${DEVICE_ID}</code></dd><dt>조사자 ID</dt><dd>${esc(SET.sid || '미설정 (설정·백업에서 입력)')}</dd>
+    <div class="card"><h3>서버 동기화</h3><div class="dt"><dl>
+      <dt>저장 방식</dt><dd>${SYNC.mode()}</dd><dt>기기 ID</dt><dd><code>${DEVICE_ID}</code></dd><dt>계정</dt><dd>${esc((AUTH.profile && AUTH.profile.email) || '-')}</dd>
       <dt>전송 대기</dt><dd>${SYNC.pending()}건</dd></dl></div>
-      <div class="hint" style="margin-top:6px">기록마다 고유 ID·수정 차수·작성 기기·조사자 ID·동기화 상태가 저장되어, 서버가 준비되면 표준 데이터 패키지 형식 그대로 전송할 수 있습니다.</div></div>`;
+      <div class="hint" style="margin-top:6px">기록은 이 기기에 먼저 저장되고 로그인한 계정으로 서버(Supabase)에 복제됩니다. 기록마다 고유 ID·수정 차수·작성 기기·계정·동기화 상태가 함께 저장되며, 서버에서 수정 이력이 보존됩니다.</div></div>`;
   $('#rgRe').onclick = restandardizeAll;
   $('#rgDwc').onclick = exportDwC; $('#rgPkg').onclick = () => { if (!RECS.length) return toast('내보낼 자료가 없습니다');
     saveFile(new Blob([JSON.stringify(stdPackage(RECS), null, 1)], { type: 'application/json' }), `전자야장_표준패키지_${todayStr().replace(/-/g, '')}.json`); };
@@ -2098,7 +2487,7 @@ async function restandardizeAll() {
 function migrate(r) {
   r.f.hab = habVal(r.f.hab);
   if (!r.deviceId) r.deviceId = DEVICE_ID; if (!r.rev) r.rev = 1; if (!r.sync) r.sync = { status: 'local', serverId: null, lastSyncedAt: null };
-  if (!r.owner) r.owner = { surveyorId: SET.sid || null, name: r.f.chiefName || null, org: r.f.chiefOrg || null };
+  if (!r.owner) r.owner = { surveyorId: AUTH.uid() || SET.sid || null, name: r.f.chiefName || null, org: r.f.chiefOrg || null };
   return r;
 }
 
@@ -2204,9 +2593,12 @@ function stdInfoHTML(r) {
 window.showDetail = showDetail; window.openForm = openForm;
 (async () => {
   initRegistry();
-  try { await DB.open(); await reload(); if (RECS.some(r => OLD_LABELS.countCls[r.f.countCls] || OLD_LABELS.rock[r.f.rock])) { await migrateOldLabels(); await reload(); } if (RECS.length) fitAll(); } catch (e) { toast('저장소를 열 수 없습니다: ' + e); }
+  try { await DB.open(); } catch (e) { toast('저장소를 열 수 없습니다: ' + e); }
+  await authBoot(); AUTH.entered = true;
+  try { await reload(); if (RECS.some(r => OLD_LABELS.countCls[r.f.countCls] || OLD_LABELS.rock[r.f.rock])) { await migrateOldLabels(); await reload(); } if (RECS.length) fitAll(); } catch (e) { toast('저장소를 열 수 없습니다: ' + e); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   if (!SET.name) setTimeout(() => toast('☰ 메뉴 > 설정·백업에서 조사자 정보를 먼저 입력해 두세요', 3500), 1200);
+  await claimLegacy(); SYNC.soon(1200);
 })();
 </script>
 </body>
