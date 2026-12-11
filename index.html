@@ -371,7 +371,7 @@ textarea:focus{border-color:var(--navy2)}
 <!-- 로그인 (v1.5) -->
 <section id="scAuth" hidden>
   <div class="au-wrap">
-    <div class="au-brand"><img src="icons/icon-192.png" alt=""><h1>멸종위기종 전자야장</h1><p>멸종위기 야생생물 현지조사</p></div>
+    <div class="au-brand"><img src="icons/icon-192.png" alt=""><h1>멸종위기종 전자야장</h1><p>멸종위기 야생생물 전국 분포조사</p></div>
     <div class="au-card" id="auBody"></div>
     <div class="au-foot" id="auFoot"></div>
   </div>
@@ -422,7 +422,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충)  v1.0
    ========================================================= */
-const APP_VER = '1.5.0';
+const APP_VER = '1.5.1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -622,7 +622,8 @@ const SCHEMA = {
       { k: 'method', label: '조사방법', t: 'check', opts: ['선조사', '정점조사', '뜰채', '유아등', { v: '함정트랩', x: '먹이' }, '말레이즈트랩', { v: '기타', x: '조사방법' }] },
       { k: 'stage', label: '성장단계', t: 'check', opts: ['알', '유충', '번데기', '성충'] },
       { t: 'stageN', stages: ['알', '유충', '번데기', '성충'] },
-      { t: 'row', items: [{ k: 'reproPct', label: '생식가능 개체수 비율', t: 'number', unit: '%' }, { k: 'size', label: '개체평균크기', t: 'number', unit: 'cm', step: '0.1' }] }],
+      { k: 'reproPct', label: '생식가능 개체수 비율', t: 'number', unit: '%' },
+      { t: 'sizeSamples' }],
     [{ t: 'sec', label: '서식지 유형 (1개만 선택)' },
       { t: 'tree', k: 'hab', data: INSECT_HAB },
       { t: 'sec', label: '서식지/개체군 위협요인 — 주요 요인' },
@@ -1165,6 +1166,7 @@ function openForm(taxon, id, draft) {
   else F.sess = newSess(ex && !draft ? 'edit' : draft && !draft.isNew ? 'edit' : 'new', !ex && !draft ? ADD_AT : null);
   ADD_AT = null;
   F.f.sub ||= []; F.f.co ||= []; F.f.photos ||= []; F.f.hab = habVal(F.f.hab); fixOldLabels(F.f);
+  if (taxon === 'insect' && !(Array.isArray(F.f.sizeSamples) && F.f.sizeSamples.length)) F.f.sizeSamples = [{}];   // 기존 기록의 평균값(size)은 그대로 둠
   if (taxon === 'plant') {
     const area0 = (F.f.estSets || []).map(x => x && x.area).find(x => !isEmpty(x));   // v1.3 초안(세트별 분포면적) → 단일 분포면적
     if (isEmpty(F.f.estArea) && area0 != null) F.f.estArea = area0;
@@ -1181,9 +1183,18 @@ function closeForm() {
   if (F && F.dirty && !confirm('저장하지 않은 내용이 있습니다.\n작성 중인 내용은 임시저장되어 다음에 이어쓸 수 있습니다.\n화면을 닫을까요?')) return false;
   $('#scForm').classList.remove('on'); F = null;
 }
-$('#fTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(+b.dataset.t); });
-$('#fPrev').onclick = () => F.tab > 0 && setTab(F.tab - 1);
-$('#fNext').onclick = () => F.tab < TABS[F.taxon].length - 1 && setTab(F.tab + 1);
+$('#fTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTab(+b.dataset.t); });
+// 사용자가 탭을 옮길 때(탭 버튼·이전/다음): 곤충 2. 개체군 정보를 떠나면 단계별 개체수 합계와 개체수 일치 확인
+function goTab(to) {
+  const mm = F.tab === 1 && to !== 1 ? stageMismatch(F.f, F.taxon) : null;
+  if (!mm) return setTab(to);
+  let go = false;
+  showModal(`<h3>⚠ 개체수 불일치</h3><div>단계별 개체수 합계(<b>${fx(mm.sum, 0)}개체</b>)와 개체수(<b>${fx(mm.count, 0)}개체</b>)가 일치하지 않습니다.</div>
+    <div class="hint" style="margin-top:8px">단계별 개체수(알·유충·번데기·성충)를 모두 더한 값이 개체수와 같아야 합니다.</div>`,
+    { acts: [['그대로 이동', '', () => { go = true; }], ['돌아가서 수정', 'primary']], onClose: () => { if (go) setTab(to); else $('input[data-k="count"]', fb) && $('input[data-k="count"]', fb).focus(); } });
+}
+$('#fPrev').onclick = () => F.tab > 0 && goTab(F.tab - 1);
+$('#fNext').onclick = () => F.tab < TABS[F.taxon].length - 1 && goTab(F.tab + 1);
 function setTab(i) {
   F.tab = i; $$('#fTabs button').forEach((b, j) => b.classList.toggle('on', j === i));
   $('#fTabs button.on').scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
@@ -1213,7 +1224,7 @@ function R(fd) {
       <button type="button" class="btn" data-act="auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>현재 위치·날씨 자동 기입</button><div id="autoStat"></div></div>`;
     case 'serial': return `<label class="fld"><span>조사표번호 <span class="hint">(일련번호_국명)</span></span><div class="inrow"><input data-k="serial" value="${esc(f.serial ?? '')}" placeholder="예: 001_${F.taxon === 'plant' ? '한라송이풀' : '붉은점모시나비'}"><button type="button" class="nb" data-act="serial">자동</button></div></label>`;
     case 'coord': return coordHTML(fd);
-    case 'stageN': return `<div class="lab">단계별 개체수</div><div class="row" style="margin-bottom:12px">${fd.stages.map(s => `<div class="inrow"><span class="u" style="padding-left:10px;white-space:nowrap;font-size:12px">${esc(s)}</span><input data-k="stageN.${s}" type="number" inputmode="numeric" value="${esc((f.stageN || {})[s] ?? '')}"></div>`).join('')}</div>`;
+    case 'stageN': return `<div class="lab">단계별 개체수 <span class="hint" style="font-weight:400">— 숫자를 넣으면 성장단계가 자동 선택됩니다</span></div><div class="row" style="margin-bottom:12px">${fd.stages.map(s => `<div class="inrow"><span class="u" style="padding-left:10px;white-space:nowrap;font-size:12px">${esc(s)}</span><input data-k="stageN.${s}" type="number" inputmode="numeric" value="${esc((f.stageN || {})[s] ?? '')}"></div>`).join('')}</div>`;
     case 'sub': return subHTML();
     case 'co': return coHTML(fd.mode);
     case 'tree': return treeHTML(fd);
@@ -1221,6 +1232,7 @@ function R(fd) {
     case 'prev': return prevHTML();
     case 'sensor': return `<div class="cbtns" style="margin:-4px 0 12px"><button type="button" class="btn sm line" data-act="${fd.kind}">${fd.kind === 'aspect' ? '🧭 휴대폰 나침반으로 방위 측정' : '📐 휴대폰을 경사면에 놓고 경사도 측정'}</button>${fd.kind === 'aspect' && f.aspect !== '' && f.aspect != null ? `<span class="hint" style="align-self:center">${compass(f.aspect)}</span>` : ''}</div>`;
     case 'estSets': return estSetsHTML();
+    case 'sizeSamples': return sizeSamplesHTML();
     case 'est': { const t = estTotal(f);
       return `<div class="calc">평균 밀도 <b>${t.n ? fx(t.mean, 3) + ' 개체/㎡' : '-'}</b>${t.n ? ` <span class="hint">(${t.n}회 측정${t.n > 1 ? `, SD ${fx(t.sd, 3)}` : ''})</span>` : ''} × 분포면적 <b>${num(f.estArea) != null ? fx(+f.estArea, 1) + ' ㎡' : '-'}</b><br>추정 개체수 = <b>${t.est != null ? fx(t.est, 0) + ' 개체' : '-'}</b></div>`; }
     case 'media': return mediaHTML(fd);
@@ -1255,6 +1267,33 @@ function subHTML() {
     + `<button type="button" class="btn ghost block" data-act="subAdd">＋ 소집단 추가 ${s.length ? `(${s.length})` : ''}</button>
     ${s.length ? `<div class="hint" style="margin-top:6px">소집단 개체수 합계: <b>${s.reduce((a, g) => a + (num(g.n) || 0), 0)}</b></div>` : ''}`;
 }
+/* ---------- 곤충 개체평균크기: 개체별 측정값을 반복 입력 → 평균 자동 계산 ---------- */
+const sizeVals = f => (Array.isArray(f.sizeSamples) ? f.sizeSamples : []).map(x => num(x && x.v)).filter(x => x != null);
+function sizeStat(f) { const v = sizeVals(f), n = v.length; if (!n) return null; const mean = v.reduce((a, x) => a + x, 0) / n;
+  return { n, sum: v.reduce((a, x) => a + x, 0), mean, sd: n > 1 ? Math.sqrt(v.reduce((a, x) => a + (x - mean) ** 2, 0) / (n - 1)) : null }; }
+function syncSizeMean() { const st = sizeStat(F.f); if (st) F.f.size = Math.round(st.mean * 100) / 100; else if ((F.f.sizeSamples || []).length) F.f.size = ''; }
+function sizeCalcHTML() {
+  const st = sizeStat(F.f), legacy = !st && !isEmpty(F.f.size) && !(F.f.sizeSamples || []).some(x => x && !isEmpty(x.v));
+  return `<div class="calc" id="sizeCalc">${st ? `개체평균크기 = 합계 ${fx(st.sum, 2)} ÷ ${st.n}회 = <b>${fx(st.mean, 2)} cm</b>${st.n > 1 ? ` <span class="hint">(SD ${fx(st.sd, 2)})</span>` : ''}`
+    : legacy ? `기존 기록의 평균값 <b>${esc(F.f.size)} cm</b> <span class="hint">(측정값을 입력하면 새로 계산합니다)</span>` : '개체평균크기 = 측정값 합계 ÷ 측정 횟수 = <b>-</b>'}</div>`;
+}
+function refreshSize() { const c = $('#sizeCalc', fb); if (c) c.outerHTML = sizeCalcHTML(); }
+function sizeSamplesHTML() {
+  const S = F.f.sizeSamples || [];
+  return `<div class="lab">개체평균크기 <span class="hint" style="font-weight:400">— 개체마다 잰 크기를 넣으면 평균을 자동 계산합니다</span></div>
+    ${S.map((s, i) => `<div class="co-row" style="grid-template-columns:auto 1fr auto;align-items:center;margin-bottom:6px"><span class="hint" style="min-width:52px">측정 ${i + 1}</span>
+      <div class="inrow"><input data-k="sizeSamples.${i}.v" type="number" inputmode="decimal" step="0.01" min="0" max="30" value="${esc(s.v ?? '')}"><span class="u">cm</span></div>
+      ${S.length > 1 ? `<button type="button" class="btn sm red" data-act="sizeDel" data-i="${i}">삭제</button>` : '<span></span>'}</div>`).join('')}
+    <button type="button" class="btn ghost block" data-act="sizeAdd" style="margin:2px 0 8px">＋ 측정 추가 ${S.length ? `(${S.length})` : ''}</button>${sizeCalcHTML()}`;
+}
+// 곤충: 단계별 개체수 합계와 개체수가 다르면 {sum, count}
+function stageMismatch(f, taxon) {
+  if (taxon !== 'insect') return null;
+  const N = Object.values(f.stageN || {}).map(num).filter(x => x != null), c = num(f.count);
+  if (!N.length || c == null) return null; const sum = N.reduce((a, x) => a + x, 0);
+  return sum !== c ? { sum, count: c } : null;
+}
+
 /* ---------- 개체수 추정 조사 세트 (단위면적당 개체수 · 단위면적 · 분포면적) ---------- */
 function estSetsOf(f) {   // [{den, unit}] — 반복 측정한 단위면적당 개체수·단위면적
   if (Array.isArray(f.estSets) && f.estSets.length) return f.estSets;
@@ -1418,6 +1457,7 @@ function flatFields(fd) {
   if (['text', 'number', 'date', 'time', 'area', 'radio', 'check', 'coord', 'stageN', 'sub', 'co', 'tree', 'rank'].includes(fd.t)) return [fd];
   if (fd.t === 'serial') return [{ t: 'text', k: 'serial', label: '조사표번호' }];
   if (fd.t === 'estSets') return [{ t: 'estSets', label: '단위면적당 개체수 반복 측정' }];
+  if (fd.t === 'sizeSamples') return [{ t: 'sizeSamples', label: '개체크기 측정값' }, { k: 'size', t: 'number', label: '개체평균크기', unit: 'cm' }];
   if (fd.t === 'est') return [{ t: 'est', label: '추정 개체수' }];
   return [];
 }
@@ -1435,6 +1475,7 @@ function fmtVal(fd, f, plain) {
       : f.sub.map((g, i) => `${i + 1}) N ${esc(dmsStr(g.lat))} · E ${esc(dmsStr(g.lon))} · ${esc(g.n ?? '-')}개체${g.co ? ` · ${esc(g.co)}` : ''}`).join('<br>')) : '';
     case 'co': { const c = (f.co || []).filter(x => x.name); return c.length ? X(c.map(x => x.layer ? `${x.name}(${x.layer})` : x.n ? `${x.name} ${x.n}` : x.name).join(plain ? '; ' : ', ')) : ''; }
     case 'rank': { const r = f[fd.k]; if (!r || !r.factor) return ''; return X(`요인(${r.factor}) 발생시기(${r.when || ''}) 강도(${r.sev || ''}) 영향(${r.eff || ''}) 범위(${r.range || ''}) 예측(${r.pred || ''})`); }
+    case 'sizeSamples': { const v = sizeVals(f); return v.length ? X(`${v.join(plain ? '; ' : ', ')} cm (n=${v.length})`) : ''; }
     case 'estSets': { const L = estSetsOf(f).map((s, i) => [i, s]).filter(([, s]) => !isEmpty(s.den) || !isEmpty(s.unit));
       if (!L.length) return '';
       return X(L.map(([i, s]) => { const e = estDens(s); return `[${i + 1}] ${s.den ?? '-'}개체/${s.unit ?? '-'}㎡${e != null ? ` (${Math.round(e * 1000) / 1000}개체/㎡)` : ''}`; }).join(plain ? '; ' : ' · ')); }
@@ -1479,7 +1520,12 @@ function hooks(k) {
   if ((k === 'species' || k === 'date') && !F.serialManual) { f.serial = autoSerial(); setInput('serial', f.serial); }
   if (k === 'serial') F.serialManual = true;
   if (k === 'count' && F.taxon === 'insect') { const c = num(f.count); f.countCls = c == null ? '' : c === 0 ? '0' : c <= 10 ? '1-10' : c <= 50 ? '11-50' : c <= 100 ? '51-100' : '101 이상'; syncChips('countCls'); }
-  if (k.startsWith('stageN.') && num(getP(k)) > 0) { const s = k.slice(7); f.stage ||= []; if (!f.stage.includes(s)) { f.stage.push(s); syncChips('stage'); } }
+  if (k.startsWith('stageN.')) {   // 단계별 개체수 ↔ 성장단계: 1 이상이면 선택, 지우거나 0이면 해제
+    const s = k.slice(7), n = num(getP(k)); f.stage = Array.isArray(f.stage) ? f.stage : [];
+    if (n > 0 && !f.stage.includes(s)) { f.stage.push(s); syncChips('stage'); }
+    else if (!(n > 0) && f.stage.includes(s)) { f.stage = f.stage.filter(x => x !== s); syncChips('stage'); }
+  }
+  if (k.startsWith('sizeSamples')) { syncSizeMean(); refreshSize(); }
   if (F.taxon === 'insect' && THR_CAT[k] && (f[k] || []).length) { f.thrCat ||= []; if (!f.thrCat.includes(THR_CAT[k])) { f.thrCat = f.thrCat.filter(x => x !== '해당사항 없음'); f.thrCat.push(THR_CAT[k]); syncChips('thrCat'); } }
   if (k.startsWith('estSets') || k === 'estArea') { syncEstMirror(); refreshEstCalc(); }
   if (k.startsWith('sub.') && k.endsWith('.n')) { const h = $$('#fbody .hint b').pop(); if (h) h.textContent = f.sub.reduce((a, g) => a + (num(g.n) || 0), 0); }
@@ -1532,6 +1578,8 @@ fb.addEventListener('click', async e => {
   if (act === 'subDel') { f.sub.splice(+b.dataset.i, 1); changed('sub'); renderTab(); }
   if (act === 'coAdd') { f.co.push({}); changed('co'); renderTab(); const ins = $$('.co-row input', fb); ins.length && ins[ins.length - (F.taxon === 'plant' ? 1 : 2)].focus(); }
   if (act === 'coDel') { f.co.splice(+b.dataset.i, 1); changed('co'); renderTab(); }
+  if (act === 'sizeAdd') { f.sizeSamples.push({}); changed('sizeSamples'); renderTab(); const ins = $$('input[data-k^="sizeSamples."]', fb); ins.length && ins[ins.length - 1].focus(); }
+  if (act === 'sizeDel') { f.sizeSamples.splice(+b.dataset.i, 1); if (!f.sizeSamples.length) f.sizeSamples.push({}); syncSizeMean(); changed('sizeSamples'); renderTab(); }
   if (act === 'estAdd') { f.estSets.push({}); changed('estSets'); renderTab(); const ins = $$('.est-set input', fb); ins.length && ins[ins.length - 2].focus(); }
   if (act === 'estDel') { if (!(await confirmBox(`측정 ${+b.dataset.i + 1}을(를) 삭제할까요?`, '삭제', true))) return; f.estSets.splice(+b.dataset.i, 1); if (!f.estSets.length) f.estSets.push({}); changed('estSets'); renderTab(); }
   if (act === 'habClear') { e.preventDefault(); const k = b.dataset.hk; F.f[k] = ''; syncChips(k); changed(k); toast('서식처 유형 선택을 취소했습니다'); }
@@ -1644,18 +1692,22 @@ function completeness() {
       if (t === 'plant') { if (f.thrSev && f.thrSev !== '해당없음' && !['thrA', 'thrN', 'thrB'].some(x => (f[x] || []).length)) miss.push('위협요인 (인위적·자연적·생물적 중 1개 이상)'); }
       else (f.thrCat || []).filter(c => c !== THR_NONE).forEach(c => { const x = Object.keys(THR_CAT).find(z => THR_CAT[z] === c); if (x && !(f[x] || []).length) miss.push(`${c} 위협요인 세부 항목`); });
     }
-    res.push({ ti, name, miss });
+    const warn = [];
+    if (flat.some(fd => fd.t === 'stageN')) { const mm = stageMismatch(f, t); if (mm) warn.push(`단계별 개체수 합계(${fx(mm.sum, 0)}) ≠ 개체수(${fx(mm.count, 0)})`); }
+    if (flat.some(fd => fd.t === 'sizeSamples') && (num(f.count) == null || num(f.count) > 0) && !sizeVals(f).length && isEmpty(f.size)) miss.push('개체평균크기 (측정값)');
+    res.push({ ti, name, miss, warn });
   });
   return res;
 }
 // 결과: true(그대로 저장) 또는 이동할 탭 번호
 const chkBox = res => new Promise(r => {
-  let ok = false, jump = res.find(x => x.miss.length).ti; const opt = TABS[F.taxon].filter(n => /공동\/동서출현종|기타사항/.test(n)).join(', ');
+  let ok = false, jump = res.find(x => x.miss.length || x.warn.length).ti; const opt = TABS[F.taxon].filter(n => /공동\/동서출현종|기타사항/.test(n)).join(', ');
   const m = showModal(`<h3>입력 확인</h3><div class="hint">저장하기 전에 빠진 항목이 있는지 확인했습니다. 미입력 탭을 누르면 해당 탭으로 이동합니다.</div>
-    <ul class="chk-list">${res.map(x => `<li class="${x.miss.length ? 'miss' : 'ok'}" data-ti="${x.ti}"><b>${esc(x.name)}</b>: <span class="st">${x.miss.length ? `${x.miss.length}개 항목 미입력` : '입력 완료'}</span>${x.miss.length ? `<span class="m">${x.miss.map(esc).join(' · ')}</span>` : ''}</li>`).join('')}</ul>
+    <ul class="chk-list">${res.map(x => { const bad = x.miss.length || x.warn.length;
+      return `<li class="${bad ? 'miss' : 'ok'}" data-ti="${x.ti}"><b>${esc(x.name)}</b>: <span class="st">${bad ? [x.miss.length ? `${x.miss.length}개 항목 미입력` : '', x.warn.length ? `${x.warn.length}건 불일치` : ''].filter(Boolean).join(', ') : '입력 완료'}</span>${x.miss.length ? `<span class="m">${x.miss.map(esc).join(' · ')}</span>` : ''}${x.warn.map(w => `<span class="m" style="color:var(--danger)">⚠ ${esc(w)}</span>`).join('')}</li>`; }).join('')}</ul>
     <div class="hint" style="margin-top:8px">${esc(opt)} 항목은 선택 입력이라 확인하지 않습니다.</div>`,
     { acts: [['돌아가서 입력'], ['그대로 저장', 'primary', () => { ok = true; }]], onClose: () => r(ok || jump) });
-  m.el.addEventListener('click', e => { const li = e.target.closest('li.miss'); if (li) { jump = +li.dataset.ti; m.close(); } });
+  m.el.addEventListener('click', e => { const li = e.target.closest('li.miss'); if (li) { jump = +li.dataset.ti; m.close(); } });   // 미입력·불일치 탭으로 이동
 });
 
 /* ---------- 저장 ---------- */
@@ -1670,7 +1722,7 @@ $('#fSave').onclick = async () => {
   if (!f.tEnd) { f.tEnd = nowHM(); setInput('tEnd', f.tEnd); }
   if (F.taxon === 'plant') syncEstMirror();
   const chk = completeness();
-  if (chk.some(x => x.miss.length)) { const a = await chkBox(chk); if (a !== true) { if (F && F.tab !== a) setTab(a); return; } }
+  if (chk.some(x => x.miss.length || x.warn.length)) { const a = await chkBox(chk); if (a !== true) { if (F && F.tab !== a) setTab(a); return; } }
   const old = RECS.find(r => r.id === F.id);
   const os = old && old.sync;
   const rec = { id: F.id, uid: (old && old.uid) || AUTH.uid(), taxon: F.taxon, createdAt: old ? old.createdAt : Date.now(), updatedAt: Date.now(), f,

@@ -4,7 +4,7 @@
   "id": "KR-ES-FIELD-MDR",
   "nameKo": "멸종위기 야생생물 현지조사 전자야장 메타데이터 레지스트리",
   "nameEn": "Endangered Wildlife Field Survey Metadata Registry",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "status": "pilot",
   "issued": "2026-11-06",
   "publisher": "(관리기관 지정 예정)",
@@ -47,6 +47,11 @@
     "version": "1.2.1",
     "date": "2026-12-09",
     "note": "식물 암석노출 최상위 구간 '≥51%'→'≥50%'로 정정 — '<50%'와 경계를 맞춰 50% 공백 해소 (ISS-004 해결)"
+   },
+   {
+    "version": "1.3.0",
+    "date": "2026-12-11",
+    "note": "곤충 개체크기 반복 측정(ES.POP.SIZE_SAMPLES) 추가 — 개체평균크기(ES.POP.MEAN_SIZE)는 측정값의 평균으로 자동 산출"
    }
   ]
  },
@@ -1127,7 +1132,7 @@
    "group": "POP",
    "nameKo": "개체평균크기",
    "nameEn": "Mean body size",
-   "definition": "개체 평균 크기",
+   "definition": "개체 평균 크기 — 개체별 측정값(ES.POP.SIZE_SAMPLES)의 평균 (소수 둘째 자리)",
    "dataType": "decimal",
    "key": "size",
    "applicability": [
@@ -1148,6 +1153,40 @@
    "sensitivity": "public",
    "status": "standard",
    "since": "1.0.0"
+  },
+  {
+   "id": "ES.POP.SIZE_SAMPLES",
+   "group": "POP",
+   "nameKo": "개체크기 측정값",
+   "nameEn": "Body size measurements",
+   "definition": "개체평균크기를 구하기 위해 개체마다 잰 크기 (1회 이상 반복 측정)",
+   "dataType": "list",
+   "key": "sizeSamples",
+   "applicability": [
+    "insect"
+   ],
+   "components": [
+    {
+     "name": "v",
+     "nameKo": "측정값",
+     "dataType": "decimal",
+     "unit": "cm",
+     "min": 0,
+     "max": 30
+    }
+   ],
+   "obligation": {
+    "insect": "O"
+   },
+   "formRef": {
+    "insect": "2. 개체군 정보 > 개체군 > 개체평균크기"
+   },
+   "formLabel": {
+    "insect": "개체크기 측정값"
+   },
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.3.0"
   },
   {
    "id": "ES.POP.AREA",

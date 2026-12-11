@@ -14,7 +14,7 @@ create table if not exists public.profiles (
   status      text not null default 'pending'  check (status in ('pending', 'approved', 'rejected')),
   created_at  timestamptz not null default now(),
   approved_at timestamptz,
-  approved_by uuid references auth.users(id)
+  approved_by uuid references auth.users(id) on delete set null
 );
 
 create or replace function public.handle_new_user()
@@ -117,7 +117,7 @@ create policy "history_select" on public.records_history for select to authentic
 -- 3) 접속·작업 기록 (로그인·로그아웃·동기화·승인 등) ---------------------
 create table if not exists public.access_log (
   id          bigint generated always as identity primary key,
-  user_id     uuid not null default auth.uid() references auth.users(id),
+  user_id     uuid default auth.uid() references auth.users(id) on delete set null,   -- 사용자를 지워도 기록은 남김
   at          timestamptz not null default now(),   -- 기기에서 발생한 시각
   action      text not null,
   device_id   text,
@@ -155,6 +155,17 @@ create policy "photos_update" on storage.objects for update to authenticated
 drop policy if exists "photos_select" on storage.objects;
 create policy "photos_select" on storage.objects for select to authenticated
   using (bucket_id = 'photos' and (((storage.foldername(name))[1] = (select auth.uid())::text and (select public.is_approved())) or (select public.is_admin())));
+
+-- 야장 기록이 있는 사용자는 삭제가 막힘(records.user_id) — 조사 자료 보호. 사용을 막으려면 '승인 취소' 또는 '반려'
+
+-- (이미 설치된 프로젝트용) 사용자 삭제 수정 — sql/002_fix_user_delete.sql 과 같음
+alter table public.access_log alter column user_id drop not null;
+alter table public.access_log drop constraint if exists access_log_user_id_fkey;
+alter table public.access_log add constraint access_log_user_id_fkey
+  foreign key (user_id) references auth.users(id) on delete set null;
+alter table public.profiles drop constraint if exists profiles_approved_by_fkey;
+alter table public.profiles add constraint profiles_approved_by_fkey
+  foreign key (approved_by) references auth.users(id) on delete set null;
 
 -- =====================================================================
 -- 6) 첫 관리자 지정 — 앱에서 본인 계정으로 '신규가입'을 마친 뒤, 이메일을 바꿔 실행
