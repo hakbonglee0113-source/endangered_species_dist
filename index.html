@@ -206,6 +206,8 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
 textarea:focus{border-color:var(--navy2)}
 .row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
 .row .inrow input[type=time]{padding-right:4px}
+.stg{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-bottom:12px}   /* 단계별 개체수: 휴대폰에서도 2칸×2줄 */
+.stg .inrow input{text-align:right;padding-right:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:600;color:#3d4458}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -395,10 +397,10 @@ textarea:focus{border-color:var(--navy2)}
     <div class="taxa-grid">
       <button class="taxon plant" data-taxon="plant">
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12C12 7 8.5 4 4 4c0 5 3.5 8 8 8z"/><path d="M12 14c0-4 3-6.5 8-6.5 0 4-3 6.5-8 6.5z"/></svg>
-        식물<small>현지조사표 1·2</small></button>
+        식물<small>(vascular plants)</small></button>
       <button class="taxon insect" data-taxon="insect">
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="14" rx="4" ry="6"/><circle cx="12" cy="6.5" r="2"/><path d="M10.6 5l-2-2.5M13.4 5l2-2.5M8 11L4 9M8 14H3.5M8.4 17L5 20M16 11l4-2M16 14h4.5M15.6 17L19 20M12 8.5v11.5"/></svg>
-        곤충<small>현지조사표 1·2</small></button>
+        곤충<small>(insects)</small></button>
     </div>
     <div id="draftBox"></div>
   </div>
@@ -422,7 +424,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충)  v1.0
    ========================================================= */
-const APP_VER = '1.5.1';
+const APP_VER = '2.5.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1224,7 +1226,7 @@ function R(fd) {
       <button type="button" class="btn" data-act="auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>현재 위치·날씨 자동 기입</button><div id="autoStat"></div></div>`;
     case 'serial': return `<label class="fld"><span>조사표번호 <span class="hint">(일련번호_국명)</span></span><div class="inrow"><input data-k="serial" value="${esc(f.serial ?? '')}" placeholder="예: 001_${F.taxon === 'plant' ? '한라송이풀' : '붉은점모시나비'}"><button type="button" class="nb" data-act="serial">자동</button></div></label>`;
     case 'coord': return coordHTML(fd);
-    case 'stageN': return `<div class="lab">단계별 개체수 <span class="hint" style="font-weight:400">— 숫자를 넣으면 성장단계가 자동 선택됩니다</span></div><div class="row" style="margin-bottom:12px">${fd.stages.map(s => `<div class="inrow"><span class="u" style="padding-left:10px;white-space:nowrap;font-size:12px">${esc(s)}</span><input data-k="stageN.${s}" type="number" inputmode="numeric" value="${esc((f.stageN || {})[s] ?? '')}"></div>`).join('')}</div>`;
+    case 'stageN': return `<div class="lab">단계별 개체수 <span class="hint" style="font-weight:400">— 숫자를 넣으면 성장단계가 자동 선택됩니다</span></div><div class="stg">${fd.stages.map(s => `<div class="inrow"><span class="u" style="padding-left:10px;white-space:nowrap;font-size:12px">${esc(s)}</span><input data-k="stageN.${s}" type="number" inputmode="numeric" value="${esc((f.stageN || {})[s] ?? '')}"></div>`).join('')}</div>`;
     case 'sub': return subHTML();
     case 'co': return coHTML(fd.mode);
     case 'tree': return treeHTML(fd);
@@ -1548,7 +1550,8 @@ fb.addEventListener('input', e => {
     changed(path);
   }
 });
-fb.addEventListener('change', e => { const el = e.target; if (el.dataset.k && el.tagName === 'SELECT') { setP(el.dataset.k, el.value); changed(el.dataset.k); }
+fb.addEventListener('change', e => { const el = e.target; if (!F) return;   // 폼을 닫은 뒤 늦게 오는 change 무시
+  if (el.dataset.k && el.tagName === 'SELECT') { setP(el.dataset.k, el.value); changed(el.dataset.k); }
   if (F.taxon === 'insect' && el.dataset.k === 'count' && num(el.value) > 0 && F.f.unconf) alertBox('이미 개체를 미확인으로 체크하셨습니다');
   if (F.taxon === 'plant' && el.dataset.k === 'count' && num(el.value) > 0 && F.f.habitable) habConflict();
   if (el.dataset.actFile === 'photo') addPhotos(el.files); });
