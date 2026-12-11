@@ -34,8 +34,8 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 /* ---------- MAP SCREEN ---------- */
 #map{position:fixed;inset:0;z-index:1;background:#dfe5ee;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#wm{position:fixed;inset:0;z-index:400;pointer-events:none;opacity:.5}
-#shield{position:fixed;inset:0;z-index:450;background:var(--navy);display:none;
+#wm{position:fixed;inset:0;z-index:2900;pointer-events:none;opacity:.5}   /* 모든 화면(지도·야장·기록·팝업) 위에 워터마크 */
+#shield{position:fixed;inset:0;z-index:3000;background:var(--navy);display:none;
   align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
 #shield.on{display:flex}
 #shield img{width:72px;height:72px;border-radius:16px;margin-bottom:12px}
@@ -309,6 +309,7 @@ textarea:focus{border-color:var(--navy2)}
 .chk-list li span.m{display:block;font-size:12px;color:var(--muted);margin-top:3px}
 
 /* modal */
+.modal.warn{z-index:3100}
 .modal{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:18px}
 .modal .bg{position:absolute;inset:0;background:rgba(10,16,40,.55)}
 .modal .box{position:relative;background:#fff;border-radius:18px;max-width:440px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
@@ -430,7 +431,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충)  v1.0
    ========================================================= */
-const APP_VER = '2.5.1';
+const APP_VER = '2.5.2';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -771,21 +772,32 @@ function captureWarn() {
   showModal(`<div class="ic">⚠</div><p>${CAP_MSG}</p>`, { cls: 'warn', acts: [['확인', 'primary']], onClose: () => shield.classList.remove('on') });
 }
 function updateWatermark() {
-  const who = SET.name || '조사자 미설정'; const d = new Date();
+  let p = null; try { p = AUTH.profile; } catch (_) { /* 계정 정보가 아직 준비되지 않음 */ }
+  const who = [SET.name || (p && p.name) || '조사자 미설정', p && p.email].filter(Boolean).join(' '); const d = new Date();
   const txt = `캡쳐금지 · 멸종위기종 출현좌표 · ${who} · ${todayStr(d)} ${nowHM(d)}`;
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='360' height='220'><text x='0' y='120' transform='rotate(-24 180 110)' font-family='sans-serif' font-size='13' font-weight='700' fill='rgba(22,35,90,0.16)'>${esc(txt)}</text></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220'><text x='0' y='120' transform='rotate(-24 180 110)' font-family='sans-serif' font-size='13' font-weight='700' fill='rgba(22,35,90,0.16)'>${esc(txt)}</text></svg>`;
   $('#wm').style.background = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
 }
 updateWatermark(); setInterval(updateWatermark, 60000);
 document.addEventListener('keyup', e => { if (e.key === 'PrintScreen') { e.preventDefault(); captureWarn(); } });
+// PC 캡처 단축키는 Win 키(Win+Shift+S, Win+PrtScn)·Cmd+Shift(맥 ⌘⇧3/4/5)를 먼저 누르므로, 그 순간 화면을 가려 캡처본에 가림막이 찍히게 함
+const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const IS_WIN = /Windows/i.test(navigator.userAgent);
+let preT = null;
+function preShield(on) { clearTimeout(preT); if (on) shield.classList.add('on'); else preT = setTimeout(() => { if (!$('.modal.warn') && document.hasFocus() && !document.hidden) shield.classList.remove('on'); }, 600); }
+document.addEventListener('keydown', e => {
+  if (IS_MOBILE) return;
+  if ((IS_WIN && e.key === 'Meta') || (e.metaKey && e.shiftKey) || (e.metaKey && e.key === 'Shift') || (e.shiftKey && e.key === 'Meta')) preShield(true);
+}, true);
+document.addEventListener('keyup', e => { if (!IS_MOBILE && (e.key === 'Meta' || e.key === 'Shift' || e.key === 'OS')) preShield(false); }, true);
 document.addEventListener('keydown', e => {
   const k = (e.key || '').toLowerCase();
   if (e.key === 'PrintScreen' || (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(k)) || (e.ctrlKey && e.shiftKey && k === 's') || ((e.ctrlKey || e.metaKey) && k === 'p')) { e.preventDefault(); captureWarn(); }
 });
 $('#map').addEventListener('contextmenu', e => { e.preventDefault(); captureWarn(); });
 // 3손가락 스와이프 캡쳐 제스처 감지 (삼성·샤오미 등)
-document.addEventListener('touchstart', e => { if (e.touches.length >= 3 && mapVisible()) captureWarn(); }, { passive: true });
-// 앱 전환/최근 앱 미리보기, 데스크톱 캡쳐 도구 사용 시 지도 가림
+document.addEventListener('touchstart', e => { if (e.touches.length >= 3) captureWarn(); }, { passive: true });   // 모든 화면에서
+// 앱 전환/최근 앱 미리보기, 데스크톱 캡쳐 도구 사용 시 화면 전체 가림 (야장·기록 화면 포함)
 document.addEventListener('visibilitychange', () => { if (document.hidden) shield.classList.add('on'); else if (!$('.modal.warn')) setTimeout(() => shield.classList.remove('on'), 150); });
 window.addEventListener('blur', () => { if (!/Android|iPhone|iPad/i.test(navigator.userAgent)) shield.classList.add('on'); });
 window.addEventListener('focus', () => { if (!$('.modal.warn')) shield.classList.remove('on'); });
@@ -2197,7 +2209,7 @@ async function authRecheck() {
   } catch (er) { authMsg(authErr(er)); }
 }
 function enterApp() {
-  hideAuth(); const p = AUTH.profile;
+  hideAuth(); const p = AUTH.profile; setTimeout(updateWatermark, 0);
   if (p && !SET.name && p.name) { SET.name = p.name; SET.org = p.org || ''; saveSet(); try { updateWatermark(); } catch (_) {} }
   if (AUTH._enter) { const r = AUTH._enter; AUTH._enter = null; r(); }
 }
@@ -2665,7 +2677,7 @@ window.showDetail = showDetail; window.openForm = openForm;
 (async () => {
   initRegistry();
   try { await DB.open(); } catch (e) { toast('저장소를 열 수 없습니다: ' + e); }
-  await authBoot(); AUTH.entered = true;
+  await authBoot(); AUTH.entered = true; updateWatermark();
   try { await reload(); if (RECS.some(r => OLD_LABELS.countCls[r.f.countCls] || OLD_LABELS.rock[r.f.rock])) { await migrateOldLabels(); await reload(); } if (RECS.length) fitAll(); } catch (e) { toast('저장소를 열 수 없습니다: ' + e); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   if (!SET.name) setTimeout(() => toast('☰ 메뉴 > 설정·백업에서 조사자 정보를 먼저 입력해 두세요', 3500), 1200);
