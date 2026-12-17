@@ -1,5 +1,5 @@
 /* 멸종위기종 전자야장 Service Worker */
-const VER = 'v2.5.5';
+const VER = 'v2.5.6';
 const SHELL = 'es-shell-' + VER;
 const TILES = 'es-tiles';
 const SHELL_FILES = ['./', './index.html', './registry.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
@@ -12,7 +12,7 @@ const MAX_TILES = 3000;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => Promise.all([
-    c.addAll(SHELL_FILES),
+    c.addAll(SHELL_FILES.map(u => new Request(u, { cache: 'reload' }))),   // HTTP 캐시(GitHub Pages 10분)를 거치지 않고 새 파일을 받음
     ...CDN.map(u => fetch(u, { mode: 'cors' }).then(r => r.ok && c.put(u, r)).catch(() => {}))
   ])).then(() => self.skipWaiting()));
 });
@@ -51,14 +51,14 @@ self.addEventListener('fetch', e => {
   // 레지스트리·서버 설정: 네트워크 우선 (새 버전 즉시 반영), 오프라인이면 캐시
   const nf = ['/registry.json', '/config.js'].find(n => url.origin === location.origin && url.pathname.endsWith(n));
   if (nf) {
-    e.respondWith(fetch(req).then(res => { if (res.ok) { const cp = res.clone(); caches.open(SHELL).then(c => c.put('.' + nf, cp)); } return res; })
+    e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(res => { if (res.ok) { const cp = res.clone(); caches.open(SHELL).then(c => c.put('.' + nf, cp)); } return res; })
       .catch(() => caches.match('.' + nf, { ignoreSearch: true })));
     return;
   }
 
   // 페이지 이동: 네트워크 우선, 실패 시 캐시
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => { const cp = res.clone(); caches.open(SHELL).then(c => c.put('./index.html', cp)); return res; })
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => { if (res.ok) { const cp = res.clone(); caches.open(SHELL).then(c => c.put('./index.html', cp)); } return res; })
       .catch(() => caches.match('./index.html', { ignoreSearch: true })));
     return;
   }
@@ -67,7 +67,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin || CDN.includes(req.url)) {
     e.respondWith(caches.open(SHELL).then(async c => {
       const hit = await c.match(req, { ignoreSearch: true });
-      const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+      const net = fetch(req, { cache: 'no-cache' }).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
       return hit || net;
     }));
   }
