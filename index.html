@@ -98,6 +98,7 @@ table.st tr[data-rg]{cursor:pointer}.lg i{display:inline-block;width:9px;height:
 .btn.red{background:#fdecea;color:var(--danger)}
 .btn.block{width:100%}
 .btn:disabled{opacity:.5}
+.fld input:disabled,.stg input:disabled{background:#eceef3;color:#8a90a0;border-style:dashed;cursor:not-allowed;opacity:.75}.fld:has(input:disabled)>span{color:#8a90a0}.inrow:has(input:disabled){background:#eceef3}.inrow:has(input:disabled) .u{background:#eceef3;color:#8a90a0}
 .backdrop{position:fixed;inset:0;background:rgba(10,16,40,.45);z-index:600;opacity:0;pointer-events:none;transition:opacity .25s}
 .backdrop.on{opacity:1;pointer-events:auto}
 
@@ -481,7 +482,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.6.1';
+const APP_VER = '2.6.3';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
@@ -1596,14 +1597,14 @@ function R(fd) {
     case 'note': return `<div class="note ${fd.big ? 'big' : ''}">${esc(fd.label).replace(/\n/g, '<br>')}</div>`;
     case 'row': return `<div class="row">${fd.items.map(R).join('')}</div>`;
     case 'text': case 'number': case 'date': case 'time':
-      return `<label class="fld"><span>${lab(fd)}</span><div class="inrow"><input data-k="${fd.k}" type="${fd.t}" ${fd.t === 'number' ? `inputmode="decimal" step="${fd.step || 'any'}"${fd.min != null ? ` min="${fd.min}"` : ''}${fd.max != null ? ` max="${fd.max}"` : ''}` : ''} ${fd.ac ? `data-ac="${fd.ac}" autocomplete="off" autocapitalize="off" spellcheck="false"` : ''} placeholder="${esc(fd.ph || '')}" value="${esc(f[fd.k] ?? '')}">${fd.unit ? `<span class="u">${fd.unit}</span>` : ''}${fd.now ? `<button type="button" class="nb" data-act="now" data-for="${fd.k}">지금</button>` : ''}</div></label>`;
+      return `<label class="fld"><span>${lab(fd)}</span><div class="inrow"><input data-k="${fd.k}" type="${fd.t}" ${fd.t === 'number' ? `inputmode="decimal" step="${fd.step || 'any'}"${fd.min != null ? ` min="${fd.min}"` : ''}${fd.max != null ? ` max="${fd.max}"` : ''}` : ''} ${fd.ac ? `data-ac="${fd.ac}" autocomplete="off" autocapitalize="off" spellcheck="false"` : ''} placeholder="${esc(fd.ph || '')}" value="${esc(f[fd.k] ?? '')}"${countLocked(fd.k) ? ' disabled' : ''}>${fd.unit ? `<span class="u">${fd.unit}</span>` : ''}${fd.now ? `<button type="button" class="nb" data-act="now" data-for="${fd.k}">지금</button>` : ''}</div></label>${fd.k === 'count' && countLocked('count') ? lockNote() : ''}`;
     case 'area': return `<label class="fld"><span>${lab(fd)}</span><textarea data-k="${fd.k}" placeholder="${esc(fd.ph || '')}">${esc(f[fd.k] ?? '')}</textarea></label>`;
     case 'radio': case 'check': return chipGroup(fd.k, fd.label, fd.opts, fd.t, fd.list, fd.req);
     case 'auto': return `<div class="auto-card"><p>조사일자 · 시각 · 날씨 · 기온 · 행정구역 · 경위도 · 고도를 한 번에 기입합니다. 조사지점에 서서 눌러 주세요.</p>
       <button type="button" class="btn" data-act="auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>현재 위치·날씨 자동 기입</button><div id="autoStat"></div></div>`;
     case 'serial': return `<label class="fld"><span>조사표번호 <span class="hint">(일련번호_국명)</span></span><div class="inrow"><input data-k="serial" value="${esc(f.serial ?? '')}" placeholder="예: 001_${TAXA[F.taxon].ex}"><button type="button" class="nb" data-act="serial">자동</button></div></label>`;
     case 'coord': return coordHTML(fd);
-    case 'stageN': return `<div class="stg-h"><div class="lab">단계별 개체수 <span class="hint" style="font-weight:400">— 숫자를 넣으면 성장단계가 자동 선택됩니다</span></div>${gaugeHTML()}</div><div class="stg">${fd.stages.map(s => `<div class="inrow"><span class="u" style="padding-left:10px;white-space:nowrap;font-size:12px">${esc(s)}</span><input data-k="stageN.${s}" type="number" inputmode="numeric" value="${esc((f.stageN || {})[s] ?? '')}"></div>`).join('')}</div>`;
+    case 'stageN': return `<div class="stg-h"><div class="lab">단계별 개체수 <span class="hint" style="font-weight:400">— 숫자를 넣으면 성장단계가 자동 선택됩니다</span></div>${gaugeHTML()}</div><div class="stg">${fd.stages.map(s => `<div class="inrow"><span class="u" style="padding-left:10px;white-space:nowrap;font-size:12px">${esc(s)}</span><input data-k="stageN.${s}" type="number" inputmode="numeric" value="${esc((f.stageN || {})[s] ?? '')}"${countLocked('stageN.' + s) ? ' disabled' : ''}></div>`).join('')}</div>`;
     case 'sub': return subHTML();
     case 'co': return coHTML(fd.mode);
     case 'tree': return treeHTML(fd);
@@ -1618,7 +1619,8 @@ function R(fd) {
     case 'flag': return `<button type="button" class="flag ${f[fd.k] ? 'on' : ''}" data-act="flag" data-k="${fd.k}"><span class="bx">${f[fd.k] ? '✓' : ''}</span><span>${esc(fd.label)}<span class="d">${esc(fd.d || '')}</span></span></button>`;
     case 'thrcode': return thrCodeHTML(fd);
     case 'pb': return pbHTML();
-    case 'pbLinkNote': return f.pbLink ? `<div class="hint" style="margin:-6px 0 12px">🔗 플레이백 정점 개체수(M+F+U)와 연동 중 — 정점 개체수를 고치면 이 값도 바뀝니다. 해제: 4. 조사방법 > 개체수 연동 스위치</div>` : '';
+    case 'pbLinkNote': if (countLocked('count')) return '';
+      return f.pbLink ? `<div class="hint" style="margin:-6px 0 12px">🔗 플레이백 정점 개체수(M+F+U)와 연동 중 — 정점 개체수를 고치면 이 값도 바뀝니다. 해제: 4. 조사방법 > 개체수 연동 스위치</div>` : '';
   }
   return '';
 }
@@ -1659,8 +1661,27 @@ function pbHTML() {
     + `<button type="button" class="btn ghost block" data-act="pbAdd" style="margin-bottom:10px">＋ 정점 추가 ${P.length ? `(${P.length})` : ''}</button>${pbTotalHTML()}`;
 }
 function refreshPb() { const c = $('#pbCalc', fb); if (c) c.outerHTML = pbTotalHTML(); }
+// 서식 가능 여부(미확인 시 체크)를 고르면 개체수 관련 입력란을 0·빈칸으로 잠금 — 식물 habitable, 곤충·조류 unconf
+const UNCONF_K = { plant: 'habitable', insect: 'unconf', bird: 'unconf' };
+const UNCONF_LB = { plant: '서식 가능 여부', insect: '미확인 시 서식 가능 여부', bird: '서식 가능 여부' };
+const isUnconf = () => !!(F && F.f[UNCONF_K[F.taxon]]);
+const countLocked = k => isUnconf() && (k === 'count' || (k === 'reproN' && F.taxon === 'plant') || String(k).startsWith('stageN.'));
+const lockNote = () => `<div class="hint" style="margin:-6px 0 12px">🔒 ${UNCONF_LB[F.taxon]}에 체크하셨으므로 개체수는 입력할 수 없습니다 (0개체로 기록). 체크를 해제하면 다시 입력할 수 있습니다</div>`;
+function lockFilled() {   // 잠글 때 지워질 값 (0 아닌 것)
+  const f = F.f, L = [];
+  if (num(f.count) > 0) L.push(`개체수 ${f.count}개체`);
+  if (F.taxon === 'plant' && num(f.reproN) > 0) L.push(`생식가능개체수 ${f.reproN}개체`);
+  const sn = Object.entries(f.stageN || {}).filter(([, v]) => num(v) > 0); if (sn.length) L.push(`단계별 개체수(${sn.map(([k, v]) => `${k} ${v}`).join(', ')})`);
+  return L;
+}
+function applyLock() {   // 개체수 0, 생식가능개체수·단계별 개체수 비움
+  const f = F.f;
+  if (num(f.count) !== 0) { f.count = 0; markAuto('count'); hooks('count'); }
+  if (F.taxon === 'plant' && !isEmpty(f.reproN)) { f.reproN = ''; }
+  Object.keys(f.stageN || {}).forEach(s => { if (!isEmpty(f.stageN[s])) { f.stageN[s] = ''; hooks('stageN.' + s); } });
+}
 function pbLinkSync() {   // 개체수 연동: 정점 개체수(M+F+U) 합계 → 개체수(성체 기준). 개체수를 적은 정점이 없으면 손대지 않음
-  const f = F.f; if (F.taxon !== 'bird' || !f.pbLink || !pbOn(f)) return;
+  const f = F.f; if (F.taxon !== 'bird' || !f.pbLink || !pbOn(f) || f.unconf) return;
   const t = pbSum(f); if (!t.pts || num(f.count) === t.n) return;
   f.count = t.n; setInput('count', t.n); markAuto('count'); hooks('count');
 }
@@ -1980,6 +2001,7 @@ function hooks(k) {
   if (k === 'count' && (F.taxon === 'insect' || F.taxon === 'bird')) { const c = num(f.count); f.countCls = c == null ? '' : c === 0 ? '0' : c <= 10 ? '1-10' : c <= 50 ? '11-50' : c <= 100 ? '51-100' : '101 이상'; syncChips('countCls'); markAuto('countCls');
     if (F.taxon === 'bird' && c != null) { const pr = c > 0 ? '유' : '무'; if (f.presence !== pr) { f.presence = pr; syncChips('presence'); markAuto('presence'); } } }
   if (k === 'method' && F.taxon === 'bird') renderTab();
+  if (k === UNCONF_K[F.taxon]) { if (isUnconf()) applyLock(); else pbLinkSync(); renderTab(); }
   if (k.startsWith('pb.')) { refreshPb(); pbLinkSync(); }
   if (k === 'count' || k.startsWith('stageN.')) refreshGauge();
   if (k.startsWith('stageN.')) {   // 단계별 개체수 ↔ 성장단계: 1 이상이면 선택, 지우거나 0이면 해제
@@ -2136,7 +2158,8 @@ const alertBox = msg => new Promise(res => showModal(`<h3>⚠ 확인</h3><div>${
 // 칩을 새로 선택(체크)할 때 호출. false를 돌려주면 선택하지 않음
 async function chipGuard(k, v) {
   const f = F.f;
-  if (F.taxon === 'plant' && k === 'habitable' && num(f.count) > 0) { await alertBox('개체가 발견되었다면 이 항목의 체크는 요구되지 않습니다'); return false; }
+  if (k === UNCONF_K[F.taxon] && !isUnconf()) { const L = lockFilled();
+    if (L.length && !(await confirmBox(`${L.map(esc).join(', ')}(이)가 입력되어 있습니다.<br>${UNCONF_LB[F.taxon]}에 체크하면 개체가 미확인된 것으로 보고 개체수를 <b>0</b>으로 바꾸고${L.length > 1 || !L[0].startsWith('개체수') ? ' 나머지 개체수 항목은 비운 뒤' : ''} 입력란을 잠급니다. 계속할까요?`, '0으로 바꾸고 체크'))) return false; }
   if ((F.taxon === 'insect' || F.taxon === 'bird') && k === 'countCls' && v !== '0' && f.unconf) { await alertBox('이미 개체를 미확인으로 체크하셨습니다'); return false; }
   if (F.taxon === 'bird' && k === 'presence' && num(f.count) != null && (v === '무') !== (num(f.count) === 0)) { await alertBox(`개체수가 <b>${esc(f.count)}개체</b>로 입력되어 있어 ‘${v}’로 바꿀 수 없습니다. 개체수를 먼저 고쳐 주세요`); return false; }
   if (F.taxon === 'bird' && k === 'thrCat' && v === BIRD_THR_NONE) {
