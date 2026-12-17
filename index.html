@@ -58,8 +58,10 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
   box-shadow:0 2px 10px rgba(20,30,60,.2);display:grid;place-items:center}
 #btnLocate{bottom:calc(24px + var(--sab))}
 #btnFit{bottom:calc(76px + var(--sab))}
+.lg{white-space:nowrap}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 5px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(22,35,90,.35);vertical-align:-1px}
+.lgh{display:block;font-size:10.5px;font-weight:500;color:var(--muted)}
 #countChip{position:fixed;z-index:500;left:66px;bottom:calc(32px + var(--sab));background:rgba(255,255,255,.95);
-  padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--navy);box-shadow:0 2px 8px rgba(20,30,60,.15)}
+  padding:5px 10px;border-radius:14px;font-size:12px;font-weight:600;color:var(--navy);box-shadow:0 2px 8px rgba(20,30,60,.15)}
 .leaflet-control-attribution{font-size:9px!important}
 .leaflet-bottom.leaflet-right{bottom:calc(var(--sab));right:96px}
 .pt{width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
@@ -455,7 +457,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.5.6';
+const APP_VER = '2.5.7';
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
   insect: { ko: '곤충', color: '#b36a0e', co: 'insects', sketch: '조사지 약도', grp: 'IN', ex: '붉은점모시나비' },
@@ -778,10 +780,20 @@ let PTS = [];
 /* 라벨이 겹치는 지점은 원형으로 펼쳐 지시선으로 실제 위치와 연결.
    한 묶음이 RING_MAX건을 넘으면 개수 버튼으로 표시 → 누르면 확대, 최대 확대에서는 목록 */
 const LBL_W = 112, LBL_H = 40, RING_MAX = 10;
+const DOT_ZOOM = 12;   // 이보다 축소하면(시·군보다 넓게 보면) 종명 라벨·지시선 없이 분류군 색 점만 표시
 function drawMarkers() {
   PTS = RECS.filter(r => num(r.f.lat) != null && num(r.f.lon) != null);
-  $('#countChip').textContent = `조사지점 ${PTS.length}`;
   layoutMarkers();
+}
+function countChipUI(dot) {
+  const has = new Set(PTS.map(r => r.taxon)), lg = TAXON_IDS.filter(t => has.has(t)).map(t => `<span class="lg"><i style="background:${TAXA[t].color}"></i>${taxKo(t)}</span>`).join('');
+  $('#countChip').innerHTML = `조사지점 ${PTS.length}${lg ? ` · ${lg}` : ''}${dot && PTS.length ? '<span class="lgh">확대하면 종명 표시</span>' : ''}`;
+}
+// 축소 화면: 원형 점만 (눌러서 기록 보기). 같은 자리 기록은 겹쳐 그려지며 위에서 누른 기록의 팝업이 열림
+function addDot(r) {
+  const m = L.circleMarker([+r.f.lat, +r.f.lon], { radius: 6, color: '#fff', weight: 2, fillColor: (TAXA[r.taxon] || TAXA.plant).color, fillOpacity: 1, bubblingMouseEvents: false })
+    .bindPopup(() => popHTML(r));
+  m.addTo(mk); MK[r.id] = m; return m;
 }
 const tipHTML = r => `<span class="d">${esc(dotDate(r.f.date))}</span><br><b>${esc(r.f.species || '(종명 미기재)')}</b>`;
 const popHTML = r => `<div class="pop"><h4>${esc(r.f.species || '')}</h4><div class="m">${taxKo(r.taxon)} · ${esc(dotDate(r.f.date))} · ${esc(r.f.serial || '')}<br>${esc(r.f.chiefName || '')} · 개체수 ${esc(r.f.count ?? '-')}</div>
@@ -808,8 +820,9 @@ function addBubble(list, ll) {
 }
 function layoutMarkers() {
   mk.clearLayers(); for (const k in MK) delete MK[k];
+  const z = map.getZoom(), dot = z < DOT_ZOOM; countChipUI(dot);
   if (!PTS.length) return;
-  const z = map.getZoom();
+  if (dot) { TAXON_IDS.forEach(t => PTS.filter(r => r.taxon === t).forEach(addDot)); return; }
   const P = PTS.map(r => map.project([+r.f.lat, +r.f.lon], z));
   const par = P.map((_, i) => i); const find = i => par[i] === i ? i : (par[i] = find(par[i]));
   const ord = P.map((_, i) => i).sort((a, b) => P[a].x - P[b].x);
