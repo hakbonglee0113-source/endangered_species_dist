@@ -4,7 +4,7 @@
   "id": "KR-ES-FIELD-MDR",
   "nameKo": "멸종위기 야생생물 현지조사 전자야장 메타데이터 레지스트리",
   "nameEn": "Endangered Wildlife Field Survey Metadata Registry",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "status": "pilot",
   "issued": "2026-12-17",
   "publisher": "(관리기관 지정 예정)",
@@ -61,6 +61,11 @@
     "version": "1.4.0",
     "date": "2026-12-17",
     "note": "조류 현지조사표 통합 — 기존 공통 요소에 조류 적용(분류군 코드 AV), 조류 전용 요소 9개(조사차수·바람·소음·보조조사자2·출현 유무·위협요인 분류 코드·보전조치·위협요인 상세·플레이백 조사 결과)와 산출 요소(플레이백 총 개체수), 코드목록 8개(바람·소음·출현 유무·유무·조류 서식지·위협요인 분류 코드 T1~T11·관찰거리·관찰방법·세력권 대응) 추가. 작성 효율 측정 요소 8개 추가(연습 기록, 작성 중단 시간, 검토 세션, 사후 처리 시간, 직접 입력·자동 기입 항목 수) — 앱 사용 시간은 중단 시간을 뺀 값으로 정의 변경. 종 코드표 조류 69종에 NIBR 종 ID 연결, 흰수마자·착생깃산호 학명을 등급별 종 목록 기준으로 정정"
+   },
+   {
+    "version": "1.4.1",
+    "date": "2026-12-17",
+    "note": "조류: 개체수 연동 여부(ES.POP.PB_LINK) 추가 — 플레이백 정점 개체수 합계를 조사지정보 개체수로 자동 입력했는지 기록"
    }
   ]
  },
@@ -2879,6 +2884,30 @@
    "sensitivity": "public",
    "status": "candidate",
    "since": "1.4.0"
+  },
+  {
+   "id": "ES.POP.PB_LINK",
+   "group": "POP",
+   "nameKo": "개체수 연동 여부",
+   "nameEn": "Playback count linked",
+   "definition": "조사지정보의 개체수(ES.POP.COUNT)를 플레이백 정점별 개체수(M+F+U) 합계로 자동 입력했는지 여부. 참이면 개체수는 자동 기입 값",
+   "dataType": "boolean",
+   "key": "pbLink",
+   "applicability": [
+    "bird"
+   ],
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "전자야장 추가 항목"
+   },
+   "formLabel": {
+    "bird": "개체수 연동 (플레이백 → 조사지정보)"
+   },
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.1"
   },
   {
    "id": "ES.REC.ID",

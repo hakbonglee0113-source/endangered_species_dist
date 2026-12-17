@@ -363,7 +363,20 @@ textarea:focus{border-color:var(--navy2)}
 .sk-tools{display:flex;gap:6px;padding:10px;background:#fff;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center;padding-bottom:calc(10px + var(--sab))}
 .sk-tools .sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .sk-tools .sw.on{box-shadow:0 0 0 2px var(--navy)}
-#skc{flex:1;touch-action:none;background:#fff;width:100%}
+.sk-wrap{flex:1;position:relative;min-height:0;background:#fff}
+#skbg,#skc{position:absolute;inset:0;width:100%;height:100%}#skbg{background:#fff}#skc{touch-action:none;background:transparent}
+#skMap{position:absolute;inset:0;z-index:2;background:#e8eef7}
+#skMap[hidden]{display:none}
+.sk-tools .sk-r{margin-left:auto;display:flex;gap:6px}
+.sk-tools .grp{display:contents}.sk-tools.map .sk-d,.sk-tools:not(.map) .sk-m{display:none!important}
+.slide{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;margin:4px 0 12px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.slide .trk{position:relative;flex:0 0 auto;width:50px;height:28px;border-radius:14px;background:#cfd5e1;transition:.2s}
+.slide .trk:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.slide.on .trk{background:var(--bird,#1f62a8)}.slide.on .trk:after{left:25px}
+.slide .lbs{flex:1;min-width:0;display:flex;flex-direction:column}
+.slide .lbs b{font-size:14px}.slide .lbs small{font-size:11.5px;color:var(--muted);line-height:1.35}
+.slide .side{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.slide.on .side.r,.slide:not(.on) .side.l{color:var(--navy)}
 #printArea{display:none}
 @media print{
   body:not(.printing) *{visibility:hidden!important}
@@ -468,7 +481,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.5.9';
+const APP_VER = '2.6.0';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
@@ -740,6 +753,7 @@ const SCHEMA = {
       { k: 'unconf', label: '서식 가능 여부 (※ 미확인 시 체크)', t: 'radio', opts: ['가능', { v: '불가능', x: '이유' }] },
       { k: 'presence', label: '출현 유무', t: 'radio', opts: ['유', '무'] },
       { k: 'count', label: '개체수 (성체 기준)', t: 'number', unit: '개체' },
+      { t: 'pbLinkNote' },
       { k: 'countCls', label: '개체수 구간 (자동 선택)', t: 'radio', opts: ['0', '1-10', '11-50', '51-100', '101 이상'] },
       { t: 'sec', label: '조사지역' },
       { k: 'addr', label: '행정구역 (동/리, 지번까지)', t: 'text' },
@@ -1602,6 +1616,7 @@ function R(fd) {
     case 'flag': return `<button type="button" class="flag ${f[fd.k] ? 'on' : ''}" data-act="flag" data-k="${fd.k}"><span class="bx">${f[fd.k] ? '✓' : ''}</span><span>${esc(fd.label)}<span class="d">${esc(fd.d || '')}</span></span></button>`;
     case 'thrcode': return thrCodeHTML(fd);
     case 'pb': return pbHTML();
+    case 'pbLinkNote': return f.pbLink ? `<div class="hint" style="margin:-6px 0 12px">🔗 플레이백 정점 개체수(M+F+U)와 연동 중 — 정점 개체수를 고치면 이 값도 바뀝니다. 해제: 4. 조사방법 > 개체수 연동 스위치</div>` : '';
   }
   return '';
 }
@@ -1631,15 +1646,22 @@ function pbHTML() {
   if (!pbOn(f)) return `<div class="note">위 조사방법 구분에서 <b>플레이백</b>을 선택하면 정점별 기록란이 열립니다.</div>`;
   const cg = (i, k, label, opts, mode) => chipGroup(`pb.${i}.${k}`, label, opts, mode);
   const num3 = (i, k, l) => `<label class="fld"><span>${l}</span><div class="inrow"><input data-k="pb.${i}.${k}" type="number" inputmode="numeric" min="0" step="1" value="${esc(P[i][k] ?? '')}"></div></label>`;
-  return `<div class="note">정점마다 ＋ 정점 추가로 기록합니다. 관찰방법 S/C: 소리(노래·울음), V: 육안. 개체수는 M(수컷)·F(암컷)·U(미상)으로 나눠 적습니다.</div>` + P.map((x, i) => `<div class="item pb-pt"><div class="item-h">정점 ${i + 1}<button type="button" class="btn sm red" data-act="pbDel" data-i="${i}">삭제</button></div>
+  const sw = `<button type="button" class="slide ${f.pbLink ? 'on' : ''}" data-act="pbLink" role="switch" aria-checked="${!!f.pbLink}"><span class="side l">비연동</span><span class="trk"></span><span class="side r">연동</span>
+      <span class="lbs"><b>${f.pbLink ? '개체수 연동' : '개체수 비연동'}</b><small>${f.pbLink ? '정점별 개체수(M+F+U) 합계가 ‘2. 조사지정보’의 개체수(성체 기준)에 자동 입력됩니다' : '‘2. 조사지정보’의 개체수(성체 기준)는 직접 적습니다. 오른쪽으로 밀면 정점 개체수와 연동'}</small></span></button>`;
+  return sw + `<div class="note">정점마다 ＋ 정점 추가로 기록합니다. 관찰방법 S/C: 소리(노래·울음), V: 육안. 개체수는 M(수컷)·F(암컷)·U(미상)으로 나눠 적습니다.</div>` + P.map((x, i) => `<div class="item pb-pt"><div class="item-h">정점 ${i + 1}<button type="button" class="btn sm red" data-act="pbDel" data-i="${i}">삭제</button></div>
       <label class="fld"><span>시작 시간</span><div class="inrow"><input data-k="pb.${i}.t" type="time" value="${esc(x.t ?? '')}"><button type="button" class="nb" data-act="now" data-for="pb.${i}.t">지금</button></div></label>
       ${cg(i, 'dist', '관찰거리', PB_DIST, 'radio')}${cg(i, 'obs', '관찰방법', PB_OBS, 'check')}${cg(i, 'resp', '세력권 대응', PB_RESP, 'radio')}
       <div class="lab">개체수 (성별 M/F/U)</div><div class="mfu">${num3(i, 'm', 'M 수컷')}${num3(i, 'f', 'F 암컷')}${num3(i, 'u', 'U 미상')}</div>
       <div class="lab">좌표</div>${dmsInputs(`pb.${i}.lat`, 'N')}${dmsInputs(`pb.${i}.lon`, 'E')}
-      <div class="cbtns" style="margin-bottom:4px"><button type="button" class="btn sm ghost" data-act="gps" data-lat="pb.${i}.lat" data-lon="pb.${i}.lon">📍 현재 GPS</button><button type="button" class="btn sm line" data-act="pick" data-lat="pb.${i}.lat" data-lon="pb.${i}.lon">🗺 지도</button></div></div>`).join('')
+      <div class="cbtns" style="margin-bottom:4px"><button type="button" class="btn sm" data-act="pbOrig" data-i="${i}">📌 최초 좌표 이용</button><button type="button" class="btn sm ghost" data-act="gps" data-lat="pb.${i}.lat" data-lon="pb.${i}.lon">📍 현재 GPS</button><button type="button" class="btn sm line" data-act="pick" data-lat="pb.${i}.lat" data-lon="pb.${i}.lon">🗺 지도</button></div></div>`).join('')
     + `<button type="button" class="btn ghost block" data-act="pbAdd" style="margin-bottom:10px">＋ 정점 추가 ${P.length ? `(${P.length})` : ''}</button>${pbTotalHTML()}`;
 }
 function refreshPb() { const c = $('#pbCalc', fb); if (c) c.outerHTML = pbTotalHTML(); }
+function pbLinkSync() {   // 개체수 연동: 정점 개체수(M+F+U) 합계 → 개체수(성체 기준). 개체수를 적은 정점이 없으면 손대지 않음
+  const f = F.f; if (F.taxon !== 'bird' || !f.pbLink || !pbOn(f)) return;
+  const t = pbSum(f); if (!t.pts || num(f.count) === t.n) return;
+  f.count = t.n; setInput('count', t.n); markAuto('count'); hooks('count');
+}
 function chipGroup(k, label, opts, mode, list, req) {
   const v = getP(k); const on = o => mode === 'radio' ? v === o.v : (Array.isArray(v) && v.includes(o.v));
   const os = opts.map(normOpt);
@@ -1954,7 +1976,7 @@ function hooks(k) {
   if (k === 'count' && (F.taxon === 'insect' || F.taxon === 'bird')) { const c = num(f.count); f.countCls = c == null ? '' : c === 0 ? '0' : c <= 10 ? '1-10' : c <= 50 ? '11-50' : c <= 100 ? '51-100' : '101 이상'; syncChips('countCls'); markAuto('countCls');
     if (F.taxon === 'bird' && c != null) { const pr = c > 0 ? '유' : '무'; if (f.presence !== pr) { f.presence = pr; syncChips('presence'); markAuto('presence'); } } }
   if (k === 'method' && F.taxon === 'bird') renderTab();
-  if (k.startsWith('pb.')) refreshPb();
+  if (k.startsWith('pb.')) { refreshPb(); pbLinkSync(); }
   if (k === 'count' || k.startsWith('stageN.')) refreshGauge();
   if (k.startsWith('stageN.')) {   // 단계별 개체수 ↔ 성장단계: 1 이상이면 선택, 지우거나 0이면 해제
     const s = k.slice(7), n = num(getP(k)); f.stage = Array.isArray(f.stage) ? f.stage : [];
@@ -2010,7 +2032,12 @@ fb.addEventListener('click', async e => {
   if (act === 'now') { setP(b.dataset.for, nowHM()); setInput(b.dataset.for, getP(b.dataset.for)); markManual(b.dataset.for); changed(b.dataset.for); }
   if (act === 'flag') { f[b.dataset.k] = !f[b.dataset.k]; changed(b.dataset.k); renderTab(); }
   if (act === 'pbAdd') { f.pb.push({ pt: f.pb.length + 1, t: nowHM() }); changed('pb'); renderTab(); const it = $$('.pb-pt', fb).pop(); it && it.scrollIntoView({ block: 'start' }); }
-  if (act === 'pbDel') { if (!(await confirmBox(`정점 ${+b.dataset.i + 1} 기록을 삭제할까요?`, '삭제', true))) return; f.pb.splice(+b.dataset.i, 1); f.pb.forEach((x, i) => { x.pt = i + 1; }); changed('pb'); renderTab(); }
+  if (act === 'pbLink') { f.pbLink = !f.pbLink; changed('pbLink'); pbLinkSync(); renderTab();
+    if (f.pbLink) toast(pbSum(f).pts ? `개체수(성체 기준)를 ${f.count}개체로 맞췄습니다` : '정점 개체수를 적으면 조사지정보 개체수가 자동으로 채워집니다'); return; }
+  if (act === 'pbOrig') { const i = +b.dataset.i, la = num(f.lat), lo = num(f.lon);
+    if (la == null || lo == null) { toast('최초 좌표가 없습니다 — 1. 조사개요의 현재 위치 자동 기입이나 2. 조사지정보 좌표를 먼저 입력하세요'); return; }
+    f.pb[i].lat = la; f.pb[i].lon = lo; changed(`pb.${i}.lat`); renderTab(); const it = $$('.pb-pt', fb)[i]; it && it.scrollIntoView({ block: 'center' }); toast(`정점 ${i + 1} 좌표를 최초 좌표로 입력했습니다`); return; }
+  if (act === 'pbDel') { if (!(await confirmBox(`정점 ${+b.dataset.i + 1} 기록을 삭제할까요?`, '삭제', true))) return; f.pb.splice(+b.dataset.i, 1); f.pb.forEach((x, i) => { x.pt = i + 1; }); changed('pb'); pbLinkSync(); renderTab(); }
   if (act === 'serial') { F.serialManual = false; f.serial = autoSerial(); setInput('serial', f.serial); markAuto('serial'); changed('species'); if (!f.species) toast('조사종명을 먼저 입력하세요'); }
   if (act === 'gps') { b.disabled = true; b.textContent = '측위 중…';
     try { const p = await getPosition(); setP(b.dataset.lat, round7(p.coords.latitude)); setP(b.dataset.lon, round7(p.coords.longitude));
@@ -2071,7 +2098,7 @@ function timingSummary(r) {
     items: last.items ?? null, itemsAuto: last.itemsAuto ?? null, itemsManual: last.itemsManual ?? null, practice: !!(r.f && r.f.practice) };
 }
 const fmtDur = sec => sec == null ? '-' : sec < 60 ? `${sec}초` : `${Math.floor(sec / 60)}분 ${String(sec % 60).padStart(2, '0')}초`;
-const ITEM_SKIP = ['ES.TAX.SCI_NAME', 'ES.TAX.CODE', 'ES.TAX.ES_GRADE', 'ES.POP.EST_COUNT', 'ES.POP.PB_TOTAL'];
+const ITEM_SKIP = ['ES.POP.PB_LINK', 'ES.TAX.SCI_NAME', 'ES.TAX.CODE', 'ES.TAX.ES_GRADE', 'ES.POP.EST_COUNT', 'ES.POP.PB_TOTAL'];
 const itemKeys = std => std ? Object.keys(std).filter(k => !k.startsWith('ES.REC.') && !ITEM_SKIP.includes(k) && !(RX && RX.byId[k] && (RX.byId[k].derived || RX.byId[k].system))) : [];
 function itemCount(std) { return std ? itemKeys(std).length : null; }
 // 입력 항목 수를 직접 입력 / 자동 기입으로 나눔 (요소 → 입력 키 → 자동 기입 표시 여부)
@@ -2328,32 +2355,104 @@ function compress(file, max = 1600, q = .75) {
 }
 async function addPhotos(files) { for (const fl of files) { try { F.f.photos.push(await compress(fl)); } catch (_) {} } changed('photos'); renderTab(); }
 
-/* ---------- 약도 그리기 ---------- */
+/* ---------- 약도 그리기 ----------
+   펜 5색(검정·빨강·파랑·초록·노랑), 굵기, 글자, 취소, 지우기
+   지도 불러오기 → 지도를 움직여 범위를 맞춘 뒤 '지도 스틸컷 이용' → 그 화면을 바탕으로 고정하고 위에 표시 */
+const SK_COLORS = ['#141a2b', '#c0352b', '#1f5fd1', '#2d7a4f', '#f2c200'];
+function skLayer(kind) {
+  return kind === 'sat' ? L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, crossOrigin: 'anonymous' }),
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, crossOrigin: 'anonymous' })])
+    : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, crossOrigin: 'anonymous' });
+}
 function openSketch() {
+  let smap = null, sKind = curLayer;
   const m = showModal(`<div class="sc-head"><button class="icon-btn" data-x>✕</button><h2>${TAXA[F.taxon].sketch}</h2><button class="btn sm" data-ok style="background:#fff;color:var(--navy)">완료</button></div>
-    <canvas id="skc"></canvas>
-    <div class="sk-tools">${['#141a2b', '#c0352b', '#1f5fd1', '#2d7a4f'].map((c, i) => `<button class="sw ${i ? '' : 'on'}" data-c="${c}" style="background:${c}"></button>`).join('')}
-      <button class="btn sm line" data-w>굵게</button><button class="btn sm line" data-t>글자</button><button class="btn sm line" data-u>↶ 취소</button><button class="btn sm red" data-clr>지우기</button></div>`, { cls: 'full', sticky: true });
-  const cv = $('#skc', m.el), ctx = cv.getContext('2d'); let color = '#141a2b', width = 3, textMode = false; const hist = [];
-  const fit = () => { const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.scale(dpr, dpr); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, r.width, r.height);
-    if (F.f.sketch) { const im = new Image(); im.onload = () => { const s = Math.min(r.width / im.width, r.height / im.height); ctx.drawImage(im, 0, 0, im.width * s, im.height * s); }; im.src = F.f.sketch; } };
+    <div class="sk-wrap"><canvas id="skbg"></canvas><canvas id="skc"></canvas><div id="skMap" hidden></div></div>
+    <div class="sk-tools"><span class="sk-d grp">${SK_COLORS.map((c, i) => `<button class="sw ${i ? '' : 'on'}" data-c="${c}" style="background:${c}" aria-label="펜 색"></button>`).join('')}
+      <button class="btn sm line" data-w>굵게</button><button class="btn sm line" data-t>글자</button><button class="btn sm line" data-u>↶ 취소</button><button class="btn sm red" data-clr>지우기</button><button class="btn sm line" data-nobg hidden>지도 빼기</button></span>
+      <span class="sk-m grp"><button class="btn sm line" data-sl="road">일반</button><button class="btn sm line" data-sl="sat">위성</button><button class="btn sm line" data-mx>취소</button></span>
+      <span class="sk-r"><button class="btn sm ghost sk-d" data-map>🗺 지도 불러오기</button><button class="btn sm sk-m" data-still>📸 지도 스틸컷 이용</button></span></div>`,
+    { cls: 'full', sticky: true, onClose: () => { if (smap) { try { smap.remove(); } catch (_) {} smap = null; } } });
+  // 두 겹: 바탕(#skbg: 흰 바탕 + 지도 스틸컷 또는 이전에 저장한 약도) / 그림(#skc: 펜·글자, 투명) — 지도를 깔아도 그린 것은 남음
+  const cv = $('#skc', m.el), ctx = cv.getContext('2d'), bcv = $('#skbg', m.el), bctx = bcv.getContext('2d'), tools = $('.sk-tools', m.el);
+  let color = SK_COLORS[0], width = 3, textMode = false, bg = null, bgKind = ''; const hist = [];
+  const css = () => cv.getBoundingClientRect();
+  const nobgBtn = () => { const b = $('[data-nobg]', m.el); b.hidden = !bg; b.textContent = bgKind === 'map' ? '지도 빼기' : '이전 그림 지우기'; };
+  const paintBg = () => { const r = css(); bctx.fillStyle = '#fff'; bctx.fillRect(0, 0, r.width, r.height);
+    if (bg) { if (bgKind === 'map') bctx.drawImage(bg, 0, 0, r.width, r.height); else { const s = Math.min(r.width / bg.width, r.height / bg.height); bctx.drawImage(bg, 0, 0, bg.width * s, bg.height * s); } } nobgBtn(); };
+  const fit = () => { const r = css(), dpr = devicePixelRatio || 1;
+    [[cv, ctx], [bcv, bctx]].forEach(([c, x]) => { c.width = r.width * dpr; c.height = r.height * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); });
+    paintBg(); if (F.f.sketch) { const im = new Image(); im.onload = () => { bg = im; bgKind = 'prev'; paintBg(); }; im.src = F.f.sketch; } };
   setTimeout(fit, 50);
-  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const snap = () => { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 30) hist.shift(); };
+  const pt = e => { const r = css(); return [e.clientX - r.left, e.clientY - r.top]; };
   let drawing = false;
-  cv.addEventListener('pointerdown', e => { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 30) hist.shift();
+  cv.addEventListener('pointerdown', e => { snap();
     const [x, y] = pt(e);
-    if (textMode) { const t = prompt('넣을 글자 (예: 계곡, 집단A, 입구)'); if (t) { ctx.fillStyle = color; ctx.font = 'bold 16px sans-serif'; ctx.fillText(t, x, y); } textMode = false; $('[data-t]', m.el).classList.remove('ghost'); return; }
+    if (textMode) { const t = prompt('넣을 글자 (예: 계곡, 집단A, 입구)'); if (t) { ctx.font = 'bold 16px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y); } textMode = false; $('[data-t]', m.el).classList.remove('ghost'); return; }
     drawing = true; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x, y); cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if (!drawing) return; const [x, y] = pt(e); ctx.lineTo(x, y); ctx.stroke(); });
   cv.addEventListener('pointerup', () => drawing = false);
-  m.el.addEventListener('click', e => { const t = e.target;
+  // --- 지도
+  const mapBox = $('#skMap', m.el);
+  const setKind = k => { sKind = k; $$('[data-sl]', m.el).forEach(b => b.classList.toggle('ghost', b.dataset.sl === k));
+    if (!smap) return; smap.eachLayer(l => smap.removeLayer(l)); skLayer(k).addTo(smap); skMarks(); };
+  const skPts = () => { const f = F.f, P = [];
+    if (num(f.lat) != null && num(f.lon) != null) P.push({ la: +f.lat, lo: +f.lon, t: '조사지점', c: '#c0352b' });
+    (f.pb || []).forEach((x, i) => { if (num(x.lat) != null && num(x.lon) != null && !(+x.lat === +f.lat && +x.lon === +f.lon)) P.push({ la: +x.lat, lo: +x.lon, t: `정점 ${i + 1}`, c: '#1f62a8' }); });
+    return P; };
+  const skMarks = () => skPts().forEach(p => L.circleMarker([p.la, p.lo], { radius: 7, color: '#fff', weight: 2, fillColor: p.c, fillOpacity: 1 }).bindTooltip(p.t, { permanent: true, direction: 'right', offset: [8, 0] }).addTo(smap));
+  const openMap = () => {
+    if (!navigator.onLine) toast('오프라인이면 저장된 지도 조각만 보일 수 있습니다');
+    mapBox.hidden = false; tools.classList.add('map');
+    const P = skPts(), c = P.length ? [P[0].la, P[0].lo] : map.getCenter();
+    smap = L.map(mapBox, { zoomControl: true, attributionControl: true, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false }).setView(c, P.length ? 17 : Math.max(map.getZoom(), 8));
+    smap.attributionControl.setPrefix(false); setKind(sKind);
+    if (P.length > 1) smap.fitBounds(P.map(p => [p.la, p.lo]), { padding: [40, 40], maxZoom: 18 });
+    setTimeout(() => smap && smap.invalidateSize(), 60);
+    toast('지도를 움직여 범위를 맞춘 뒤 ‘지도 스틸컷 이용’을 누르세요');
+  };
+  const closeMap = () => { if (smap) { smap.remove(); smap = null; } mapBox.hidden = true; mapBox.innerHTML = ''; mapBox.className = ''; tools.classList.remove('map'); };
+  const waitTiles = () => new Promise(res => { const T = []; smap.eachLayer(l => { if (l instanceof L.TileLayer) T.push(l); });
+    const go = () => T.every(l => !l.isLoading()); if (go()) return res();
+    const to = setTimeout(res, 5000); T.forEach(l => l.once('load', () => { if (go()) { clearTimeout(to); res(); } })); });
+  const still = async () => {
+    const btn = $('[data-still]', m.el); btn.disabled = true; btn.textContent = '지도 받는 중…';
+    try {
+      await waitTiles();
+      const r = mapBox.getBoundingClientRect(), dpr = devicePixelRatio || 1, off = document.createElement('canvas'); off.width = Math.round(r.width * dpr); off.height = Math.round(r.height * dpr);
+      const o = off.getContext('2d'); o.scale(dpr, dpr); o.fillStyle = '#eef1f6'; o.fillRect(0, 0, r.width, r.height);
+      let n = 0; $$('.leaflet-tile-pane img.leaflet-tile', mapBox).forEach(img => { if (!img.complete || !img.naturalWidth || img.style.visibility === 'hidden') return; const b = img.getBoundingClientRect(); o.drawImage(img, b.left - r.left, b.top - r.top, b.width, b.height); n++; });
+      if (!n) throw new Error('지도 조각을 받지 못했습니다 (인터넷 연결 확인)');
+      skPts().forEach(p => { const q = smap.latLngToContainerPoint([p.la, p.lo]); o.beginPath(); o.arc(q.x, q.y, 6, 0, Math.PI * 2); o.fillStyle = p.c; o.fill(); o.lineWidth = 2; o.strokeStyle = '#fff'; o.stroke();
+        o.font = 'bold 12px sans-serif'; o.lineWidth = 3; o.strokeStyle = 'rgba(255,255,255,.9)'; o.strokeText(p.t, q.x + 9, q.y + 4); o.fillStyle = '#141a2b'; o.fillText(p.t, q.x + 9, q.y + 4); });
+      const z = smap.getZoom(), cc = smap.getCenter(), mpp = 40075016.686 * Math.cos(cc.lat * Math.PI / 180) / Math.pow(2, z + 8);   // 축척 막대
+      const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find(v => v / mpp >= 60) || 50000, px = nice / mpp;
+      o.fillStyle = 'rgba(255,255,255,.85)'; o.fillRect(8, r.height - 30, px + 16, 22); o.fillStyle = '#141a2b'; o.fillRect(16, r.height - 14, px, 3);
+      o.font = 'bold 11px sans-serif'; o.fillText(nice >= 1000 ? nice / 1000 + 'km' : nice + 'm', 16, r.height - 17);
+      const at = sKind === 'sat' ? '© Esri, Maxar, Earthstar' : '© OpenStreetMap'; o.font = '10px sans-serif'; const tw = o.measureText(at).width;
+      o.fillStyle = 'rgba(255,255,255,.8)'; o.fillRect(r.width - tw - 10, r.height - 16, tw + 10, 16); o.fillStyle = '#333'; o.fillText(at, r.width - tw - 5, r.height - 4);
+      o.getImageData(0, 0, 1, 1);   // 지도 서버가 이미지 사용을 허용하지 않으면 여기서 오류 → 그림판은 그대로 둠
+      if (bgKind === 'prev' && !(await confirmBox('이전에 저장한 약도 대신 지도 화면을 바탕으로 씁니다. 계속할까요?', '지도로 바꾸기'))) return;
+      bg = off; bgKind = 'map'; paintBg(); closeMap(); toast('지도 화면을 고정했습니다. 위에 표시하세요');
+    } catch (er) { toast(er.name === 'SecurityError' ? '이 지도는 그림판에 고정할 수 없습니다. 다른 지도(일반/위성)를 선택하세요' : (er.message || '지도를 고정하지 못했습니다')); }
+    finally { btn.disabled = false; btn.textContent = '📸 지도 스틸컷 이용'; }
+  };
+  m.el.addEventListener('click', e => { const t = e.target.closest('button') || e.target;
     if (t.dataset.c) { color = t.dataset.c; $$('.sw', m.el).forEach(s => s.classList.toggle('on', s === t)); }
     if ('w' in t.dataset) { width = width === 3 ? 7 : 3; t.textContent = width === 3 ? '굵게' : '가늘게'; }
     if ('t' in t.dataset) { textMode = !textMode; t.classList.toggle('ghost', textMode); if (textMode) toast('글자를 넣을 위치를 누르세요'); }
     if ('u' in t.dataset && hist.length) ctx.putImageData(hist.pop(), 0, 0);
-    if ('clr' in t.dataset) { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); const r = cv.getBoundingClientRect(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, r.width, r.height); }
+    if ('clr' in t.dataset) { snap(); ctx.clearRect(0, 0, cv.width, cv.height); }   // 그린 것만 지움 (바탕 지도는 유지)
+    if ('nobg' in t.dataset) { bg = null; bgKind = ''; paintBg(); }
+    if ('map' in t.dataset) openMap();
+    if (t.dataset.sl) setKind(t.dataset.sl);
+    if ('mx' in t.dataset) closeMap();
+    if ('still' in t.dataset) still();
     if ('x' in t.dataset) m.close();
-    if ('ok' in t.dataset) { F.f.sketch = cv.toDataURL('image/jpeg', .8); markManual('sketch'); changed('sketch'); m.close(); setTimeout(renderTab, 30); }
+    if ('ok' in t.dataset) { if (smap) { toast('지도 화면이 열려 있습니다 — ‘지도 스틸컷 이용’ 또는 ‘취소’를 먼저 누르세요'); return; }
+      const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height; const oc = out.getContext('2d'); oc.drawImage(bcv, 0, 0); oc.drawImage(cv, 0, 0);
+      F.f.sketch = out.toDataURL('image/jpeg', .85); markManual('sketch'); changed('sketch'); m.close(); setTimeout(renderTab, 30); }
   });
 }
 
