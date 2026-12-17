@@ -58,7 +58,18 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
   box-shadow:0 2px 10px rgba(20,30,60,.2);display:grid;place-items:center}
 #btnLocate{bottom:calc(24px + var(--sab))}
 #btnFit{bottom:calc(76px + var(--sab))}
-.lg{white-space:nowrap}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 5px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(22,35,90,.35);vertical-align:-1px}
+.lg{white-space:nowrap}
+.adm-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border-radius:12px;background:var(--navy-soft)}
+.adm-bar .chip{font-size:12.5px}.adm-bar .badge.admin{background:#fff}.adm-bar .hint{flex:1 1 100%;margin:0}
+#rgMap{height:min(58vh,440px);border-radius:12px;border:1px solid var(--line);background:#e8eef7;margin-bottom:8px}
+#rgMap .leaflet-tooltip.rgl{background:transparent;border:0;box-shadow:none;padding:0;font-size:10.5px;font-weight:700;color:#16235a;text-align:center;line-height:1.15;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+#rgMap .leaflet-tooltip.rgl:before{display:none}
+#rgMap.hide-sgg .rgl.sg{display:none}
+.rg-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.rg-leg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
+table.st td.num,table.st th.num{text-align:right}
+table.st tr.sel td{background:var(--navy-soft)}
+table.st tr[data-rg]{cursor:pointer}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 5px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(22,35,90,.35);vertical-align:-1px}
 .lgh{display:block;font-size:10.5px;font-weight:500;color:var(--muted)}
 #countChip{position:fixed;z-index:500;left:66px;bottom:calc(32px + var(--sab));background:rgba(255,255,255,.95);
   padding:5px 10px;border-radius:14px;font-size:12px;font-weight:600;color:var(--navy);box-shadow:0 2px 8px rgba(20,30,60,.15)}
@@ -99,8 +110,8 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 .dr-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .dr-title h2{margin:0;font-size:18px}
 .icon-btn{width:38px;height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
-.dr-tabs{display:flex;gap:4px}
-.dr-tabs button{flex:1;border:0;background:none;color:rgba(255,255,255,.7);padding:10px 0;font-weight:700;font-size:13.5px;border-bottom:3px solid transparent;white-space:nowrap}
+.dr-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.dr-tabs::-webkit-scrollbar{display:none}
+.dr-tabs button{flex:1 0 auto;border:0;background:none;color:rgba(255,255,255,.7);padding:10px 6px;font-weight:700;font-size:13.5px;border-bottom:3px solid transparent;white-space:nowrap}
 .reg-head .rh-t{font-weight:800;font-size:15px;color:var(--navy);line-height:1.35}
 .rh-m{display:flex;gap:6px;align-items:center;margin:6px 0 10px;flex-wrap:wrap}.rh-m code{font-size:11.5px;color:var(--muted)}
 .vb{background:var(--navy);color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:800}
@@ -411,7 +422,7 @@ textarea:focus{border-color:var(--navy2)}
 <aside id="drawer">
   <div class="dr-head">
     <div class="dr-title"><h2>조사기록</h2><button class="icon-btn" id="drClose" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="dr-tabs"><button data-p="search" class="on">검색</button><button data-p="stats">통계</button><button data-p="reg">메타데이터</button><button data-p="set">설정·백업</button></div>
+    <div class="dr-tabs"><button data-p="search" class="on">검색</button><button data-p="stats">통계</button><button data-p="region" id="tabRegion" hidden>지역 분석</button><button data-p="reg">메타데이터</button><button data-p="set">설정·백업</button></div>
   </div>
   <div class="dr-body" id="drBody"></div>
 </aside>
@@ -457,7 +468,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.5.8';
+const APP_VER = '2.5.9';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
@@ -979,12 +990,15 @@ $('#btnInstall').onclick = async () => {
    ========================================================= */
 let drPane = 'search', qText = '', qTaxon = 'all';
 function openDrawer() {
+  const adm = AUTH.isAdmin(); $('#tabRegion').hidden = !adm;
+  if (!adm && (drPane === 'region')) { drPane = 'search'; $$('.dr-tabs button').forEach(x => x.classList.toggle('on', x.dataset.p === 'search')); }
+  if (!adm) ST.scope = 'mine';
   $('#drawer').classList.add('on'); $('#drBack').classList.add('on'); renderPane();
   pushLayer('drawer', () => { $('#drawer').classList.remove('on'); $('#drBack').classList.remove('on'); });
 }
 $('#btnMenu').onclick = openDrawer; $('#drClose').onclick = popLayer; $('#drBack').onclick = popLayer;
 $('.dr-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; drPane = b.dataset.p; $$('.dr-tabs button').forEach(x => x.classList.toggle('on', x === b)); renderPane(); });
-function renderPane() { ({ search: paneSearch, stats: paneStats, reg: paneReg, set: paneSet })[drPane](); }
+function renderPane() { if (drPane !== 'region' && RG.map) { RG.map.remove(); RG.map = null; } ({ search: paneSearch, stats: paneStats, region: paneRegion, reg: paneReg, set: paneSet })[drPane](); }
 
 /* ---------- 검색 ---------- */
 function recText(r) {
@@ -1053,7 +1067,7 @@ async function delRec(r) {
 function closeAllTo(n) { const k = LAY.length - n; if (k > 0) history.go(-k); }
 
 /* ---------- 통계 ---------- */
-const ST = { who: null, taxon: 'all', year: 'all', sp: 'all' };
+const ST = { who: null, taxon: 'all', year: 'all', sp: 'all', scope: 'mine' };
 const sortNum = arr => arr.map(num).filter(v => v != null).sort((x, y) => x - y);
 const quant = (a, p) => { const h = (a.length - 1) * p, lo = Math.floor(h), hi = Math.ceil(h); return a[lo] + (h - lo) * (a[hi] - a[lo]); };
 const stat = arr => {
@@ -1107,11 +1121,14 @@ function boxplotSVG(rows, shared) {
     <div class="bp-leg">상자: 1~3사분위(Q1–Q3) · <b>굵은 선: 중앙값</b> · <span style="color:#c0352b">◇ 평균</span> · 수염: 1.5×IQR 이내 최소·최대 · ○ 이상치</div>`;
 }
 const VARS = [['elev', '고도(m)'], ['temp', '기온(℃)'], ['slope', '경사도(°)'], ['aspect', '방위(°)'], ['height', '개체평균높이(cm)'], ['area', '분포면적(㎡)'], ['reproN', '생식가능개체수'], ['reproPct', '생식가능비율(%)'], ['size', '개체평균크기(cm)']];
+const statAll = () => ST.scope === 'all' && AUTH.isAdmin() && ADM.recs;
+const statSrc = () => statAll() ? ADM.recs : RECS;
+const whoOf = r => statAll() ? r._who : r.f.chiefName;   // 전체 조사자: 서버 계정(이름) 기준, 내 기록: 책임조사자 성명
 function statFilter() {
-  return RECS.filter(r => (ST.who === 'all' || r.f.chiefName === ST.who) && (ST.taxon === 'all' || r.taxon === ST.taxon)
+  return statSrc().filter(r => (ST.who === 'all' || whoOf(r) === ST.who) && (ST.taxon === 'all' || r.taxon === ST.taxon)
     && (ST.year === 'all' || (r.f.date || '').startsWith(ST.year)) && (ST.sp === 'all' || r.f.species === ST.sp));
 }
-function filterDesc() { return [ST.who === 'all' ? '조사자 전체' : ST.who, (ST.taxon === 'all' ? '분류군 전체' : taxKo(ST.taxon)), ST.year === 'all' ? '전체 기간' : ST.year + '년', ST.sp === 'all' ? '전체 종' : ST.sp].join(' · '); }
+function filterDesc() { return [(statAll() ? '[전체 조사자] ' : '') + (ST.who === 'all' ? '조사자 전체' : ST.who), (ST.taxon === 'all' ? '분류군 전체' : taxKo(ST.taxon)), ST.year === 'all' ? '전체 기간' : ST.year + '년', ST.sp === 'all' ? '전체 종' : ST.sp].join(' · '); }
 function bpBtn(id) { return `<button type="button" class="bp-btn" data-bp="${id}">📦 박스플롯</button>`; }
 function statsBody(L, print) {
   const cnt = stat(L.map(r => r.f.count));
@@ -1169,14 +1186,17 @@ function statsBody(L, print) {
   return h;
 }
 function paneStats() {
-  const people = [...new Set(RECS.map(r => r.f.chiefName).filter(Boolean))].sort();
-  if (ST.who == null) ST.who = SET.name && people.includes(SET.name) ? SET.name : 'all';
-  const years = [...new Set(RECS.map(r => (r.f.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
-  const spAll = [...new Set(RECS.filter(r => ST.taxon === 'all' || r.taxon === ST.taxon).map(r => r.f.species).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+  const adm = AUTH.isAdmin(); if (!adm) ST.scope = 'mine';
+  if (ST.scope === 'all' && admStale()) { admLoad().then(() => { if (drPane === 'stats') paneStats(); }); if (!ADM.recs) { $('#drBody').innerHTML = admBar('stats') + '<div class="empty">서버에서 전체 조사자 기록을 받는 중…</div>'; bindAdmBar(paneStats); return; } }
+  const SRC = statSrc();
+  const people = [...new Set(SRC.map(whoOf).filter(Boolean))].sort();
+  if (ST.who == null || (ST.who !== 'all' && !people.includes(ST.who))) ST.who = !statAll() && SET.name && people.includes(SET.name) ? SET.name : 'all';
+  const years = [...new Set(SRC.map(r => (r.f.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+  const spAll = [...new Set(SRC.filter(r => ST.taxon === 'all' || r.taxon === ST.taxon).map(r => r.f.species).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
   if (ST.sp !== 'all' && !spAll.includes(ST.sp)) ST.sp = 'all';
   const L = statFilter();
   const opt = (arr, cur) => arr.map(([v, l]) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
-  let h = `<div class="filters">
+  let h = (adm ? admBar('stats') : '') + `<div class="filters">
     <select id="sW">${opt([['all', '조사자 전체'], ...people.map(p => [p, p])], ST.who)}</select>
     <select id="sT">${opt([['all', '분류군 전체'], ...TAXON_IDS.map(t => [t, taxKo(t)])], ST.taxon)}</select>
     <select id="sY">${opt([['all', '전체 기간'], ...years.map(y => [y, y + '년'])], ST.year)}</select>
@@ -1189,7 +1209,178 @@ function paneStats() {
   $('#sY').onchange = e => { ST.year = e.target.value; paneStats(); };
   $('#sS').onchange = e => { ST.sp = e.target.value; paneStats(); };
   if ($('#sPdf')) $('#sPdf').onclick = () => pdfStats();
+  bindAdmBar(paneStats);
   $$('.bp-btn', $('#drBody')).forEach(b => b.onclick = () => { const box = $(`[data-bpbox="${b.dataset.bp}"]`); box.hidden = !box.hidden; b.classList.toggle('on', !box.hidden); });
+}
+
+/* =========================================================
+   관리자 전용: 전체 조사자 기록 (서버) — 통계 탭 '전체 조사자', 지역 분석 탭
+   열 때(1분 지나면) + 새로고침 버튼으로 최신 자료를 받음. 관리자 RLS로 모든 기록 열람 가능
+   ========================================================= */
+const ADM = { recs: null, at: 0, busy: null, err: null };
+const admStale = () => !ADM.recs || Date.now() - ADM.at > 60000;
+async function admLoad(force) {
+  if (!AUTH.isAdmin() || !AUTH.sb) return;
+  if (ADM.busy) return ADM.busy;
+  if (!force && !admStale()) return;
+  if (!navigator.onLine) { ADM.err = '오프라인 — 마지막으로 받은 자료를 표시합니다'; if (!ADM.recs) ADM.recs = RECS.map(r => ({ ...r, _who: SET.name || '나' })); return; }
+  ADM.busy = (async () => {
+    try {
+      const [P, D] = await Promise.all([fetchAllRows(() => AUTH.sb.from('profiles').select('id,email,name,org').order('created_at')),
+        fetchAllRows(() => AUTH.sb.from('records').select('id,user_id,data,server_updated_at').eq('deleted', false).order('id'), 500)]);
+      const who = Object.fromEntries(P.map(x => [x.id, x.name || x.email]));
+      const byId = new Map(D.map(d => [d.id, { ...d.data, uid: d.user_id, _who: who[d.user_id] || '(삭제된 계정)', _srv: d.server_updated_at }]));
+      RECS.filter(r => r.sync && r.sync.status !== 'synced' && (!r.uid || r.uid === AUTH.uid())).forEach(r => byId.set(r.id, { ...r, _who: who[AUTH.uid()] || SET.name || '나' }));   // 아직 안 올라간 내 기록 포함
+      RECS.filter(r => r.sync && r.sync.deleted).forEach(r => byId.delete(r.id));
+      ADM.recs = [...byId.values()].filter(r => r && r.f && !r.deleted); ADM.at = Date.now(); ADM.err = null;
+      qLog('admin_view', { n: ADM.recs.length }); flushLog();
+    } catch (er) { ADM.err = '서버 자료를 받지 못했습니다: ' + (er.message || er); }
+    finally { ADM.busy = null; }
+  })();
+  return ADM.busy;
+}
+function admBar(pane) {
+  const t = ADM.at ? new Date(ADM.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '';
+  const scope = pane === 'stats' ? `<button class="chip ${ST.scope === 'mine' ? 'on' : ''}" data-scope="mine">내 기록</button><button class="chip ${ST.scope === 'all' ? 'on' : ''}" data-scope="all">전체 조사자</button>` : '<b style="font-size:13px">전체 조사자 기록</b>';
+  const showAll = pane !== 'stats' || ST.scope === 'all';
+  return `<div class="adm-bar"><span class="badge admin">관리자</span>${scope}<span style="flex:1"></span>${showAll ? `<button class="btn sm line" data-admref>↻ 새로고침</button>` : ''}
+    ${showAll ? `<div class="hint">${ADM.busy ? '받는 중…' : ADM.recs ? `${ADM.recs.length}건 · ${t} 기준 (서버)` : ''}${ADM.err ? ` · <span style="color:var(--danger)">${esc(ADM.err)}</span>` : ''}</div>` : ''}</div>`;
+}
+function bindAdmBar(rerender) {
+  $$('[data-scope]', $('#drBody')).forEach(b => b.onclick = () => { ST.scope = b.dataset.scope; ST.who = null; rerender(); });
+  const r = $('[data-admref]', $('#drBody')); if (r) r.onclick = async () => { r.disabled = true; r.textContent = '받는 중…'; await admLoad(true); rerender(); toast(ADM.err || `전체 조사자 기록 ${ADM.recs.length}건을 받았습니다`); };
+}
+
+/* ---------- 지역 분석 (관리자): 시·도 / 시·군·구 경계 백지도 + 조사 빈도·고위협 조사지점 ---------- */
+// 경계: 행정안전부 행정동 경계(vuski/admdongkor, 2026-10-01 기준)를 시·도 16, 시·군·구 256(일반구 분리)으로 합치고 단순화
+const RG = { unit: 'sido', metric: 'n', taxon: 'all', year: 'all', sp: 'all', sel: null, map: null, view: null, geo: {} };
+const HIGH_SEV = { plant: ['고강도'], insect: ['위협', '심각'], bird: ['위협', '심각'] };
+function isHigh(r) {   // 위협요인 강도 '위협·심각'(곤충·조류) / '고강도'(식물). 곤충은 2·3순위 위협요인 강도도 확인
+  const H = HIGH_SEV[r.taxon] || [], f = r.f;
+  return [f.thrSev, f.thr2 && f.thr2.sev, f.thr3 && f.thr3.sev].some(v => v && H.includes(v));
+}
+const SIDO_SHORT = { 11: '서울', 12: '전남광주', 26: '부산', 27: '대구', 28: '인천', 30: '대전', 31: '울산', 36: '세종', 41: '경기', 43: '충북', 44: '충남', 47: '경북', 48: '경남', 50: '제주', 51: '강원', 52: '전북' };
+const sidoShort = c => SIDO_SHORT[String(c).slice(0, 2)] || '';
+const siteKey = r => `${(+r.f.lat).toFixed(4)},${(+r.f.lon).toFixed(4)}`;   // 조사지점 = 좌표 약 10m 단위로 같은 곳
+async function rgGeo(unit) {
+  if (RG.geo[unit]) return RG.geo[unit];
+  const j = await fetch(`data/kr_${unit}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  j.features.forEach(f => { let x0 = 180, y0 = 90, x1 = -180, y1 = -90, big = null, ba = -1;
+    f.geometry.coordinates.forEach(poly => { let a = 0; poly[0].forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+      const r0 = poly[0]; for (let i = 0, j2 = r0.length - 1; i < r0.length; j2 = i++) a += (r0[j2][0] + r0[i][0]) * (r0[j2][1] - r0[i][1]); a = Math.abs(a); if (a > ba) { ba = a; big = r0; } });
+    f.bb = [x0, y0, x1, y1]; let cx = 0, cy = 0; big.forEach(([x, y]) => { cx += x; cy += y; }); f.ctr = f.properties.l || [cy / big.length, cx / big.length];   // l: 구역 안쪽 표시점(polylabel)
+    f.tok = f.properties.n.split(' '); });
+  return (RG.geo[unit] = j);
+}
+function pipRings(x, y, rings) { let inside = false; rings.forEach(R => { for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [xi, yi] = R[i], [xj, yj] = R[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; } }); return inside; }
+const inBB = (bb, x, y, m = 0) => x >= bb[0] - m && x <= bb[2] + m && y >= bb[1] - m && y <= bb[3] + m;
+const RG_CACHE = new Map();
+function regionOf(r, sgg) {   // 시·군·구 코드 (앞 2자리 = 시·도). 좌표로 찾고, 경계 근처는 주소(행정구역)로 바로잡음
+  const la = num(r.f.lat), lo = num(r.f.lon); if (la == null || lo == null) return null;
+  const key = `${la},${lo},${r.f.addr || ''}`; if (RG_CACHE.has(key)) return RG_CACHE.get(key);
+  const F = sgg.features; let hit = F.find(f => inBB(f.bb, lo, la) && f.geometry.coordinates.some(p => pipRings(lo, la, p)));
+  const addr = String(r.f.addr || '').replace(/\s+/g, '');
+  if (addr) { const byAddr = F.filter(f => f.tok.every(t => addr.includes(t)) && inBB(f.bb, lo, la, 0.02));   // 주소에 시·군·구 이름이 있고 2km 안이면 우선
+    if (byAddr.length === 1) hit = byAddr[0]; }
+  if (!hit) { let best = null, bd = 0.1; F.filter(f => inBB(f.bb, lo, la, 0.1)).forEach(f => f.geometry.coordinates.forEach(p => p[0].forEach(([x, y]) => { const d = Math.hypot(x - lo, (y - la) * 1.25); if (d < bd) { bd = d; best = f; } }))); hit = best; }   // 경계 밖(섬·해안): 10km 안 가장 가까운 구역
+  const v = hit ? hit.properties.c : null; RG_CACHE.set(key, v); return v;
+}
+function rgAgg(L, sgg, unit) {   // 구역별 집계
+  const A = {}, out = { none: 0, nocoord: 0 };
+  L.forEach(r => { const c = regionOf(r, sgg); if (c === null) { num(r.f.lat) == null ? out.nocoord++ : out.none++; return; }
+    const k = unit === 'sido' ? c.slice(0, 2) : c, a = A[k] ||= { n: 0, sites: new Set(), high: new Set(), sp: {}, tx: {}, sub: {} };
+    const hi = isHigh(r), sk = siteKey(r), sp = r.f.species || '(종명 미기재)';
+    a.n++; a.sites.add(sk); if (hi) a.high.add(sk);
+    const t = a.tx[r.taxon] ||= { n: 0, sites: new Set(), high: new Set() }; t.n++; t.sites.add(sk); if (hi) t.high.add(sk);
+    const s = a.sp[sp] ||= { taxon: r.taxon, n: 0, sites: new Set(), high: new Set() }; s.n++; s.sites.add(sk); if (hi) s.high.add(sk);
+    if (unit === 'sido') { const b = a.sub[c] ||= { n: 0, high: new Set() }; b.n++; if (hi) b.high.add(sk); } });
+  out.A = A; return out;
+}
+const RG_METRIC = { n: ['조사 빈도 (기록 수)', a => a.n], sites: ['조사지점 수', a => a.sites.size], high: ['고위협 조사지점 수', a => a.high.size] };
+const RG_PAL = { n: ['#dbe5f6', '#a9c1ea', '#6f93d6', '#3a62b4', '#16235a'], sites: ['#dbe5f6', '#a9c1ea', '#6f93d6', '#3a62b4', '#16235a'], high: ['#fbe1dc', '#f3ad9f', '#e3705d', '#c0352b', '#7c1712'] };
+function rgBreaks(vals) {   // 0이 아닌 값의 분위수 5구간
+  const v = vals.filter(x => x > 0).sort((a, b) => a - b); if (!v.length) return [];
+  const q = [.2, .4, .6, .8].map(p => v[Math.min(v.length - 1, Math.floor(p * v.length))]);
+  return [...new Set([v[0], ...q.map(x => x + 0)])].filter((x, i, a) => i === 0 || x > a[i - 1]);
+}
+async function paneRegion() {
+  const body = $('#drBody');
+  if (!AUTH.isAdmin()) { body.innerHTML = '<div class="empty">관리자만 볼 수 있습니다</div>'; return; }
+  if (admStale()) { const p = admLoad(); if (!ADM.recs) { body.innerHTML = admBar('region') + '<div class="empty">서버에서 전체 조사자 기록을 받는 중…</div>'; await p; if (drPane !== 'region') return; } else p && p.then(() => { if (drPane === 'region') paneRegion(); }); }
+  let sgg, sido; try { [sgg, sido] = await Promise.all([rgGeo('sgg'), rgGeo('sido')]); } catch (_) { body.innerHTML = admBar('region') + '<div class="empty">행정구역 경계 파일을 불러오지 못했습니다 (온라인에서 앱을 한 번 열어 주세요)</div>'; bindAdmBar(paneRegion); return; }
+  const ALL = (ADM.recs || []).filter(r => !(r.f && r.f.practice));
+  const years = [...new Set(ALL.map(r => (r.f.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+  const spAll = [...new Set(ALL.filter(r => RG.taxon === 'all' || r.taxon === RG.taxon).map(r => r.f.species).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+  if (RG.sp !== 'all' && !spAll.includes(RG.sp)) RG.sp = 'all';
+  const LR = ALL.filter(r => (RG.taxon === 'all' || r.taxon === RG.taxon) && (RG.year === 'all' || (r.f.date || '').startsWith(RG.year)) && (RG.sp === 'all' || r.f.species === RG.sp));
+  const unitFC = RG.unit === 'sido' ? sido : sgg, agg = rgAgg(LR, sgg, RG.unit), A = agg.A, [mLabel, mFn] = RG_METRIC[RG.metric];
+  const val = c => A[c] ? mFn(A[c]) : 0, nameOf = c => { const f = unitFC.features.find(f => f.properties.c === c); return f ? (RG.unit === 'sgg' ? `${sidoShort(c)} ${f.properties.n}` : f.properties.n) : c; };
+  const br = rgBreaks(unitFC.features.map(f => val(f.properties.c))), pal = RG_PAL[RG.metric];
+  const colorOf = v => { if (!v) return '#f7f8fb'; let i = 0; br.forEach((b, k) => { if (v >= b) i = k; }); return pal[Math.min(pal.length - 1, br.length < 5 ? Math.round(i * 4 / Math.max(1, br.length - 1)) : i)]; };
+  if (RG.sel && (RG.unit === 'sido' ? RG.sel.length !== 2 : RG.sel.length === 2)) RG.sel = null;
+  const opt = (arr, cur) => arr.map(([v, l]) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const T = (head, rows) => `<div class="tbl-wrap"><table class="st"><tr>${head.map((h, i) => `<th${i ? ' class="num"' : ''}>${h}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
+  const fmtA = (a) => [a.n, a.sites.size, a.high.size];
+  let h = admBar('region') + `<div class="filters">
+    <select id="rU">${opt([['sido', '시·도'], ['sgg', '시·군·구']], RG.unit)}</select>
+    <select id="rM">${opt(Object.entries(RG_METRIC).map(([k, [l]]) => [k, l]), RG.metric)}</select>
+    <select id="rT">${opt([['all', '분류군 전체'], ...TAXON_IDS.map(t => [t, taxKo(t)])], RG.taxon)}</select>
+    <select id="rY">${opt([['all', '전체 기간'], ...years.map(y => [y, y + '년'])], RG.year)}</select>
+    <select id="rS" style="grid-column:1/-1">${opt([['all', '조사종명 전체'], ...spAll.map(p => [p, p])], RG.sp)}</select></div>
+    <div id="rgMap"></div>
+    <div class="rg-leg"><span><b>${mLabel}</b></span><span><i style="background:#f7f8fb"></i>0</span>${br.map((b, i) => { const hi = i < br.length - 1 ? br[i + 1] - 1 : null; return `<span><i style="background:${colorOf(b)}"></i>${hi == null ? `${b} 이상` : hi > b ? `${b}~${hi}` : b}</span>`; }).join('')}</div>
+    <div class="hint" style="margin-bottom:10px">분석 ${LR.length}건 (연습 기록 제외)${agg.nocoord ? ` · 좌표 없음 ${agg.nocoord}건` : ''}${agg.none ? ` · 경계 밖 ${agg.none}건` : ''}. 고위협 = 위협요인 강도 ‘위협·심각’(곤충·조류, 곤충은 2·3순위 포함) 또는 ‘고강도’(식물). 조사지점은 좌표 약 10m 단위로 같은 곳을 하나로 셉니다. 구역을 누르면 세부 통계가 나옵니다.</div>`;
+  const sel = RG.sel && A[RG.sel];
+  if (RG.sel) {
+    const a = A[RG.sel] || { n: 0, sites: new Set(), high: new Set(), sp: {}, tx: {}, sub: {} };
+    h += `<div class="card"><h3>${esc(nameOf(RG.sel))} <button class="btn sm line" id="rgX" style="float:right">전체 보기</button></h3>
+      ${T(['구분', '조사 빈도', '조사지점', '고위협 지점'], [`<tr><td><b>합계</b></td>${fmtA(a).map(x => `<td class="num"><b>${x}</b></td>`).join('')}</tr>`,
+        ...TAXON_IDS.filter(t => a.tx[t]).map(t => `<tr><td><span class="tag ${t}">${taxKo(t)}</span></td>${fmtA(a.tx[t]).map(x => `<td class="num">${x}</td>`).join('')}</tr>`)])}
+      <div class="lab" style="margin-top:10px">종별 (${Object.keys(a.sp).length}종)</div>
+      ${T(['조사종명', '조사 빈도', '조사지점', '고위협 지점'], Object.entries(a.sp).sort((x, y) => y[1].n - x[1].n || x[0].localeCompare(y[0], 'ko')).map(([n, s]) => { const g = speciesLookup(n, s.taxon);
+        return `<tr><td><span class="tag ${s.taxon}">${taxKo(s.taxon)}</span> ${esc(n)}${g && g.grade ? ` <small class="hint">${esc(g.grade)}</small>` : ''}</td>${fmtA(s).map(x => `<td class="num">${x}</td>`).join('')}</tr>`; }))}
+      ${RG.unit === 'sido' && Object.keys(a.sub).length ? `<div class="lab" style="margin-top:10px">시·군·구별</div>${T(['시·군·구', '조사 빈도', '고위협 지점'], Object.entries(a.sub).sort((x, y) => y[1].n - x[1].n).map(([c, b]) => { const f = sgg.features.find(f => f.properties.c === c);
+        return `<tr data-rgsub="${c}"><td>${esc(f ? f.properties.n : c)}</td><td class="num">${b.n}</td><td class="num">${b.high.size}</td></tr>`; }))}` : ''}</div>`;
+  }
+  const rank = Object.keys(A).sort((x, y) => val(y) - val(x) || A[y].n - A[x].n);
+  h += `<div class="card"><h3>${RG.unit === 'sido' ? '시·도' : '시·군·구'}별 ${esc(mLabel)} <span class="hint" style="font-weight:400">${rank.length}개 구역</span></h3>
+    ${rank.length ? T([RG.unit === 'sido' ? '시·도' : '시·군·구', '조사 빈도', '조사지점', '고위협 지점', '종 수'], rank.map(c => `<tr data-rg="${c}" class="${RG.sel === c ? 'sel' : ''}"><td>${esc(nameOf(c))}</td>${fmtA(A[c]).map(x => `<td class="num">${x}</td>`).join('')}<td class="num">${Object.keys(A[c].sp).length}</td></tr>`)) : '<div class="hint">조건에 맞는 기록이 없습니다</div>'}
+    <div class="stack" style="margin-top:10px"><button class="btn ghost" id="rgCsv">지역·종별 통계 CSV 저장</button></div></div>`;
+  body.innerHTML = h;
+  // 지도 (백지도: 배경 타일 없이 경계만)
+  if (RG.map) { RG.view = [RG.map.getCenter(), RG.map.getZoom()]; RG.map.remove(); }
+  const m = RG.map = L.map('rgMap', { preferCanvas: true, zoomControl: true, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, attributionControl: false, minZoom: 5, maxZoom: 12, zoomSnap: 0.5 });
+  const lab = L.layerGroup().addTo(m);
+  const lay = L.geoJSON(unitFC, { style: f => { const c = f.properties.c, v = val(c); return { color: RG.sel === c ? '#e0a100' : '#8a94ad', weight: RG.sel === c ? 3 : (RG.unit === 'sido' ? 1.2 : 0.6), fillColor: colorOf(v), fillOpacity: 1 }; },
+    onEachFeature: (f, l) => { l.on('click', () => { RG.sel = RG.sel === f.properties.c ? null : f.properties.c; paneRegion(); }); } }).addTo(m);
+  if (RG.unit === 'sgg') L.geoJSON(sido, { style: { color: '#16235a', weight: 1.4, fill: false }, interactive: false }).addTo(m);   // 시·도 경계 겹쳐 그림
+  unitFC.features.forEach(f => { const v = val(f.properties.c); if (RG.unit === 'sgg' && !v) return;
+    L.tooltip({ permanent: true, direction: 'center', className: 'rgl' + (RG.unit === 'sgg' ? ' sg' : ''), interactive: false }).setLatLng(f.ctr)
+      .setContent(RG.unit === 'sido' ? (v || f.properties.c.length && !['11','26','27','28','30','31','36'].includes(f.properties.c) ? `${sidoShort(f.properties.c)}<br>${v}` : '') : `${esc(f.properties.n.split(' ').pop())}<br>${v}`).addTo(lab); });   // 면적 작은 특별·광역시는 기록 있을 때만 표시
+  const fitK = () => m.fitBounds([[33.0, 124.6], [38.7, 131.0]]);
+  if (RG.view) m.setView(RG.view[0], RG.view[1]); else fitK();
+  const zl = () => $('#rgMap').classList.toggle('hide-sgg', m.getZoom() < 8); m.on('zoomend', zl); zl();
+  setTimeout(() => { if (RG.map === m) m.invalidateSize(); }, 60);
+  // 이벤트
+  const set = (k, v) => { RG[k] = v; if (k === 'unit') { RG.sel = null; } paneRegion(); };
+  $('#rU').onchange = e => set('unit', e.target.value); $('#rM').onchange = e => set('metric', e.target.value);
+  $('#rT').onchange = e => set('taxon', e.target.value); $('#rY').onchange = e => set('year', e.target.value); $('#rS').onchange = e => set('sp', e.target.value);
+  if ($('#rgX')) $('#rgX').onclick = () => { RG.sel = null; paneRegion(); };
+  $$('[data-rg]', body).forEach(tr => tr.onclick = () => { RG.sel = tr.dataset.rg; paneRegion(); body.scrollTop = 0; });
+  $$('[data-rgsub]', body).forEach(tr => tr.onclick = () => { RG.unit = 'sgg'; RG.sel = tr.dataset.rgsub; RG.view = null; paneRegion(); body.scrollTop = 0; });
+  $('#rgCsv').onclick = () => rgCsv(LR, sgg, sido);
+  bindAdmBar(paneRegion);
+}
+function rgCsv(LR, sgg, sido) {
+  const sn = Object.fromEntries(sido.features.map(f => [f.properties.c, f.properties.n])), gn = Object.fromEntries(sgg.features.map(f => [f.properties.c, f.properties.n]));
+  const M = {}; LR.forEach(r => { const c = regionOf(r, sgg); const sp = r.f.species || '(종명 미기재)';
+    const k = [c || '', sp, r.taxon].join('|'), a = M[k] ||= { c, sp, t: r.taxon, n: 0, sites: new Set(), high: new Set() };
+    a.n++; if (num(r.f.lat) != null) { a.sites.add(siteKey(r)); if (isHigh(r)) a.high.add(siteKey(r)); } });
+  const rows = [['시도코드', '시도', '시군구코드', '시군구', '분류군', '조사종명', '멸종위기 등급', '조사 빈도(기록 수)', '조사지점 수', '고위협 조사지점 수']];
+  Object.values(M).sort((a, b) => (a.c || 'z').localeCompare(b.c || 'z') || b.n - a.n).forEach(a => { const g = speciesLookup(a.sp, a.t);
+    rows.push([a.c ? a.c.slice(0, 2) : '', a.c ? sn[a.c.slice(0, 2)] : '경계 밖·좌표 없음', a.c || '', a.c ? gn[a.c] : '', taxKo(a.t), a.sp, (g && g.grade) || '', a.n, a.sites.size, a.high.size]); });
+  saveFile(csvBlob(rows), `지역별_멸종위기종_조사통계_${todayStr().replace(/-/g, '')}.csv`);
+  qLog('admin_region_csv', { n: LR.length }); flushLog();
 }
 
 /* ---------- PDF 저장 (인쇄 → PDF로 저장) ---------- */
