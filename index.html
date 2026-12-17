@@ -98,6 +98,7 @@ table.st tr[data-rg]{cursor:pointer}.lg i{display:inline-block;width:9px;height:
 .btn.red{background:#fdecea;color:var(--danger)}
 .btn.block{width:100%}
 .btn:disabled{opacity:.5}
+.chips.locked{opacity:.45}.chips.locked .chip{cursor:not-allowed}.dms input:disabled,.fld textarea:disabled{background:#eceef3;color:#8a90a0;cursor:not-allowed}
 .fld input:disabled,.stg input:disabled{background:#eceef3;color:#8a90a0;border-style:dashed;cursor:not-allowed;opacity:.75}.fld:has(input:disabled)>span{color:#8a90a0}.inrow:has(input:disabled){background:#eceef3}.inrow:has(input:disabled) .u{background:#eceef3;color:#8a90a0}
 .backdrop{position:fixed;inset:0;background:rgba(10,16,40,.45);z-index:600;opacity:0;pointer-events:none;transition:opacity .25s}
 .backdrop.on{opacity:1;pointer-events:auto}
@@ -482,7 +483,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.6.3';
+const APP_VER = '2.6.5';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
@@ -636,8 +637,8 @@ const SCHEMA = {
       { t: 'sec', label: '개체수' },
       { k: 'count', label: '개체수 (지상부 줄기 기준)', t: 'number', unit: '개체' },
       { k: 'trend', label: '기존 대비 변동', t: 'radio', opts: ['증가', '감소', '변동 없음'] },
-      { k: 'habitable', label: '서식 가능 여부 (※ 미확인 시 체크)', t: 'radio', opts: ['서식가능', '불가'] },
-      { k: 'changeWhy', label: '변동사유', t: 'area', ph: '개체변동이나 생육 불가 이유에 대하여 상세 설명' },
+      { k: 'habitable', label: '서식 가능 여부 (※ 미확인 시 체크)', t: 'radio', opts: ['서식가능', { v: '불가', x: '사유' }] },
+      { k: 'changeWhy', label: '변동사유', t: 'area', ph: '개체변동 사유를 상세 설명 (생육 불가 사유는 서식 가능 여부 ‘불가’ 아래 칸에 기재)' },
       { t: 'sec', label: '개체군 구조' },
       { k: 'distType', label: '분포형태', t: 'radio', opts: ['단생', '단생/산발', '단집단', '다집단', '집단/산재', '밀생'] },
       { t: 'row', items: [{ k: 'reproN', label: '생식가능개체수', t: 'number', unit: '개체' }, { k: 'height', label: '개체평균높이', t: 'number', unit: 'cm', step: '0.1' }, { k: 'area', label: '분포면적', t: 'number', unit: '㎡', step: '0.1' }] },
@@ -1582,7 +1583,7 @@ function setTab(i) {
   const last = TABS[F.taxon].length - 1;
   $('#fPrev').disabled = i === 0; $('#fNext').textContent = i === last ? '마지막 탭' : '다음 ▶'; $('#fNext').disabled = i === last;
 }
-function renderTab() { acClose(); const st = $('#fbody').scrollTop; $('#fbody').innerHTML = SCHEMA[F.taxon][F.tab].map(fd => R(fd)).join(''); $('#fbody').scrollTop = st; }
+function renderTab() { acClose(); const st = $('#fbody').scrollTop; $('#fbody').innerHTML = SCHEMA[F.taxon][F.tab].map(fd => R(fd)).join(''); lockUI(); $('#fbody').scrollTop = st; }
 
 /* ---------- 경로 기반 값 접근 ---------- */
 function getP(path) { return path.split('.').reduce((o, k) => o == null ? undefined : o[k], F.f); }
@@ -1661,25 +1662,44 @@ function pbHTML() {
     + `<button type="button" class="btn ghost block" data-act="pbAdd" style="margin-bottom:10px">＋ 정점 추가 ${P.length ? `(${P.length})` : ''}</button>${pbTotalHTML()}`;
 }
 function refreshPb() { const c = $('#pbCalc', fb); if (c) c.outerHTML = pbTotalHTML(); }
-// 서식 가능 여부(미확인 시 체크)를 고르면 개체수 관련 입력란을 0·빈칸으로 잠금 — 식물 habitable, 곤충·조류 unconf
+// 서식 가능 여부(미확인 시 체크)를 고르면 개체수는 0으로 기록하고, 개체군 관련 입력란은 비운 뒤 잠금 — 식물 habitable, 곤충·조류 unconf
+// 체크를 모두 해제하면 다시 입력할 수 있음
 const UNCONF_K = { plant: 'habitable', insect: 'unconf', bird: 'unconf' };
 const UNCONF_LB = { plant: '서식 가능 여부', insect: '미확인 시 서식 가능 여부', bird: '서식 가능 여부' };
+const LOCKS = {   // [키, 확인창에 보일 이름] — 이름 null은 화면에 따로 없는 산출값
+  plant: [['trend', '기존 대비 변동'], ['changeWhy', '변동사유'], ['distType', '분포형태'], ['reproN', '생식가능개체수'], ['height', '개체평균높이'], ['area', '분포면적'], ['stage', '성장단계'], ['stageN', '단계별 개체수'], ['sub', '소집단']],
+  insect: [['stage', '성장단계'], ['stageN', '단계별 개체수'], ['reproPct', '생식가능 개체수 비율'], ['sizeSamples', '개체평균크기'], ['size', null]],
+  bird: [] };
+const LOCK_SET = Object.fromEntries(Object.entries(LOCKS).map(([t, L]) => [t, new Set(L.map(x => x[0]))]));
+const LOCK_LIST = { plant: '개체수(0으로 기록), 기존 대비 변동, 변동사유, 개체군 구조 전체(분포형태·생식가능개체수·개체평균높이·분포면적·성장단계·단계별 개체수), 소집단', insect: '개체수(0으로 기록), 성장단계, 단계별 개체수, 생식가능 개체수 비율, 개체평균크기', bird: '개체수(0으로 기록)' };
 const isUnconf = () => !!(F && F.f[UNCONF_K[F.taxon]]);
-const countLocked = k => isUnconf() && (k === 'count' || (k === 'reproN' && F.taxon === 'plant') || String(k).startsWith('stageN.'));
-const lockNote = () => `<div class="hint" style="margin:-6px 0 12px">🔒 ${UNCONF_LB[F.taxon]}에 체크하셨으므로 개체수는 입력할 수 없습니다 (0개체로 기록). 체크를 해제하면 다시 입력할 수 있습니다</div>`;
-function lockFilled() {   // 잠글 때 지워질 값 (0 아닌 것)
+const countLocked = k => isUnconf() && (k === 'count' || LOCK_SET[F.taxon].has(baseKey(k)));
+const lockNote = () => `<div class="hint" style="margin:-6px 0 12px">🔒 ${UNCONF_LB[F.taxon]}에 체크하셨으므로 다음 항목은 입력할 수 없습니다 — ${LOCK_LIST[F.taxon]}. 체크를 해제하면 다시 입력할 수 있습니다</div>`;
+const lockHas = (k, v) => k === 'sizeSamples' ? sizeVals(F.f).length > 0 : k === 'sub' ? (v || []).some(g => g && Object.values(g).some(x => !isEmpty(x)))
+  : Array.isArray(v) ? v.length > 0 : v && typeof v === 'object' ? Object.values(v).some(x => !isEmpty(x)) : !isEmpty(v);
+function lockFilled() {   // 잠글 때 지워질 값
   const f = F.f, L = [];
   if (num(f.count) > 0) L.push(`개체수 ${f.count}개체`);
-  if (F.taxon === 'plant' && num(f.reproN) > 0) L.push(`생식가능개체수 ${f.reproN}개체`);
-  const sn = Object.entries(f.stageN || {}).filter(([, v]) => num(v) > 0); if (sn.length) L.push(`단계별 개체수(${sn.map(([k, v]) => `${k} ${v}`).join(', ')})`);
+  LOCKS[F.taxon].forEach(([k, lb]) => { if (lb && lockHas(k, f[k])) L.push(lb); });
   return L;
 }
-function applyLock() {   // 개체수 0, 생식가능개체수·단계별 개체수 비움
+function applyLock() {   // 개체수 0, 나머지 잠금 항목은 비움
   const f = F.f;
   if (num(f.count) !== 0) { f.count = 0; markAuto('count'); hooks('count'); }
-  if (F.taxon === 'plant' && !isEmpty(f.reproN)) { f.reproN = ''; }
-  Object.keys(f.stageN || {}).forEach(s => { if (!isEmpty(f.stageN[s])) { f.stageN[s] = ''; hooks('stageN.' + s); } });
+  LOCKS[F.taxon].forEach(([k]) => { const v = f[k];
+    f[k] = k === 'sizeSamples' ? [{}] : Array.isArray(v) ? [] : v && typeof v === 'object' ? {} : '';
+    Object.keys(f).filter(x => x.startsWith(k + '__')).forEach(x => { delete f[x]; }); F.auto.delete(k); });
 }
+function lockUI() {   // 화면을 그린 뒤 잠금 항목을 비활성화
+  if (!isUnconf()) return; const fb = $('#fbody');
+  $$('[data-k]', fb).forEach(el => { if (!countLocked(el.dataset.k)) return;
+    if (el.classList.contains('chips')) { el.classList.add('locked'); $$('.chip', el).forEach(c => { c.disabled = true; }); }
+    else if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.disabled = true; });
+  $$('[data-dk]', fb).forEach(d => { if (countLocked(d.dataset.dk)) $$('input', d).forEach(i => { i.disabled = true; }); });
+  $$('[data-act]', fb).forEach(bt => { const a = bt.dataset.act, k = bt.dataset.lat || bt.dataset.for || ({ subAdd: 'sub', subDel: 'sub', sizeAdd: 'sizeSamples', sizeDel: 'sizeSamples' })[a];
+    if (k && countLocked(k)) bt.disabled = true; });
+}
+
 function pbLinkSync() {   // 개체수 연동: 정점 개체수(M+F+U) 합계 → 개체수(성체 기준). 개체수를 적은 정점이 없으면 손대지 않음
   const f = F.f; if (F.taxon !== 'bird' || !f.pbLink || !pbOn(f) || f.unconf) return;
   const t = pbSum(f); if (!t.pts || num(f.count) === t.n) return;
@@ -2159,7 +2179,7 @@ const alertBox = msg => new Promise(res => showModal(`<h3>⚠ 확인</h3><div>${
 async function chipGuard(k, v) {
   const f = F.f;
   if (k === UNCONF_K[F.taxon] && !isUnconf()) { const L = lockFilled();
-    if (L.length && !(await confirmBox(`${L.map(esc).join(', ')}(이)가 입력되어 있습니다.<br>${UNCONF_LB[F.taxon]}에 체크하면 개체가 미확인된 것으로 보고 개체수를 <b>0</b>으로 바꾸고${L.length > 1 || !L[0].startsWith('개체수') ? ' 나머지 개체수 항목은 비운 뒤' : ''} 입력란을 잠급니다. 계속할까요?`, '0으로 바꾸고 체크'))) return false; }
+    if (L.length && !(await confirmBox(`${L.map(esc).join(', ')}(이)가 입력되어 있습니다.<br>${UNCONF_LB[F.taxon]}에 체크하면 개체가 미확인된 것으로 보고 개체수를 <b>0</b>으로 바꾸고${L.length > 1 || !L[0].startsWith('개체수') ? ' 나머지 항목은 비운 뒤' : ''} 입력란을 잠급니다. 계속할까요?`, '0으로 바꾸고 체크'))) return false; }
   if ((F.taxon === 'insect' || F.taxon === 'bird') && k === 'countCls' && v !== '0' && f.unconf) { await alertBox('이미 개체를 미확인으로 체크하셨습니다'); return false; }
   if (F.taxon === 'bird' && k === 'presence' && num(f.count) != null && (v === '무') !== (num(f.count) === 0)) { await alertBox(`개체수가 <b>${esc(f.count)}개체</b>로 입력되어 있어 ‘${v}’로 바꿀 수 없습니다. 개체수를 먼저 고쳐 주세요`); return false; }
   if (F.taxon === 'bird' && k === 'thrCat' && v === BIRD_THR_NONE) {
@@ -2183,6 +2203,7 @@ const POP_STRUCT = { plant: ['distType', 'reproN', 'height', 'area', 'stage'], i
 const OPT_TABS = /공동\/동서출현종|기타사항|종합 내용/;   // 선택 입력 탭 (누락 확인 제외)
 function chkApplies(k, f, taxon) {
   const n = num(f.count);
+  if (f[UNCONF_K[taxon]] && LOCK_SET[taxon].has(k)) return false;                     // 서식 가능 여부 체크 시 잠긴 항목
   if (k === 'lat0') return f.siteType === '필수';                                    // 기존 좌표: 필수조사지만
   if (k === 'src') return num(f.lat) != null;                                         // 실측 좌표가 있을 때만
   if (taxon === 'insect' && ['popCode', 'siteCode'].includes(k)) return f.siteType === '필수';

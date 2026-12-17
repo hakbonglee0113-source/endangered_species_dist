@@ -4,7 +4,7 @@
   "id": "KR-ES-FIELD-MDR",
   "nameKo": "멸종위기 야생생물 현지조사 전자야장 메타데이터 레지스트리",
   "nameEn": "Endangered Wildlife Field Survey Metadata Registry",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "status": "pilot",
   "issued": "2026-12-17",
   "publisher": "(관리기관 지정 예정)",
@@ -71,6 +71,11 @@
     "version": "1.4.2",
     "date": "2026-12-17",
     "note": "조류에 동서출현종(ES.ASC.SPECIES, 국명) 적용"
+   },
+   {
+    "version": "1.4.3",
+    "date": "2026-12-17",
+    "note": "식물: 서식 가능 여부 ‘불가’에 사유 입력(textPrompt) 추가 — 서식 가능 여부 체크 시 변동사유가 잠기므로 생육 불가 사유는 여기에 기재"
    }
   ]
  },
@@ -3752,7 +3757,8 @@
      "since": "1.0.0",
      "textPrompt": {
       "insect": "이유",
-      "bird": "이유"
+      "bird": "이유",
+      "plant": "사유"
      }
     }
    ],
