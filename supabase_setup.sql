@@ -53,7 +53,7 @@ create policy "profiles_admin_update" on public.profiles for update to authentic
 create table if not exists public.records (
   id                text primary key,                 -- 앱이 만든 기록 ID
   user_id           uuid not null default auth.uid() references auth.users(id),
-  taxon             text not null,                    -- plant / insect
+  taxon             text not null,                    -- plant / insect / bird (제약 없음 — 분류군 추가 시 SQL 수정 불필요)
   rev               integer not null default 1,       -- 수정 차수
   species           text,
   survey_date       date,

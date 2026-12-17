@@ -4,9 +4,9 @@
   "id": "KR-ES-FIELD-MDR",
   "nameKo": "멸종위기 야생생물 현지조사 전자야장 메타데이터 레지스트리",
   "nameEn": "Endangered Wildlife Field Survey Metadata Registry",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "status": "pilot",
-  "issued": "2026-11-06",
+  "issued": "2026-12-17",
   "publisher": "(관리기관 지정 예정)",
   "basis": [
    "ISO/IEC 11179 메타데이터 레지스트리 구성 참고 (데이터 요소·값 영역·코드목록·버전)",
@@ -20,6 +20,10 @@
    {
     "id": "FORM-IN",
     "nameKo": "멸종위기 야생생물/관찰종(곤충) 현지조사표-1·2"
+   },
+   {
+    "id": "FORM-AV",
+    "nameKo": "멸종위기 야생생물/관찰종 현지조사표(조류) 및 플레이백 현지조사표(서식1)"
    }
   ],
   "conventions": {
@@ -52,6 +56,11 @@
     "version": "1.3.0",
     "date": "2026-12-11",
     "note": "곤충 개체크기 반복 측정(ES.POP.SIZE_SAMPLES) 추가 — 개체평균크기(ES.POP.MEAN_SIZE)는 측정값의 평균으로 자동 산출"
+   },
+   {
+    "version": "1.4.0",
+    "date": "2026-12-17",
+    "note": "조류 현지조사표 통합 — 기존 공통 요소에 조류 적용(분류군 코드 AV), 조류 전용 요소 9개(조사차수·바람·소음·보조조사자2·출현 유무·위협요인 분류 코드·보전조치·위협요인 상세·플레이백 조사 결과)와 산출 요소(플레이백 총 개체수), 코드목록 8개(바람·소음·출현 유무·유무·조류 서식지·위협요인 분류 코드 T1~T11·관찰거리·관찰방법·세력권 대응) 추가. 작성 효율 측정 요소 8개 추가(연습 기록, 작성 중단 시간, 검토 세션, 사후 처리 시간, 직접 입력·자동 기입 항목 수) — 앱 사용 시간은 중단 시간을 뺀 값으로 정의 변경. 종 코드표 조류 69종에 NIBR 종 ID 연결, 흰수마자·착생깃산호 학명을 등급별 종 목록 기준으로 정정"
    }
   ]
  },
@@ -112,19 +121,23 @@
    "key": "species",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "M",
-    "insect": "M"
+    "insect": "M",
+    "bird": "M"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 기본 항목",
-    "insect": "1. 조사지역 정보 등 > 기본 항목"
+    "insect": "1. 조사지역 정보 등 > 기본 항목",
+    "bird": "조사개요"
    },
    "formLabel": {
     "plant": "조사종명(국명)",
-    "insect": "조사종명(국명)"
+    "insect": "조사종명(국명)",
+    "bird": "조사종명"
    },
    "dwcTerm": "vernacularName",
    "sensitivity": "public",
@@ -141,20 +154,24 @@
    "key": "serial",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "pattern": "^[0-9]{3,}_.+$",
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 기본 항목",
-    "insect": "1. 조사지역 정보 등 > 기본 항목"
+    "insect": "1. 조사지역 정보 등 > 기본 항목",
+    "bird": "조사개요"
    },
    "formLabel": {
     "plant": "조사표번호",
-    "insect": "조사표번호"
+    "insect": "조사표번호",
+    "bird": "조사표번호"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -170,19 +187,23 @@
    "key": "date",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "M",
-    "insect": "M"
+    "insect": "M",
+    "bird": "M"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 기본 항목",
-    "insect": "1. 조사지역 정보 등 > 기본 항목"
+    "insect": "1. 조사지역 정보 등 > 기본 항목",
+    "bird": "조사개요"
    },
    "formLabel": {
     "plant": "조사일자",
-    "insect": "조사일자"
+    "insect": "조사일자",
+    "bird": "조사일자"
    },
    "dwcTerm": "eventDate",
    "sensitivity": "public",
@@ -199,19 +220,23 @@
    "key": "tStart",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 기본 항목",
-    "insect": "1. 조사지역 정보 등 > 기본 항목"
+    "insect": "1. 조사지역 정보 등 > 기본 항목",
+    "bird": "조사개요"
    },
    "formLabel": {
     "plant": "시작시각",
-    "insect": "시작시각"
+    "insect": "시작시각",
+    "bird": "시작시간"
    },
    "dwcTerm": "eventDate (구간 시작)",
    "sensitivity": "public",
@@ -228,19 +253,23 @@
    "key": "tEnd",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 기본 항목",
-    "insect": "1. 조사지역 정보 등 > 기본 항목"
+    "insect": "1. 조사지역 정보 등 > 기본 항목",
+    "bird": "조사개요"
    },
    "formLabel": {
     "plant": "종료시각",
-    "insect": "종료시각"
+    "insect": "종료시각",
+    "bird": "종료시간"
    },
    "dwcTerm": "eventDate (구간 종료)",
    "sensitivity": "public",
@@ -257,25 +286,29 @@
    "key": "weather",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": "CL.WEATHER",
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 기본 항목",
-    "insect": "1. 조사지역 정보 등 > 기본 항목"
+    "insect": "1. 조사지역 정보 등 > 기본 항목",
+    "bird": "조사개요 > 기상조건"
    },
    "formLabel": {
     "plant": "날씨",
-    "insect": "날씨"
+    "insect": "날씨",
+    "bird": "날씨"
    },
    "sensitivity": "public",
    "status": "standard",
    "since": "1.0.0",
-   "note": "식물 현지조사표에는 없는 항목 — 전자야장 공통 항목으로 추가"
+   "note": "식물 현지조사표에는 없는 항목 — 전자야장 공통 항목으로 추가. 조류는 조사표의 5단계 날씨(구름없음~조사불가)를 사용 (ISS-014)"
   },
   {
    "id": "ES.EVT.AIR_TEMP",
@@ -287,22 +320,26 @@
    "key": "temp",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "unit": "℃",
    "min": -30,
    "max": 45,
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 기본 항목",
-    "insect": "1. 조사지역 정보 등 > 기본 항목"
+    "insect": "1. 조사지역 정보 등 > 기본 항목",
+    "bird": "조사개요 > 기상조건"
    },
    "formLabel": {
     "plant": "기온",
-    "insect": "기온"
+    "insect": "기온",
+    "bird": "기온"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -318,19 +355,23 @@
    "key": "wxNote",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 기본 항목",
-    "insect": "1. 조사지역 정보 등 > 기본 항목"
+    "insect": "1. 조사지역 정보 등 > 기본 항목",
+    "bird": "조사개요 > 기상조건"
    },
    "formLabel": {
     "plant": "기상 상세",
-    "insect": "기상 상세"
+    "insect": "기상 상세",
+    "bird": "기상 상세"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -347,19 +388,23 @@
    "key": "chiefName",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 조사자",
-    "insect": "1. 조사지역 정보 등 > 조사자"
+    "insect": "1. 조사지역 정보 등 > 조사자",
+    "bird": "조사개요 > 조사자"
    },
    "formLabel": {
     "plant": "책임 (성명)",
-    "insect": "책임 (성명)"
+    "insect": "책임 (성명)",
+    "bird": "책임 (성명)"
    },
    "dwcTerm": "recordedBy",
    "sensitivity": "personal",
@@ -376,19 +421,23 @@
    "key": "chiefOrg",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 조사자",
-    "insect": "1. 조사지역 정보 등 > 조사자"
+    "insect": "1. 조사지역 정보 등 > 조사자",
+    "bird": "조사개요 > 조사자"
    },
    "formLabel": {
     "plant": "소속",
-    "insect": "소속"
+    "insect": "소속",
+    "bird": "소속"
    },
    "sensitivity": "personal",
    "status": "standard",
@@ -404,19 +453,23 @@
    "key": "asstName",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 조사자",
-    "insect": "1. 조사지역 정보 등 > 조사자"
+    "insect": "1. 조사지역 정보 등 > 조사자",
+    "bird": "조사개요 > 조사자"
    },
    "formLabel": {
     "plant": "보조 (성명)",
-    "insect": "보조 (성명)"
+    "insect": "보조 (성명)",
+    "bird": "보조 (성명)"
    },
    "dwcTerm": "recordedBy",
    "sensitivity": "personal",
@@ -433,19 +486,23 @@
    "key": "asstOrg",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 조사자",
-    "insect": "1. 조사지역 정보 등 > 조사자"
+    "insect": "1. 조사지역 정보 등 > 조사자",
+    "bird": "조사개요 > 조사자"
    },
    "formLabel": {
     "plant": "소속",
-    "insect": "소속"
+    "insect": "소속",
+    "bird": "소속"
    },
    "sensitivity": "personal",
    "status": "standard",
@@ -558,20 +615,24 @@
    "key": "siteType",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": "CL.SITE_TYPE",
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 조사지 구분",
-    "insect": "1. 조사지역 정보 등 > 개체군"
+    "insect": "1. 조사지역 정보 등 > 개체군",
+    "bird": "조사지정보"
    },
    "formLabel": {
     "plant": "조사지 구분",
-    "insect": "조사지 구분"
+    "insect": "조사지 구분",
+    "bird": "조사지 구분"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -586,24 +647,29 @@
    "dataType": "code",
    "key": {
     "plant": "habitable",
-    "insect": "unconf"
+    "insect": "unconf",
+    "bird": "unconf"
    },
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": "CL.HABITABILITY",
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "2. 개체군 정보 > 개체수",
-    "insect": "1. 조사지역 정보 등 > 개체군"
+    "insect": "1. 조사지역 정보 등 > 개체군",
+    "bird": "조사지정보"
    },
    "formLabel": {
     "plant": "서식 가능 여부 (※ 미확인 시 체크)",
-    "insect": "미확인 시 서식 가능 여부"
+    "insect": "미확인 시 서식 가능 여부",
+    "bird": "서식 가능 여부 (※ 미확인 시 체크)"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -620,19 +686,23 @@
    "key": "addr",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 조사지역",
-    "insect": "1. 조사지역 정보 등 > 조사지역"
+    "insect": "1. 조사지역 정보 등 > 조사지역",
+    "bird": "조사지정보"
    },
    "formLabel": {
     "plant": "행정구역 (동/리, 지번까지)",
-    "insect": "행정구역 (동/리, 지번까지)"
+    "insect": "행정구역 (동/리, 지번까지)",
+    "bird": "행정구역 (동/리, 지번까지)"
    },
    "dwcTerm": "locality",
    "sensitivity": "public",
@@ -649,19 +719,23 @@
    "key": "locDesc",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 조사지역",
-    "insect": "1. 조사지역 정보 등 > 조사지역"
+    "insect": "1. 조사지역 정보 등 > 조사지역",
+    "bird": "조사지정보"
    },
    "formLabel": {
     "plant": "위치설명",
-    "insect": "위치설명"
+    "insect": "위치설명",
+    "bird": "위치설명"
    },
    "dwcTerm": "locationRemarks",
    "sensitivity": "public",
@@ -678,22 +752,26 @@
    "key": "lat",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "unit": "°",
    "min": 33,
    "max": 39,
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
-    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)"
+    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
+    "bird": "조사지정보 > 경·위도 좌표값"
    },
    "formLabel": {
     "plant": "실측 (현장 측정) 위도",
-    "insect": "실측 (현장 측정) 위도"
+    "insect": "실측 (현장 측정) 위도",
+    "bird": "실측 위도"
    },
    "dwcTerm": "decimalLatitude",
    "sensitivity": "restricted",
@@ -710,22 +788,26 @@
    "key": "lon",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "unit": "°",
    "min": 124,
    "max": 132,
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
-    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)"
+    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
+    "bird": "조사지정보 > 경·위도 좌표값"
    },
    "formLabel": {
     "plant": "실측 (현장 측정) 경도",
-    "insect": "실측 (현장 측정) 경도"
+    "insect": "실측 (현장 측정) 경도",
+    "bird": "실측 경도"
    },
    "dwcTerm": "decimalLongitude",
    "sensitivity": "restricted",
@@ -742,22 +824,26 @@
    "key": "gpsAcc",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "unit": "m",
    "min": 0,
    "max": 1000,
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
-    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)"
+    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
+    "bird": "조사지정보 > 경·위도 좌표값"
    },
    "formLabel": {
     "plant": "GPS 수평 정확도",
-    "insect": "GPS 수평 정확도"
+    "insect": "GPS 수평 정확도",
+    "bird": "GPS 수평 정확도"
    },
    "dwcTerm": "coordinateUncertaintyInMeters",
    "sensitivity": "public",
@@ -775,22 +861,26 @@
    "key": "lat0",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "unit": "°",
    "min": 33,
    "max": 39,
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
-    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)"
+    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
+    "bird": "조사지정보 > 경·위도 좌표값"
    },
    "formLabel": {
     "plant": "기존 (제공된 필수조사지 좌표) 위도",
-    "insect": "기존 (제공된 필수조사지 좌표) 위도"
+    "insect": "기존 (제공된 필수조사지 좌표) 위도",
+    "bird": "기존 위도"
    },
    "sensitivity": "restricted",
    "status": "standard",
@@ -806,22 +896,26 @@
    "key": "lon0",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "unit": "°",
    "min": 124,
    "max": 132,
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
-    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)"
+    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
+    "bird": "조사지정보 > 경·위도 좌표값"
    },
    "formLabel": {
     "plant": "기존 (제공된 필수조사지 좌표) 경도",
-    "insect": "기존 (제공된 필수조사지 좌표) 경도"
+    "insect": "기존 (제공된 필수조사지 좌표) 경도",
+    "bird": "기존 경도"
    },
    "sensitivity": "restricted",
    "status": "standard",
@@ -837,20 +931,24 @@
    "key": "src",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": "CL.COORD_SRC",
    "obligation": {
     "plant": "C",
-    "insect": "C"
+    "insect": "C",
+    "bird": "C"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
-    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)"
+    "insect": "1. 조사지역 정보 등 > 경·위도 좌표값 (도/분/초)",
+    "bird": "조사지정보"
    },
    "formLabel": {
     "plant": "좌표값 취득원 (1개만 선택)",
-    "insect": "좌표값 취득원 (1개만 선택)"
+    "insect": "좌표값 취득원 (1개만 선택)",
+    "bird": "좌표값 취득원 (1개만 선택)"
    },
    "condition": "실측 좌표가 있으면 필수",
    "dwcTerm": "georeferenceProtocol",
@@ -869,53 +967,62 @@
    "key": "elev",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "unit": "m",
    "min": -10,
    "max": 2000,
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "1. 조사지역 정보 등 > 기본 항목",
-    "insect": "1. 조사지역 정보 등 > 기본 항목"
+    "insect": "1. 조사지역 정보 등 > 기본 항목",
+    "bird": "조사개요 > 기상조건"
    },
    "formLabel": {
     "plant": "고도",
-    "insect": "고도"
+    "insect": "고도",
+    "bird": "고도"
    },
    "dwcTerm": "minimumElevationInMeters, maximumElevationInMeters",
    "sensitivity": "public",
    "status": "standard",
-   "since": "1.0.0"
+   "since": "1.0.0",
+   "note": "조류 조사표에는 없는 항목 — 자동 기입(전자야장 추가)"
   },
   {
    "id": "ES.POP.COUNT",
    "group": "POP",
    "nameKo": "개체수",
    "nameEn": "Individual count",
-   "definition": "확인된 개체수 (식물은 지상부 줄기 기준)",
+   "definition": "확인된 개체수 (식물은 지상부 줄기 기준, 조류는 관찰된 성체 기준)",
    "dataType": "integer",
    "key": "count",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "unit": "개체",
    "min": 0,
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "2. 개체군 정보 > 개체수",
-    "insect": "2. 개체군 정보 > 개체수"
+    "insect": "2. 개체군 정보 > 개체수",
+    "bird": "조사지정보"
    },
    "formLabel": {
     "plant": "개체수 (지상부 줄기 기준)",
-    "insect": "개체수"
+    "insect": "개체수",
+    "bird": "개체수 (성체 기준)"
    },
    "dwcTerm": "individualCount",
    "sensitivity": "public",
@@ -980,17 +1087,21 @@
    "dataType": "code",
    "key": "countCls",
    "applicability": [
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": "CL.COUNT_CLASS",
    "obligation": {
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
-    "insect": "2. 개체군 정보 > 개체수"
+    "insect": "2. 개체군 정보 > 개체수",
+    "bird": "조사지정보"
    },
    "formLabel": {
-    "insect": "개체수 구간 (자동 선택)"
+    "insect": "개체수 구간 (자동 선택)",
+    "bird": "개체수 구간 (자동 선택)"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -1005,17 +1116,21 @@
    "dataType": "codeSet",
    "key": "method",
    "applicability": [
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": "CL.METHOD",
    "obligation": {
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
-    "insect": "2. 개체군 정보 > 개체군"
+    "insect": "2. 개체군 정보 > 개체군",
+    "bird": "조사방법"
    },
    "formLabel": {
-    "insect": "조사방법"
+    "insect": "조사방법",
+    "bird": "조사방법 구분"
    },
    "dwcTerm": "samplingProtocol",
    "sensitivity": "public",
@@ -1344,19 +1459,23 @@
    "key": "hab",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": {
     "plant": "CL.HAB_PL",
-    "insect": "CL.HAB_IN"
+    "insect": "CL.HAB_IN",
+    "bird": "CL.HAB_AV"
    },
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "3. 서식지 특성(위협요인) > 서식처 유형 (1개만 선택)",
-    "insect": "3. 서식지 특성(위협요인) > 서식지 유형 (1개만 선택)"
+    "insect": "3. 서식지 특성(위협요인) > 서식지 유형 (1개만 선택)",
+    "bird": "서식지 특성 (대분류·중분류)"
    },
    "formLabel": {},
    "dwcTerm": "habitat",
@@ -1374,19 +1493,23 @@
    "key": "habDesc",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "6. 기타사항 > 서식처 특성",
-    "insect": "5. 기타사항 > 코멘트 및 기타"
+    "insect": "5. 기타사항 > 코멘트 및 기타",
+    "bird": "서식지 특성 > 상세 내용"
    },
    "formLabel": {
     "plant": "서식처 특성 기술",
-    "insect": "서식처 특성 기술"
+    "insect": "서식처 특성 기술",
+    "bird": "서식지 특성 상세 내용"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -1425,17 +1548,21 @@
    "dataType": "codeSet",
    "key": "thrCat",
    "applicability": [
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": "CL.THR_CAT",
    "obligation": {
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
-    "insect": "3. 서식지 특성(위협요인) > 서식지/개체군 위협요인 — 주요 요인"
+    "insect": "3. 서식지 특성(위협요인) > 서식지/개체군 위협요인 — 주요 요인",
+    "bird": "위협요인"
    },
    "formLabel": {
-    "insect": "구분 (중복 체크 가능)"
+    "insect": "구분 (중복 체크 가능)",
+    "bird": "구분"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -1538,17 +1665,21 @@
    "dataType": "code",
    "key": "thrWhen",
    "applicability": [
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": "CL.THR_TIMING",
    "obligation": {
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
-    "insect": "3. 서식지 특성(위협요인) > 서식지/개체군 위협요인 — 주요 요인"
+    "insect": "3. 서식지 특성(위협요인) > 서식지/개체군 위협요인 — 주요 요인",
+    "bird": "위협요인"
    },
    "formLabel": {
-    "insect": "발생 시기"
+    "insect": "발생 시기",
+    "bird": "발생 시기"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -1564,23 +1695,28 @@
    "key": "thrSev",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": {
     "plant": "CL.THR_SEV_PL",
-    "insect": "CL.THR_SEV_IN"
+    "insect": "CL.THR_SEV_IN",
+    "bird": "CL.THR_SEV_IN"
    },
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "3. 서식지 특성(위협요인) > 개체군 위협요인 — 주요 요인",
-    "insect": "3. 서식지 특성(위협요인) > 서식지/개체군 위협요인 — 주요 요인"
+    "insect": "3. 서식지 특성(위협요인) > 서식지/개체군 위협요인 — 주요 요인",
+    "bird": "위협요인"
    },
    "formLabel": {
     "plant": "강도",
-    "insect": "강도"
+    "insect": "강도",
+    "bird": "강도"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -1625,20 +1761,24 @@
    "key": "thrRange",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "codeList": "CL.THR_SCOPE",
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "3. 서식지 특성(위협요인) > 개체군 위협요인 — 주요 요인",
-    "insect": "3. 서식지 특성(위협요인) > 서식지/개체군 위협요인 — 주요 요인"
+    "insect": "3. 서식지 특성(위협요인) > 서식지/개체군 위협요인 — 주요 요인",
+    "bird": "위협요인"
    },
    "formLabel": {
     "plant": "범위",
-    "insect": "범위"
+    "insect": "범위",
+    "bird": "범위"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -2057,23 +2197,28 @@
    "key": "sketch",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "6. 기타사항 > 입지위치도",
-    "insect": "5. 기타사항 > 조사지 약도"
+    "insect": "5. 기타사항 > 조사지 약도",
+    "bird": "전자야장 추가 항목"
    },
    "formLabel": {
     "plant": "입지위치도",
-    "insect": "조사지 약도"
+    "insect": "조사지 약도",
+    "bird": "조사지 약도"
    },
    "sensitivity": "restricted",
    "status": "standard",
-   "since": "1.0.0"
+   "since": "1.0.0",
+   "note": "조류 조사표에는 없는 항목 — 전자야장 추가"
   },
   {
    "id": "ES.DOC.PHOTOS",
@@ -2085,19 +2230,23 @@
    "key": "photos",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "6. 기타사항 > 입지위치도",
-    "insect": "5. 기타사항 > 조사지 약도"
+    "insect": "5. 기타사항 > 조사지 약도",
+    "bird": "전자야장 추가 항목"
    },
    "formLabel": {
     "plant": "현장 사진",
-    "insect": "현장 사진"
+    "insect": "현장 사진",
+    "bird": "현장 사진"
    },
    "sensitivity": "public",
    "status": "standard",
@@ -2114,19 +2263,23 @@
    "key": "comment",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "formRef": {
     "plant": "6. 기타사항 > 코멘트 및 기타",
-    "insect": "5. 기타사항 > 코멘트 및 기타"
+    "insect": "5. 기타사항 > 코멘트 및 기타",
+    "bird": "(서식1) 플레이백 현지조사표 > 종합 내용"
    },
    "formLabel": {
     "plant": "코멘트 및 기타 (주요 특이사항, 생태 현황)",
-    "insect": "코멘트 및 기타"
+    "insect": "코멘트 및 기타",
+    "bird": "종합 내용 (정점별 특이사항 · 둥지 · 새끼 등)"
    },
    "dwcTerm": "occurrenceRemarks",
    "sensitivity": "public",
@@ -2280,17 +2433,19 @@
    "group": "TAX",
    "nameKo": "학명",
    "nameEn": "Scientific name",
-   "definition": "종 코드표에서 국명으로 조회한 학명",
+   "definition": "종 코드표(조류는 국가생물종목록 조류 목록 포함)에서 국명으로 조회한 학명",
    "dataType": "string",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
-   "derived": "종 코드표 조회(ES.TAX.VERNACULAR)",
+   "derived": "종 코드표 조회(ES.TAX.VERNACULAR) — 조류는 data/birds.json(NIBR 조류 617종)도 조회",
    "dwcTerm": "scientificName",
    "sensitivity": "public",
    "status": "standard",
@@ -2305,13 +2460,15 @@
    "dataType": "string",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
-   "derived": "종 코드표 조회(ES.TAX.VERNACULAR)",
+   "derived": "종 코드표 조회(ES.TAX.VERNACULAR) — 조류는 data/birds.json(NIBR 조류 617종)도 조회",
    "dwcTerm": "taxonID",
    "sensitivity": "public",
    "status": "standard",
@@ -2326,11 +2483,13 @@
    "dataType": "string",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "derived": "종 코드표 조회(ES.TAX.VERNACULAR)",
    "sensitivity": "public",
@@ -2342,16 +2501,18 @@
    "group": "REC",
    "nameKo": "조사 분류군",
    "nameEn": "Taxon group",
-   "definition": "사용한 현지조사표 종류(식물/곤충)",
+   "definition": "사용한 현지조사표 종류(식물/곤충/조류)",
    "dataType": "code",
    "codeList": "CL.TAXON_GROUP",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "derived": "조사표 종류",
    "dwcTerm": "kingdom, class",
@@ -2379,6 +2540,347 @@
    "since": "1.0.0"
   },
   {
+   "id": "ES.EVT.ROUND",
+   "group": "EVT",
+   "nameKo": "조사차수",
+   "nameEn": "Survey round",
+   "definition": "같은 조사지점·대상종에 대한 해당 연도 조사 회차",
+   "dataType": "integer",
+   "key": "round",
+   "applicability": [
+    "bird"
+   ],
+   "min": 1,
+   "max": 50,
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "조사개요"
+   },
+   "formLabel": {
+    "bird": "조사차수"
+   },
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.EVT.WIND",
+   "group": "EVT",
+   "nameKo": "바람",
+   "nameEn": "Wind condition",
+   "definition": "조사 당시 바람 세기 (보퍼트 풍력 0~3계급, 그 이상은 조사불가)",
+   "dataType": "code",
+   "key": "wind",
+   "applicability": [
+    "bird"
+   ],
+   "codeList": "CL.WIND",
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "조사개요 > 기상조건"
+   },
+   "formLabel": {
+    "bird": "바람"
+   },
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.EVT.NOISE",
+   "group": "EVT",
+   "nameKo": "소음",
+   "nameEn": "Ambient noise",
+   "definition": "조사 당시 청음 조사에 영향을 주는 주변 소음 정도",
+   "dataType": "code",
+   "key": "noise",
+   "applicability": [
+    "bird"
+   ],
+   "codeList": "CL.NOISE",
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "조사개요 > 기상조건"
+   },
+   "formLabel": {
+    "bird": "소음"
+   },
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.PSN.ASST2_NAME",
+   "group": "PSN",
+   "nameKo": "보조조사자2 성명",
+   "nameEn": "Second assistant name",
+   "definition": "두 번째 보조조사자 성명",
+   "dataType": "string",
+   "key": "asst2Name",
+   "applicability": [
+    "bird"
+   ],
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "조사개요 > 조사자"
+   },
+   "formLabel": {
+    "bird": "보조 (성명)"
+   },
+   "dwcTerm": "recordedBy",
+   "sensitivity": "personal",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.PSN.ASST2_ORG",
+   "group": "PSN",
+   "nameKo": "보조조사자2 소속",
+   "nameEn": "Second assistant affiliation",
+   "definition": "두 번째 보조조사자 소속 기관",
+   "dataType": "string",
+   "key": "asst2Org",
+   "applicability": [
+    "bird"
+   ],
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "조사개요 > 조사자"
+   },
+   "formLabel": {
+    "bird": "소속"
+   },
+   "sensitivity": "personal",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.POP.PRESENCE",
+   "group": "POP",
+   "nameKo": "출현 유무",
+   "nameEn": "Occurrence status",
+   "definition": "조사지점에서 대상종의 출현 확인 여부 (개체수 입력 시 자동 선택)",
+   "dataType": "code",
+   "key": "presence",
+   "applicability": [
+    "bird"
+   ],
+   "codeList": "CL.PRESENCE",
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "조사지정보"
+   },
+   "formLabel": {
+    "bird": "출현 유무"
+   },
+   "dwcTerm": "occurrenceStatus",
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.THR.CLASS_CODE",
+   "group": "THR",
+   "nameKo": "위협요인 분류 코드",
+   "nameEn": "Threat classification code",
+   "definition": "위협요인 분류 코드표(T1~T11 대분류, T1-1 등 중분류)에 따른 주요 위협요인. 중분류를 모르면 대분류만 기록",
+   "dataType": "code",
+   "key": "thrCode",
+   "applicability": [
+    "bird"
+   ],
+   "codeList": "CL.THR_CLASS",
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "위협요인"
+   },
+   "formLabel": {
+    "bird": "대분류 코드 · 중분류 코드"
+   },
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0",
+   "note": "코드 체계는 IUCN 위협 분류(Threats Classification Scheme) 대분류와 유사"
+  },
+  {
+   "id": "ES.THR.PROTECTION",
+   "group": "THR",
+   "nameKo": "보전조치(보호구역)",
+   "nameEn": "Conservation measure (protected area)",
+   "definition": "조사지점이 보호구역 등 보전조치 대상인지 여부",
+   "dataType": "code",
+   "key": "thrProt",
+   "applicability": [
+    "bird"
+   ],
+   "codeList": "CL.YESNO",
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "위협요인"
+   },
+   "formLabel": {
+    "bird": "보전조치(보호구역)"
+   },
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.THR.DETAIL",
+   "group": "THR",
+   "nameKo": "위협요인 상세 내용",
+   "nameEn": "Threat details",
+   "definition": "위협요인 상세 내용. 위협요인이 여러 개면 함께 기재",
+   "dataType": "text",
+   "key": "thrDetail",
+   "applicability": [
+    "bird"
+   ],
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "위협요인 > 상세 내용"
+   },
+   "formLabel": {
+    "bird": "위협요인 상세 내용"
+   },
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.EVT.PLAYBACK",
+   "group": "EVT",
+   "nameKo": "플레이백 조사 결과",
+   "nameEn": "Playback survey points",
+   "definition": "플레이백 조사 정점별 시작시간·관찰거리·관찰방법·세력권 대응·성별 개체수·좌표 (정점마다 반복)",
+   "dataType": "list",
+   "key": "pb",
+   "applicability": [
+    "bird"
+   ],
+   "components": [
+    {
+     "name": "pt",
+     "nameKo": "정점번호",
+     "dataType": "integer",
+     "min": 1
+    },
+    {
+     "name": "t",
+     "nameKo": "시작시간",
+     "dataType": "time"
+    },
+    {
+     "name": "dist",
+     "nameKo": "관찰거리",
+     "dataType": "code",
+     "codeList": "CL.PB_DIST"
+    },
+    {
+     "name": "obs",
+     "nameKo": "관찰방법",
+     "dataType": "codeSet",
+     "codeList": "CL.PB_OBS"
+    },
+    {
+     "name": "resp",
+     "nameKo": "세력권 대응",
+     "dataType": "code",
+     "codeList": "CL.PB_RESP"
+    },
+    {
+     "name": "m",
+     "nameKo": "개체수(수컷 M)",
+     "dataType": "integer",
+     "min": 0
+    },
+    {
+     "name": "f",
+     "nameKo": "개체수(암컷 F)",
+     "dataType": "integer",
+     "min": 0
+    },
+    {
+     "name": "u",
+     "nameKo": "개체수(미상 U)",
+     "dataType": "integer",
+     "min": 0
+    },
+    {
+     "name": "lat",
+     "nameKo": "위도",
+     "dataType": "decimal",
+     "unit": "°",
+     "min": 33,
+     "max": 39
+    },
+    {
+     "name": "lon",
+     "nameKo": "경도",
+     "dataType": "decimal",
+     "unit": "°",
+     "min": 124,
+     "max": 132
+    }
+   ],
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "(서식1) 플레이백 현지조사표 > 조사 결과"
+   },
+   "formLabel": {
+    "bird": "플레이백 조사 결과"
+   },
+   "dwcTerm": "samplingProtocol (Event 확장)",
+   "sensitivity": "restricted",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.POP.PB_TOTAL",
+   "group": "POP",
+   "nameKo": "플레이백 총 개체수",
+   "nameEn": "Playback total count",
+   "definition": "플레이백 정점별 개체수(M+F+U)의 합계. 같은 개체가 여러 정점에서 반응했을 수 있어 개체수(ES.POP.COUNT)와 다를 수 있음",
+   "dataType": "integer",
+   "applicability": [
+    "bird"
+   ],
+   "unit": "개체",
+   "obligation": {
+    "bird": "O"
+   },
+   "formRef": {
+    "bird": "(서식1) 플레이백 현지조사표"
+   },
+   "formLabel": {
+    "bird": "총 개체수"
+   },
+   "derived": "sum(ES.EVT.PLAYBACK[m + f + u])",
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
    "id": "ES.REC.ID",
    "group": "REC",
    "nameKo": "기록 ID",
@@ -2387,11 +2889,13 @@
    "dataType": "string",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "M",
-    "insect": "M"
+    "insect": "M",
+    "bird": "M"
    },
    "system": true,
    "dwcTerm": "occurrenceID",
@@ -2408,11 +2912,13 @@
    "dataType": "datetime",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "M",
-    "insect": "M"
+    "insect": "M",
+    "bird": "M"
    },
    "system": true,
    "sensitivity": "public",
@@ -2428,11 +2934,13 @@
    "dataType": "datetime",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "M",
-    "insect": "M"
+    "insect": "M",
+    "bird": "M"
    },
    "system": true,
    "dwcTerm": "modified",
@@ -2449,11 +2957,13 @@
    "dataType": "integer",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "M",
-    "insect": "M"
+    "insect": "M",
+    "bird": "M"
    },
    "system": true,
    "sensitivity": "public",
@@ -2469,11 +2979,13 @@
    "dataType": "string",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "M",
-    "insect": "M"
+    "insect": "M",
+    "bird": "M"
    },
    "system": true,
    "sensitivity": "public",
@@ -2489,11 +3001,13 @@
    "dataType": "string",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "M",
-    "insect": "M"
+    "insect": "M",
+    "bird": "M"
    },
    "system": true,
    "sensitivity": "public",
@@ -2509,11 +3023,13 @@
    "dataType": "string",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "M",
-    "insect": "M"
+    "insect": "M",
+    "bird": "M"
    },
    "system": true,
    "sensitivity": "personal",
@@ -2529,11 +3045,13 @@
    "dataType": "datetime",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "system": true,
    "sensitivity": "public",
@@ -2549,11 +3067,13 @@
    "dataType": "datetime",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "system": true,
    "sensitivity": "public",
@@ -2569,11 +3089,13 @@
    "dataType": "integer",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "system": true,
    "unit": "s",
@@ -2586,15 +3108,17 @@
    "group": "REC",
    "nameKo": "최초 작성 소요시간(앱 사용)",
    "nameEn": "Entry active time",
-   "definition": "최초 작성 경과 시간에서 앱이 화면에 없던 시간(백그라운드·화면 꺼짐·앱 종료 후 이어쓰기 전)을 뺀 시간(초)",
+   "definition": "최초 작성 경과 시간에서 앱이 화면에 없던 시간(백그라운드·화면 꺼짐·앱 종료 후 이어쓰기 전)과 조사자가 ‘작성 중단’ 버튼으로 멈춘 시간을 뺀 시간(초). 1.4.0부터 중단 시간 제외",
    "dataType": "integer",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "system": true,
    "unit": "s",
@@ -2611,11 +3135,13 @@
    "dataType": "integer",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "system": true,
    "sensitivity": "public",
@@ -2627,15 +3153,17 @@
    "group": "REC",
    "nameKo": "누적 작성시간(앱 사용)",
    "nameEn": "Total active time",
-   "definition": "최초 작성과 모든 수정 세션의 앱 사용 시간 합계(초)",
+   "definition": "최초 작성과 모든 수정 세션의 앱 사용 시간 합계(초, 중단 시간 제외). 상세 보기 검토 시간은 포함하지 않음(ES.REC.REVIEW_ACTIVE)",
    "dataType": "integer",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "system": true,
    "unit": "s",
@@ -2648,20 +3176,211 @@
    "group": "REC",
    "nameKo": "입력 항목 수",
    "nameEn": "Filled element count",
-   "definition": "마지막 저장 시점에 값이 있는 표준 데이터 요소 수 (기록 관리·자동 산출 요소 제외). 단위 시간당 입력량 산출용",
+   "definition": "마지막 저장 시점에 값이 있는 표준 데이터 요소 수 (기록 관리·자동 산출 요소 제외). = 직접 입력(ES.REC.ITEM_COUNT_MANUAL) + 자동 기입(ES.REC.ITEM_COUNT_AUTO)",
    "dataType": "integer",
    "applicability": [
     "plant",
-    "insect"
+    "insect",
+    "bird"
    ],
    "obligation": {
     "plant": "O",
-    "insect": "O"
+    "insect": "O",
+    "bird": "O"
    },
    "system": true,
    "sensitivity": "public",
    "status": "candidate",
    "since": "1.2.0"
+  },
+  {
+   "id": "ES.REC.PRACTICE",
+   "group": "REC",
+   "nameKo": "연습 기록",
+   "nameEn": "Practice record",
+   "definition": "조사 방법·앱 사용 연습으로 작성한 기록. 작성 효율 분석에서 제외",
+   "dataType": "boolean",
+   "key": "practice",
+   "applicability": [
+    "plant",
+    "insect",
+    "bird"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O",
+    "bird": "O"
+   },
+   "formRef": {
+    "plant": "전자야장 추가 항목",
+    "insect": "전자야장 추가 항목",
+    "bird": "전자야장 추가 항목"
+   },
+   "formLabel": {
+    "plant": "연습 기록 (효율 분석에서 제외)",
+    "insect": "연습 기록 (효율 분석에서 제외)",
+    "bird": "연습 기록 (효율 분석에서 제외)"
+   },
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.REC.ENTRY_PAUSED",
+   "group": "REC",
+   "nameKo": "최초 작성 중단 시간",
+   "nameEn": "Entry paused time",
+   "definition": "최초 작성 중 조사자가 ‘작성 중단’ 버튼으로 멈춘 시간 합계(초). 통화·이동 등 야장과 무관한 시간",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect",
+    "bird"
+   ],
+   "unit": "s",
+   "obligation": {
+    "plant": "O",
+    "insect": "O",
+    "bird": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.REC.PAUSE_COUNT",
+   "group": "REC",
+   "nameKo": "작성 중단 횟수",
+   "nameEn": "Pause count",
+   "definition": "최초 작성과 수정 세션에서 ‘작성 중단’ 버튼을 누른 횟수",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect",
+    "bird"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O",
+    "bird": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.REC.REVIEW_COUNT",
+   "group": "REC",
+   "nameKo": "검토 횟수",
+   "nameEn": "Review sessions",
+   "definition": "저장한 기록을 상세 보기로 열어 3초 이상 검토한 횟수 (본인 기록만)",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect",
+    "bird"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O",
+    "bird": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.REC.REVIEW_ACTIVE",
+   "group": "REC",
+   "nameKo": "검토 시간(앱 사용)",
+   "nameEn": "Review active time",
+   "definition": "상세 보기 검토 세션의 앱 사용 시간 합계(초)",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect",
+    "bird"
+   ],
+   "unit": "s",
+   "obligation": {
+    "plant": "O",
+    "insect": "O",
+    "bird": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.REC.POST_ACTIVE",
+   "group": "REC",
+   "nameKo": "사후 처리 시간(앱 사용)",
+   "nameEn": "Post-processing active time",
+   "definition": "최초 저장 이후 앱에서 쓴 시간 합계(초) = 수정 세션 + 검토 세션의 앱 사용 시간. 중단 시간 제외",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect",
+    "bird"
+   ],
+   "unit": "s",
+   "obligation": {
+    "plant": "O",
+    "insect": "O",
+    "bird": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.REC.ITEM_COUNT_MANUAL",
+   "group": "REC",
+   "nameKo": "직접 입력 항목 수",
+   "nameEn": "Manually entered element count",
+   "definition": "마지막 저장 시점 입력 항목 중 조사자가 직접 입력·선택한 요소 수. 효율 비교(분당 입력 항목 수)의 기준",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect",
+    "bird"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O",
+    "bird": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
+  },
+  {
+   "id": "ES.REC.ITEM_COUNT_AUTO",
+   "group": "REC",
+   "nameKo": "자동 기입 항목 수",
+   "nameEn": "Auto-filled element count",
+   "definition": "마지막 저장 시점 입력 항목 중 앱이 채운 요소 수 (자동 기입 버튼·GPS·기본 조사자 정보·자동 계산). 조사자가 고친 항목은 직접 입력으로 셈",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect",
+    "bird"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O",
+    "bird": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.0"
   }
  ],
  "codeLists": [
@@ -2688,6 +3407,16 @@
      "status": "standard",
      "since": "1.0.0",
      "dwc": "Animalia/Insecta"
+    },
+    {
+     "code": "AV",
+     "labelKo": "조류",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "dwc": "Animalia/Aves"
     }
    ]
   },
@@ -2710,7 +3439,8 @@
      "labelKo": "흐림",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -2739,6 +3469,43 @@
       "insect": "내용 기재"
      },
      "note": "선택 시 내용 기재"
+    },
+    {
+     "code": "WX-05",
+     "labelKo": "구름없음",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    },
+    {
+     "code": "WX-06",
+     "labelKo": "일부흐림",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    },
+    {
+     "code": "WX-07",
+     "labelKo": "약한안개",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    },
+    {
+     "code": "WX-08",
+     "labelKo": "조사불가",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "note": "강수·강풍 등으로 조사를 할 수 없는 기상"
     }
    ],
    "order": {
@@ -2753,6 +3520,13 @@
      "WX-02",
      "WX-03",
      "WX-04"
+    ],
+    "bird": [
+     "WX-05",
+     "WX-06",
+     "WX-02",
+     "WX-07",
+     "WX-08"
     ]
    }
   },
@@ -2765,7 +3539,8 @@
      "labelKo": "필수",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -2775,7 +3550,8 @@
      "labelKo": "신규",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -2787,6 +3563,10 @@
      "ST-02"
     ],
     "insect": [
+     "ST-01",
+     "ST-02"
+    ],
+    "bird": [
      "ST-01",
      "ST-02"
     ]
@@ -2801,12 +3581,14 @@
      "labelKo": "GPS",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0",
      "textPrompt": {
-      "insect": "모델명"
+      "insect": "모델명",
+      "bird": "모델명"
      }
     },
     {
@@ -2814,11 +3596,13 @@
      "labelKo": "구글 지도",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "labels": {
       "plant": "구글지도",
-      "insect": "구글맵"
+      "insect": "구글맵",
+      "bird": "구글맵"
      },
      "status": "standard",
      "since": "1.0.0"
@@ -2828,11 +3612,13 @@
      "labelKo": "카카오맵(다음지도)",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "labels": {
       "plant": "카카오맵",
-      "insect": "다음맵"
+      "insect": "다음맵",
+      "bird": "다음맵"
      },
      "status": "standard",
      "since": "1.0.0"
@@ -2842,11 +3628,13 @@
      "labelKo": "네이버 지도",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "labels": {
       "plant": "네이버지도",
-      "insect": "네이버맵"
+      "insect": "네이버맵",
+      "bird": "네이버맵"
      },
      "status": "standard",
      "since": "1.0.0"
@@ -2856,13 +3644,15 @@
      "labelKo": "기타",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0",
      "textPrompt": {
       "plant": "취득 방법",
-      "insect": "취득 방법"
+      "insect": "취득 방법",
+      "bird": "취득 방법"
      },
      "note": "선택 시 내용 기재"
     }
@@ -2881,6 +3671,13 @@
      "SRC-03",
      "SRC-04",
      "SRC-05"
+    ],
+    "bird": [
+     "SRC-01",
+     "SRC-02",
+     "SRC-03",
+     "SRC-04",
+     "SRC-05"
     ]
    }
   },
@@ -2893,7 +3690,8 @@
      "labelKo": "가능",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "labels": {
       "plant": "서식가능"
@@ -2906,7 +3704,8 @@
      "labelKo": "불가능",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "labels": {
       "plant": "불가"
@@ -2914,7 +3713,8 @@
      "status": "standard",
      "since": "1.0.0",
      "textPrompt": {
-      "insect": "이유"
+      "insect": "이유",
+      "bird": "이유"
      }
     }
    ],
@@ -2924,6 +3724,10 @@
      "HB-02"
     ],
     "insect": [
+     "HB-01",
+     "HB-02"
+    ],
+    "bird": [
      "HB-01",
      "HB-02"
     ]
@@ -3126,7 +3930,8 @@
      "code": "CC-01",
      "labelKo": "0",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -3135,7 +3940,8 @@
      "code": "CC-02",
      "labelKo": "1-10",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -3144,7 +3950,8 @@
      "code": "CC-03",
      "labelKo": "11-50",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -3153,7 +3960,8 @@
      "code": "CC-04",
      "labelKo": "51-100",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0",
@@ -3166,7 +3974,8 @@
      "code": "CC-05",
      "labelKo": "101 이상",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -3175,7 +3984,7 @@
   },
   {
    "id": "CL.METHOD",
-   "nameKo": "조사방법(곤충)",
+   "nameKo": "조사방법(곤충·조류)",
    "codes": [
     {
      "code": "MT-01",
@@ -3246,6 +4055,16 @@
       "insect": "조사방법"
      },
      "note": "선택 시 내용 기재"
+    },
+    {
+     "code": "MT-08",
+     "labelKo": "플레이백",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "note": "세력권 대응을 유도하는 소리 재생 조사 — 플레이백 현지조사표(서식1) 작성"
     }
    ]
   },
@@ -4879,7 +5698,8 @@
      "code": "TC-01",
      "labelKo": "인위적",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -4888,7 +5708,8 @@
      "code": "TC-02",
      "labelKo": "자연적",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -4906,12 +5727,23 @@
      "code": "TC-04",
      "labelKo": "해당사항 없음",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
-     "since": "1.0.0"
+     "since": "1.0.0",
+     "labels": {
+      "bird": "해당없음"
+     }
     }
-   ]
+   ],
+   "order": {
+    "bird": [
+     "TC-04",
+     "TC-02",
+     "TC-01"
+    ]
+   }
   },
   {
    "id": "CL.THR_ANTH",
@@ -5281,7 +6113,8 @@
      "code": "TW-01",
      "labelKo": "과거(재발가능성 없음)",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5290,7 +6123,8 @@
      "code": "TW-02",
      "labelKo": "과거(재발예상)",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5299,7 +6133,8 @@
      "code": "TW-03",
      "labelKo": "현재(진행 중)",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5308,7 +6143,8 @@
      "code": "TW-04",
      "labelKo": "미래(발생예상)",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5359,13 +6195,14 @@
   },
   {
    "id": "CL.THR_SEV_IN",
-   "nameKo": "위협요인 강도(곤충)",
+   "nameKo": "위협요인 강도(곤충·조류)",
    "codes": [
     {
      "code": "TSI-01",
      "labelKo": "일부",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5374,7 +6211,8 @@
      "code": "TSI-02",
      "labelKo": "미약",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5383,7 +6221,8 @@
      "code": "TSI-03",
      "labelKo": "보통",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5392,7 +6231,8 @@
      "code": "TSI-04",
      "labelKo": "위협",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5401,7 +6241,8 @@
      "code": "TSI-05",
      "labelKo": "심각",
      "applicability": [
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5489,7 +6330,8 @@
      "labelKo": "10%미만",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5499,7 +6341,8 @@
      "labelKo": "10%~40%",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5509,7 +6352,8 @@
      "labelKo": "40%~70%",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5519,7 +6363,8 @@
      "labelKo": "70%~90%",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5529,7 +6374,8 @@
      "labelKo": "90%이상",
      "applicability": [
       "plant",
-      "insect"
+      "insect",
+      "bird"
      ],
      "status": "standard",
      "since": "1.0.0"
@@ -5544,6 +6390,13 @@
      "TR2-05"
     ],
     "insect": [
+     "TR2-01",
+     "TR2-02",
+     "TR2-03",
+     "TR2-04",
+     "TR2-05"
+    ],
+    "bird": [
      "TR2-01",
      "TR2-02",
      "TR2-03",
@@ -5892,6 +6745,1740 @@
      "since": "1.0.0"
     }
    ]
+  },
+  {
+   "id": "CL.WIND",
+   "nameKo": "바람 (보퍼트 풍력계급 0~3, 그 이상은 조사불가)",
+   "codes": [
+    {
+     "code": "WD-00",
+     "labelKo": "고요",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "description": "0.3m/s 미만"
+    },
+    {
+     "code": "WD-01",
+     "labelKo": "실바람",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "description": "0.3~1.5m/s"
+    },
+    {
+     "code": "WD-02",
+     "labelKo": "남실바람",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "description": "1.6~3.3m/s"
+    },
+    {
+     "code": "WD-03",
+     "labelKo": "산들바람",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "description": "3.4~5.4m/s"
+    },
+    {
+     "code": "WD-99",
+     "labelKo": "조사불가",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "description": "5.5m/s 이상 등"
+    }
+   ]
+  },
+  {
+   "id": "CL.NOISE",
+   "nameKo": "소음",
+   "codes": [
+    {
+     "code": "NS-01",
+     "labelKo": "없음",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    },
+    {
+     "code": "NS-02",
+     "labelKo": "약함",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    },
+    {
+     "code": "NS-03",
+     "labelKo": "중간",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    },
+    {
+     "code": "NS-99",
+     "labelKo": "조사불가",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    }
+   ]
+  },
+  {
+   "id": "CL.PRESENCE",
+   "nameKo": "출현 유무",
+   "codes": [
+    {
+     "code": "PR-01",
+     "labelKo": "유",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "dwc": "present"
+    },
+    {
+     "code": "PR-02",
+     "labelKo": "무",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "dwc": "absent"
+    }
+   ]
+  },
+  {
+   "id": "CL.YESNO",
+   "nameKo": "유무",
+   "codes": [
+    {
+     "code": "YN-01",
+     "labelKo": "유",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    },
+    {
+     "code": "YN-02",
+     "labelKo": "무",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    }
+   ]
+  },
+  {
+   "id": "CL.PB_DIST",
+   "nameKo": "플레이백 관찰거리",
+   "codes": [
+    {
+     "code": "PD-01",
+     "labelKo": "50m 이하",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    },
+    {
+     "code": "PD-02",
+     "labelKo": "50~100m",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    },
+    {
+     "code": "PD-03",
+     "labelKo": "100~150m",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    },
+    {
+     "code": "PD-04",
+     "labelKo": "150m 이상",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0"
+    }
+   ]
+  },
+  {
+   "id": "CL.PB_OBS",
+   "nameKo": "플레이백 관찰방법",
+   "codes": [
+    {
+     "code": "PO-01",
+     "labelKo": "S/C",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "description": "소리 — 노래(Song)·울음(Call)"
+    },
+    {
+     "code": "PO-02",
+     "labelKo": "V",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "description": "육안 관찰(Visual)"
+    }
+   ]
+  },
+  {
+   "id": "CL.PB_RESP",
+   "nameKo": "세력권 대응",
+   "codes": [
+    {
+     "code": "PR2-01",
+     "labelKo": "대응 O",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "description": "재생음에 세력권 방어 반응을 보임"
+    },
+    {
+     "code": "PR2-02",
+     "labelKo": "대응 X",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "description": "반응 없음"
+    }
+   ]
+  },
+  {
+   "id": "CL.HAB_AV",
+   "nameKo": "서식지 유형(조류)",
+   "hierarchical": true,
+   "codes": [
+    {
+     "code": "HA-01",
+     "labelKo": "도시화지역",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "도시화지역",
+     "level": 1,
+     "parent": null,
+     "selectable": false
+    },
+    {
+     "code": "HA-01-01",
+     "labelKo": "주거지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "도시화지역 > 주거지",
+     "level": 2,
+     "parent": "HA-01",
+     "selectable": true
+    },
+    {
+     "code": "HA-01-02",
+     "labelKo": "상업지역",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "도시화지역 > 상업지역",
+     "level": 2,
+     "parent": "HA-01",
+     "selectable": true
+    },
+    {
+     "code": "HA-01-03",
+     "labelKo": "공업지역",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "도시화지역 > 공업지역",
+     "level": 2,
+     "parent": "HA-01",
+     "selectable": true
+    },
+    {
+     "code": "HA-01-04",
+     "labelKo": "기타",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "도시화지역 > 기타",
+     "level": 2,
+     "parent": "HA-01",
+     "selectable": true,
+     "textPrompt": {
+      "bird": "내용 기재"
+     },
+     "note": "선택 시 내용 기재"
+    },
+    {
+     "code": "HA-02",
+     "labelKo": "농업지역",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "농업지역",
+     "level": 1,
+     "parent": null,
+     "selectable": false
+    },
+    {
+     "code": "HA-02-01",
+     "labelKo": "논",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "농업지역 > 논",
+     "level": 2,
+     "parent": "HA-02",
+     "selectable": true
+    },
+    {
+     "code": "HA-02-02",
+     "labelKo": "밭",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "농업지역 > 밭",
+     "level": 2,
+     "parent": "HA-02",
+     "selectable": true
+    },
+    {
+     "code": "HA-02-03",
+     "labelKo": "과수원",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "농업지역 > 과수원",
+     "level": 2,
+     "parent": "HA-02",
+     "selectable": true
+    },
+    {
+     "code": "HA-02-04",
+     "labelKo": "기타",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "농업지역 > 기타",
+     "level": 2,
+     "parent": "HA-02",
+     "selectable": true,
+     "textPrompt": {
+      "bird": "내용 기재"
+     },
+     "note": "선택 시 내용 기재"
+    },
+    {
+     "code": "HA-03",
+     "labelKo": "초지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "초지",
+     "level": 1,
+     "parent": null,
+     "selectable": false
+    },
+    {
+     "code": "HA-03-01",
+     "labelKo": "건생초지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "초지 > 건생초지",
+     "level": 2,
+     "parent": "HA-03",
+     "selectable": true
+    },
+    {
+     "code": "HA-03-02",
+     "labelKo": "아고산초지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "초지 > 아고산초지",
+     "level": 2,
+     "parent": "HA-03",
+     "selectable": true
+    },
+    {
+     "code": "HA-03-03",
+     "labelKo": "인공초지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "초지 > 인공초지",
+     "level": 2,
+     "parent": "HA-03",
+     "selectable": true
+    },
+    {
+     "code": "HA-04",
+     "labelKo": "나지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "나지",
+     "level": 1,
+     "parent": null,
+     "selectable": false
+    },
+    {
+     "code": "HA-04-01",
+     "labelKo": "산지절벽",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "나지 > 산지절벽",
+     "level": 2,
+     "parent": "HA-04",
+     "selectable": true
+    },
+    {
+     "code": "HA-04-02",
+     "labelKo": "나지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "나지 > 나지",
+     "level": 2,
+     "parent": "HA-04",
+     "selectable": true
+    },
+    {
+     "code": "HA-05",
+     "labelKo": "산림",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "산림",
+     "level": 1,
+     "parent": null,
+     "selectable": false
+    },
+    {
+     "code": "HA-05-01",
+     "labelKo": "활엽수림",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "산림 > 활엽수림",
+     "level": 2,
+     "parent": "HA-05",
+     "selectable": true
+    },
+    {
+     "code": "HA-05-02",
+     "labelKo": "침엽수림",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "산림 > 침엽수림",
+     "level": 2,
+     "parent": "HA-05",
+     "selectable": true
+    },
+    {
+     "code": "HA-05-03",
+     "labelKo": "혼효림",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "산림 > 혼효림",
+     "level": 2,
+     "parent": "HA-05",
+     "selectable": true
+    },
+    {
+     "code": "HA-05-04",
+     "labelKo": "숲가장자리",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "산림 > 숲가장자리",
+     "level": 2,
+     "parent": "HA-05",
+     "selectable": true
+    },
+    {
+     "code": "HA-06",
+     "labelKo": "습지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "습지",
+     "level": 1,
+     "parent": null,
+     "selectable": false
+    },
+    {
+     "code": "HA-06-01",
+     "labelKo": "저층습지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "습지 > 저층습지",
+     "level": 2,
+     "parent": "HA-06",
+     "selectable": true
+    },
+    {
+     "code": "HA-06-02",
+     "labelKo": "중간습지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "습지 > 중간습지",
+     "level": 2,
+     "parent": "HA-06",
+     "selectable": true
+    },
+    {
+     "code": "HA-06-03",
+     "labelKo": "고층습지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "습지 > 고층습지",
+     "level": 2,
+     "parent": "HA-06",
+     "selectable": true
+    },
+    {
+     "code": "HA-06-04",
+     "labelKo": "인공습지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "습지 > 인공습지",
+     "level": 2,
+     "parent": "HA-06",
+     "selectable": true
+    },
+    {
+     "code": "HA-07",
+     "labelKo": "하천",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "하천",
+     "level": 1,
+     "parent": null,
+     "selectable": false
+    },
+    {
+     "code": "HA-07-01",
+     "labelKo": "하상",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "하천 > 하상",
+     "level": 2,
+     "parent": "HA-07",
+     "selectable": true
+    },
+    {
+     "code": "HA-07-02",
+     "labelKo": "수변",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "하천 > 수변",
+     "level": 2,
+     "parent": "HA-07",
+     "selectable": true
+    },
+    {
+     "code": "HA-07-03",
+     "labelKo": "고수부지 및 제방",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "하천 > 고수부지 및 제방",
+     "level": 2,
+     "parent": "HA-07",
+     "selectable": true
+    },
+    {
+     "code": "HA-07-04",
+     "labelKo": "인공하천",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "하천 > 인공하천",
+     "level": 2,
+     "parent": "HA-07",
+     "selectable": true
+    },
+    {
+     "code": "HA-07-05",
+     "labelKo": "하안단구(절벽)",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "하천 > 하안단구(절벽)",
+     "level": 2,
+     "parent": "HA-07",
+     "selectable": true
+    },
+    {
+     "code": "HA-08",
+     "labelKo": "해안",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "해안",
+     "level": 1,
+     "parent": null,
+     "selectable": false
+    },
+    {
+     "code": "HA-08-01",
+     "labelKo": "해안사구",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "해안 > 해안사구",
+     "level": 2,
+     "parent": "HA-08",
+     "selectable": true
+    },
+    {
+     "code": "HA-08-02",
+     "labelKo": "염습지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "해안 > 염습지",
+     "level": 2,
+     "parent": "HA-08",
+     "selectable": true
+    },
+    {
+     "code": "HA-08-03",
+     "labelKo": "해안단애(절벽)",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "해안 > 해안단애(절벽)",
+     "level": 2,
+     "parent": "HA-08",
+     "selectable": true
+    },
+    {
+     "code": "HA-08-04",
+     "labelKo": "자갈해안",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "해안 > 자갈해안",
+     "level": 2,
+     "parent": "HA-08",
+     "selectable": true
+    },
+    {
+     "code": "HA-08-05",
+     "labelKo": "갯벌",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "해안 > 갯벌",
+     "level": 2,
+     "parent": "HA-08",
+     "selectable": true
+    },
+    {
+     "code": "HA-09",
+     "labelKo": "기타",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "기타",
+     "level": 1,
+     "parent": null,
+     "selectable": false
+    },
+    {
+     "code": "HA-09-01",
+     "labelKo": "동굴",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "기타 > 동굴",
+     "level": 2,
+     "parent": "HA-09",
+     "selectable": true
+    },
+    {
+     "code": "HA-09-02",
+     "labelKo": "해상",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "기타 > 해상",
+     "level": 2,
+     "parent": "HA-09",
+     "selectable": true
+    },
+    {
+     "code": "HA-09-03",
+     "labelKo": "기타",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "기타 > 기타",
+     "level": 2,
+     "parent": "HA-09",
+     "selectable": true,
+     "textPrompt": {
+      "bird": "내용 기재"
+     },
+     "note": "선택 시 내용 기재"
+    }
+   ]
+  },
+  {
+   "id": "CL.THR_CLASS",
+   "nameKo": "위협요인 분류 코드 (대분류 T1~T11 · 중분류)",
+   "hierarchical": true,
+   "codes": [
+    {
+     "code": "T1",
+     "labelKo": "주거/상업 개발",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "주거/상업 개발",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T1"
+     ]
+    },
+    {
+     "code": "T1-1",
+     "labelKo": "주택 및 도심지역",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "주거/상업 개발 > 주택 및 도심지역",
+     "level": 2,
+     "parent": "T1",
+     "selectable": true,
+     "description": "비주택개발을 포함한 도시",
+     "aliases": [
+      "T1-1"
+     ]
+    },
+    {
+     "code": "T1-2",
+     "labelKo": "상업 및 공업 지역",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "주거/상업 개발 > 상업 및 공업 지역",
+     "level": 2,
+     "parent": "T1",
+     "selectable": true,
+     "description": "공장 및 기타 상업 중심지",
+     "aliases": [
+      "T1-2"
+     ]
+    },
+    {
+     "code": "T1-3",
+     "labelKo": "관광 및 휴양지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "주거/상업 개발 > 관광 및 휴양지",
+     "level": 2,
+     "parent": "T1",
+     "selectable": true,
+     "description": "관광지 및 휴양지로 이용되는 지역",
+     "aliases": [
+      "T1-3"
+     ]
+    },
+    {
+     "code": "T2",
+     "labelKo": "농업/양식업",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "농업/양식업",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T2"
+     ]
+    },
+    {
+     "code": "T2-1",
+     "labelKo": "농작물",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "농업/양식업 > 농작물",
+     "level": 2,
+     "parent": "T2",
+     "selectable": true,
+     "description": "식품, 사료 등의 목적으로 심은 작물",
+     "aliases": [
+      "T2-1"
+     ]
+    },
+    {
+     "code": "T2-2",
+     "labelKo": "임산물",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "농업/양식업 > 임산물",
+     "level": 2,
+     "parent": "T2",
+     "selectable": true,
+     "description": "목재/펄프 생산을 위한 조림지",
+     "aliases": [
+      "T2-2"
+     ]
+    },
+    {
+     "code": "T2-3",
+     "labelKo": "축산 및 목축업",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "농업/양식업 > 축산 및 목축업",
+     "level": 2,
+     "parent": "T2",
+     "selectable": true,
+     "description": "가축 사육 및 방목 지역",
+     "aliases": [
+      "T2-3"
+     ]
+    },
+    {
+     "code": "T2-4",
+     "labelKo": "양식업",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "농업/양식업 > 양식업",
+     "level": 2,
+     "parent": "T2",
+     "selectable": true,
+     "description": "양식장/자연 상태에서 양식되는 지역",
+     "aliases": [
+      "T2-4"
+     ]
+    },
+    {
+     "code": "T3",
+     "labelKo": "에너지 생산 및 광업",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "에너지 생산 및 광업",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T3"
+     ]
+    },
+    {
+     "code": "T3-1",
+     "labelKo": "채굴 및 채석",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "에너지 생산 및 광업 > 채굴 및 채석",
+     "level": 2,
+     "parent": "T3",
+     "selectable": true,
+     "description": "광물 및 암석 등의 탐사, 개발, 생산 등",
+     "aliases": [
+      "T3-1"
+     ]
+    },
+    {
+     "code": "T3-2",
+     "labelKo": "재생 에너지",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "에너지 생산 및 광업 > 재생 에너지",
+     "level": 2,
+     "parent": "T3",
+     "selectable": true,
+     "description": "재생 에너지 탐사, 개발, 생산 등",
+     "aliases": [
+      "T3-2"
+     ]
+    },
+    {
+     "code": "T4",
+     "labelKo": "사회기반시설",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "사회기반시설",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T4"
+     ]
+    },
+    {
+     "code": "T4-1",
+     "labelKo": "도로 및 철도",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "사회기반시설 > 도로 및 철도",
+     "level": 2,
+     "parent": "T4",
+     "selectable": true,
+     "description": "도로 및 전용 선로 등 육상 운송",
+     "aliases": [
+      "T4-1"
+     ]
+    },
+    {
+     "code": "T4-2",
+     "labelKo": "사회간접기반시설",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "사회기반시설 > 사회간접기반시설",
+     "level": 2,
+     "parent": "T4",
+     "selectable": true,
+     "description": "자원 수송, 가스관, 상하수도시설 등",
+     "aliases": [
+      "T4-2"
+     ]
+    },
+    {
+     "code": "T4-3",
+     "labelKo": "항만운송로",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "사회기반시설 > 항만운송로",
+     "level": 2,
+     "parent": "T4",
+     "selectable": true,
+     "description": "담수 및 해양 수로를 이용한 운송",
+     "aliases": [
+      "T4-3"
+     ]
+    },
+    {
+     "code": "T4-4",
+     "labelKo": "항공운송로",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "사회기반시설 > 항공운송로",
+     "level": 2,
+     "parent": "T4",
+     "selectable": true,
+     "description": "항공로를 이용한 운송",
+     "aliases": [
+      "T4-4"
+     ]
+    },
+    {
+     "code": "T5",
+     "labelKo": "생물자원의 이용",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "생물자원의 이용",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T5"
+     ]
+    },
+    {
+     "code": "T5-1",
+     "labelKo": "수렵 및 밀렵",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "생물자원의 이용 > 수렵 및 밀렵",
+     "level": 2,
+     "parent": "T5",
+     "selectable": true,
+     "description": "육상 야생 동물을 수렵 및 포획",
+     "aliases": [
+      "T5-1"
+     ]
+    },
+    {
+     "code": "T5-2",
+     "labelKo": "육상식물 채집",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "생물자원의 이용 > 육상식물 채집",
+     "level": 2,
+     "parent": "T5",
+     "selectable": true,
+     "description": "식물, 균류 등 기타 생산물의 수확",
+     "aliases": [
+      "T5-2"
+     ]
+    },
+    {
+     "code": "T5-3",
+     "labelKo": "벌목 및 벌채",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "생물자원의 이용 > 벌목 및 벌채",
+     "level": 2,
+     "parent": "T5",
+     "selectable": true,
+     "description": "목재, 펄프, 연료를 얻기 위한 벌채",
+     "aliases": [
+      "T5-3"
+     ]
+    },
+    {
+     "code": "T5-4",
+     "labelKo": "수생자원의 포획 및 채취",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "생물자원의 이용 > 수생자원의 포획 및 채취",
+     "level": 2,
+     "parent": "T5",
+     "selectable": true,
+     "description": "수생생물 수렵 및 채취",
+     "aliases": [
+      "T5-4"
+     ]
+    },
+    {
+     "code": "T6",
+     "labelKo": "인간간섭 및 교란",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "인간간섭 및 교란",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T6"
+     ]
+    },
+    {
+     "code": "T6-1",
+     "labelKo": "여가 활동",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "인간간섭 및 교란 > 여가 활동",
+     "level": 2,
+     "parent": "T6",
+     "selectable": true,
+     "description": "비법정 경로를 이용하는 여가활동",
+     "aliases": [
+      "T6-1"
+     ]
+    },
+    {
+     "code": "T6-2",
+     "labelKo": "전쟁, 분쟁 및 군사 활동",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "인간간섭 및 교란 > 전쟁, 분쟁 및 군사 활동",
+     "level": 2,
+     "parent": "T6",
+     "selectable": true,
+     "description": "준군사적 행위",
+     "aliases": [
+      "T6-2"
+     ]
+    },
+    {
+     "code": "T6-3",
+     "labelKo": "기타 활동",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "인간간섭 및 교란 > 기타 활동",
+     "level": 2,
+     "parent": "T6",
+     "selectable": true,
+     "description": "자연환경에서의 기타 활동",
+     "aliases": [
+      "T6-3"
+     ]
+    },
+    {
+     "code": "T7",
+     "labelKo": "자연환경의 변형",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "자연환경의 변형",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T7"
+     ]
+    },
+    {
+     "code": "T7-1",
+     "labelKo": "화재 및 화재 제어",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "자연환경의 변형 > 화재 및 화재 제어",
+     "level": 2,
+     "parent": "T7",
+     "selectable": true,
+     "description": "자연 발화를 제외 화재 및 제어",
+     "aliases": [
+      "T7-1"
+     ]
+    },
+    {
+     "code": "T7-2",
+     "labelKo": "댐, 물 관리 및 사용",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "자연환경의 변형 > 댐, 물 관리 및 사용",
+     "level": 2,
+     "parent": "T7",
+     "selectable": true,
+     "description": "의도에 의한 기존 수계 변형",
+     "aliases": [
+      "T7-2"
+     ]
+    },
+    {
+     "code": "T7-3",
+     "labelKo": "그 밖의 서식지 변환",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "자연환경의 변형 > 그 밖의 서식지 변환",
+     "level": 2,
+     "parent": "T7",
+     "selectable": true,
+     "description": "자연 환경 관리 차원 서식지가 변환",
+     "aliases": [
+      "T7-3"
+     ]
+    },
+    {
+     "code": "T8",
+     "labelKo": "침입·교란 종/유전자",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "침입·교란 종/유전자",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T8"
+     ]
+    },
+    {
+     "code": "T8-1",
+     "labelKo": "침입종 / 외래종 / 질병",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "침입·교란 종/유전자 > 침입종 / 외래종 / 질병",
+     "level": 2,
+     "parent": "T8",
+     "selectable": true,
+     "description": "도입·확산된 유해 식물, 동물, 병원균 등",
+     "aliases": [
+      "T8-1"
+     ]
+    },
+    {
+     "code": "T8-2",
+     "labelKo": "유해 토착종",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "침입·교란 종/유전자 > 유해 토착종",
+     "level": 2,
+     "parent": "T8",
+     "selectable": true,
+     "description": "생태계를 교란시킨 유해 동식물, 병원균 등",
+     "aliases": [
+      "T8-2"
+     ]
+    },
+    {
+     "code": "T8-3",
+     "labelKo": "도입된 유전물질",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "침입·교란 종/유전자 > 도입된 유전물질",
+     "level": 2,
+     "parent": "T8",
+     "selectable": true,
+     "description": "인간이 옮기거나 변화시킨 유전물질",
+     "aliases": [
+      "T8-3"
+     ]
+    },
+    {
+     "code": "T8-4",
+     "labelKo": "유입 경로가 밝혀지지 않은 유해 종 및 질병",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "침입·교란 종/유전자 > 유입 경로가 밝혀지지 않은 유해 종 및 질병",
+     "level": 2,
+     "parent": "T8",
+     "selectable": true,
+     "description": "유입경로/기존존재유무를 모르는 종 및 질병",
+     "aliases": [
+      "T8-4"
+     ]
+    },
+    {
+     "code": "T8-5",
+     "labelKo": "바이러스 성/프리온 유도성 질환",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "침입·교란 종/유전자 > 바이러스 성/프리온 유도성 질환",
+     "level": 2,
+     "parent": "T8",
+     "selectable": true,
+     "description": "바이러스, 프리온 단백질 등",
+     "aliases": [
+      "T8-5"
+     ]
+    },
+    {
+     "code": "T8-6",
+     "labelKo": "원인 미상의 질병",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "침입·교란 종/유전자 > 원인 미상의 질병",
+     "level": 2,
+     "parent": "T8",
+     "selectable": true,
+     "description": "원인 미상의 질병",
+     "aliases": [
+      "T8-6"
+     ]
+    },
+    {
+     "code": "T9",
+     "labelKo": "오염",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "오염",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T9"
+     ]
+    },
+    {
+     "code": "T9-1",
+     "labelKo": "가정용 폐수",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "오염 > 가정용 폐수",
+     "level": 2,
+     "parent": "T9",
+     "selectable": true,
+     "description": "주택 및 도심 지역의 수질오염원",
+     "aliases": [
+      "T9-1"
+     ]
+    },
+    {
+     "code": "T9-2",
+     "labelKo": "산업용 폐수",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "오염 > 산업용 폐수",
+     "level": 2,
+     "parent": "T9",
+     "selectable": true,
+     "description": "광업/에너지생산에서 발생하는 수질오염원",
+     "aliases": [
+      "T9-2"
+     ]
+    },
+    {
+     "code": "T9-3",
+     "labelKo": "농·임·축산폐수",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "오염 > 농·임·축산폐수",
+     "level": 2,
+     "parent": "T9",
+     "selectable": true,
+     "description": "농업/임업/어업에서 발생하는 수질 오염원",
+     "aliases": [
+      "T9-3"
+     ]
+    },
+    {
+     "code": "T9-4",
+     "labelKo": "쓰레기와 고형 폐기물",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "오염 > 쓰레기와 고형 폐기물",
+     "level": 2,
+     "parent": "T9",
+     "selectable": true,
+     "description": "쓰레기 및 기타 고체 폐기물",
+     "aliases": [
+      "T9-4"
+     ]
+    },
+    {
+     "code": "T9-5",
+     "labelKo": "대기오염",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "오염 > 대기오염",
+     "level": 2,
+     "parent": "T9",
+     "selectable": true,
+     "description": "대기오염물질",
+     "aliases": [
+      "T9-5"
+     ]
+    },
+    {
+     "code": "T9-6",
+     "labelKo": "기타 환경 오염",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "오염 > 기타 환경 오염",
+     "level": 2,
+     "parent": "T9",
+     "selectable": true,
+     "description": "열, 소리 또는 빛의 유입",
+     "aliases": [
+      "T9-6"
+     ]
+    },
+    {
+     "code": "T10",
+     "labelKo": "지질학적 재난",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "지질학적 재난",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T10"
+     ]
+    },
+    {
+     "code": "T10-1",
+     "labelKo": "화산",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "지질학적 재난 > 화산",
+     "level": 2,
+     "parent": "T10",
+     "selectable": true,
+     "description": "화산 활동",
+     "aliases": [
+      "T10-1"
+     ]
+    },
+    {
+     "code": "T10-2",
+     "labelKo": "지진 및 쓰나미",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "지질학적 재난 > 지진 및 쓰나미",
+     "level": 2,
+     "parent": "T10",
+     "selectable": true,
+     "description": "지진 및 지진에 따른 후속 피해",
+     "aliases": [
+      "T10-2"
+     ]
+    },
+    {
+     "code": "T10-3",
+     "labelKo": "눈사태 및 산사태",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "지질학적 재난 > 눈사태 및 산사태",
+     "level": 2,
+     "parent": "T10",
+     "selectable": true,
+     "description": "눈사태 또는 산사태",
+     "aliases": [
+      "T10-3"
+     ]
+    },
+    {
+     "code": "T11",
+     "labelKo": "기후변화 및 악천후",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "기후변화 및 악천후",
+     "level": 1,
+     "parent": null,
+     "selectable": true,
+     "aliases": [
+      "T11"
+     ]
+    },
+    {
+     "code": "T11-1",
+     "labelKo": "서식지 변화 또는 변형",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "기후변화 및 악천후 > 서식지 변화 또는 변형",
+     "level": 2,
+     "parent": "T11",
+     "selectable": true,
+     "description": "서식지 구성 및 위치의 주요한 변화",
+     "aliases": [
+      "T11-1"
+     ]
+    },
+    {
+     "code": "T11-2",
+     "labelKo": "가뭄",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "기후변화 및 악천후 > 가뭄",
+     "level": 2,
+     "parent": "T11",
+     "selectable": true,
+     "description": "강우량이 정상 범위보다 낮은 기간",
+     "aliases": [
+      "T11-2"
+     ]
+    },
+    {
+     "code": "T11-3",
+     "labelKo": "극한 온도",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "기후변화 및 악천후 > 극한 온도",
+     "level": 2,
+     "parent": "T11",
+     "selectable": true,
+     "description": "기온이 정상 범위보다 높거나 낮은 기간",
+     "aliases": [
+      "T11-3"
+     ]
+    },
+    {
+     "code": "T11-4",
+     "labelKo": "태풍 및 홍수",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "기후변화 및 악천후 > 태풍 및 홍수",
+     "level": 2,
+     "parent": "T11",
+     "selectable": true,
+     "description": "극한 강수 또는 강풍",
+     "aliases": [
+      "T11-4"
+     ]
+    },
+    {
+     "code": "T11-5",
+     "labelKo": "기타 영향",
+     "applicability": [
+      "bird"
+     ],
+     "status": "standard",
+     "since": "1.4.0",
+     "pathKo": "기후변화 및 악천후 > 기타 영향",
+     "level": 2,
+     "parent": "T11",
+     "selectable": true,
+     "description": "기타 심각한 기상 현상",
+     "aliases": [
+      "T11-5"
+     ]
+    }
+   ]
   }
  ],
  "species": [
@@ -6081,8 +8668,12 @@
    "sci": "Aquila chrysaetos",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001616",
+   "synonyms": [],
+   "nibrSci": "Aquila chrysaetos (Linnaeus, 1758)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001616"
   },
   {
    "esCode": "ES-AV-1-002",
@@ -6090,8 +8681,12 @@
    "sci": "Cygnus columbianus",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001426",
+   "synonyms": [],
+   "nibrSci": "Cygnus columbianus (Ord, 1815)",
+   "family": "오리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001426"
   },
   {
    "esCode": "ES-AV-1-003",
@@ -6099,8 +8694,12 @@
    "sci": "Eurynorhynchus pygmeus",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000528817",
+   "synonyms": [],
+   "nibrSci": "Calidris pygmaea (Linnaeus, 1758)",
+   "family": "도요과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000528817"
   },
   {
    "esCode": "ES-AV-1-004",
@@ -6108,8 +8707,12 @@
    "sci": "Egretta eulophotes",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001548",
+   "synonyms": [],
+   "nibrSci": "Egretta eulophotes (Swinhoe, 1860)",
+   "family": "백로과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001548"
   },
   {
    "esCode": "ES-AV-1-005",
@@ -6117,8 +8720,12 @@
    "sci": "Otis tarda",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001626",
+   "synonyms": [],
+   "nibrSci": "Otis tarda Linnaeus, 1758",
+   "family": "느시과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001626"
   },
   {
    "esCode": "ES-AV-1-006",
@@ -6126,8 +8733,12 @@
    "sci": "Grus japonensis",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001653",
+   "synonyms": [],
+   "nibrSci": "Grus japonensis (P.L.S.Müller, 1776)",
+   "family": "두루미과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001653"
   },
   {
    "esCode": "ES-AV-1-007",
@@ -6135,8 +8746,12 @@
    "sci": "Ciconia nigra",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001510",
+   "synonyms": [],
+   "nibrSci": "Ciconia nigra (Linnaeus, 1758)",
+   "family": "황새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001510"
   },
   {
    "esCode": "ES-AV-1-008",
@@ -6144,8 +8759,12 @@
    "sci": "Thalasseus bernsteini",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000212501",
+   "synonyms": [],
+   "nibrSci": "Thalasseus bernsteini (Schlegel), 1863",
+   "family": "갈매기과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000212501"
   },
   {
    "esCode": "ES-AV-1-009",
@@ -6153,8 +8772,12 @@
    "sci": "Platalea minor",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001519",
+   "synonyms": [],
+   "nibrSci": "Platalea minor Temminck & Schlegel, 1849",
+   "family": "저어새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001519"
   },
   {
    "esCode": "ES-AV-1-010",
@@ -6162,8 +8785,12 @@
    "sci": "Haliaeetus pelagicus",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001588",
+   "synonyms": [],
+   "nibrSci": "Haliaeetus pelagicus (Pallas, 1811)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001588"
   },
   {
    "esCode": "ES-AV-1-011",
@@ -6171,8 +8798,12 @@
    "sci": "Tringa guttifer",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001716",
+   "synonyms": [],
+   "nibrSci": "Tringa guttifer (Nordmann, 1835)",
+   "family": "도요과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001716"
   },
   {
    "esCode": "ES-AV-1-012",
@@ -6180,8 +8811,12 @@
    "sci": "Dryocopus javensis",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001915",
+   "synonyms": [],
+   "nibrSci": "Dryocopus javensis (Horsfield, 1821)",
+   "family": "딱다구리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001915"
   },
   {
    "esCode": "ES-AV-1-013",
@@ -6189,8 +8824,12 @@
    "sci": "Mergus squamatus",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001474",
+   "synonyms": [],
+   "nibrSci": "Mergus squamatus Gould, 1864",
+   "family": "오리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001474"
   },
   {
    "esCode": "ES-AV-1-014",
@@ -6198,8 +8837,12 @@
    "sci": "Cygnus olor",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001425",
+   "synonyms": [],
+   "nibrSci": "Cygnus olor (Gmelin, 1789)",
+   "family": "오리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001425"
   },
   {
    "esCode": "ES-AV-1-015",
@@ -6207,8 +8850,12 @@
    "sci": "Ciconia boyciana",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001511",
+   "synonyms": [],
+   "nibrSci": "Ciconia boyciana Swinhoe, 1873",
+   "family": "황새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001511"
   },
   {
    "esCode": "ES-AV-1-016",
@@ -6216,8 +8863,12 @@
    "sci": "Haliaeetus albicilla",
    "group": "조류",
    "grade": "Ⅰ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001587",
+   "synonyms": [],
+   "nibrSci": "Haliaeetus albicilla (Linnaeus, 1758)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001587"
   },
   {
    "esCode": "ES-AV-2-001",
@@ -6225,8 +8876,12 @@
    "sci": "Anser cygnoides",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001413",
+   "synonyms": [],
+   "nibrSci": "Anser cygnoides (Linnaeus, 1758)",
+   "family": "오리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001413"
   },
   {
    "esCode": "ES-AV-2-002",
@@ -6234,8 +8889,12 @@
    "sci": "Larus saundersi",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000528810",
+   "synonyms": [],
+   "nibrSci": "Saundersilarus saundersi (Swinhoe, 1871)",
+   "family": "갈매기과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000528810"
   },
   {
    "esCode": "ES-AV-2-003",
@@ -6243,8 +8902,12 @@
    "sci": "Haematopus ostralegus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001661",
+   "synonyms": [],
+   "nibrSci": "Haematopus ostralegus Linnaeus, 1758",
+   "family": "검은머리물떼새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001661"
   },
   {
    "esCode": "ES-AV-2-004",
@@ -6252,8 +8915,12 @@
    "sci": "Emberiza aureola",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000002225",
+   "synonyms": [],
+   "nibrSci": "Emberiza aureola Pallas, 1773",
+   "family": "멧새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000002225"
   },
   {
    "esCode": "ES-AV-2-005",
@@ -6261,8 +8928,12 @@
    "sci": "Grus grus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001651",
+   "synonyms": [],
+   "nibrSci": "Grus grus (Linnaeus, 1758)",
+   "family": "두루미과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001651"
   },
   {
    "esCode": "ES-AV-2-006",
@@ -6270,8 +8941,12 @@
    "sci": "Larus relictus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000528808",
+   "synonyms": [],
+   "nibrSci": "Ichthyaetus relictus (Lönnberg, 1931)",
+   "family": "갈매기과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000528808"
   },
   {
    "esCode": "ES-AV-2-007",
@@ -6279,8 +8954,12 @@
    "sci": "Terpsiphone atrocaudata",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001951",
+   "synonyms": [],
+   "nibrSci": "Terpsiphone atrocaudata (Eyton, 1839)",
+   "family": "긴꼬리딱새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001951"
   },
   {
    "esCode": "ES-AV-2-008",
@@ -6288,8 +8967,12 @@
    "sci": "Strix uralensis",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001862",
+   "synonyms": [],
+   "nibrSci": "Strix uralensis Pallas, 1771",
+   "family": "올빼미과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001862"
   },
   {
    "esCode": "ES-AV-2-009",
@@ -6297,8 +8980,12 @@
    "sci": "Dryocopus martius",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001916",
+   "synonyms": [],
+   "nibrSci": "Dryocopus martius (Linnaeus, 1758)",
+   "family": "딱다구리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001916"
   },
   {
    "esCode": "ES-AV-2-010",
@@ -6306,8 +8993,12 @@
    "sci": "Platalea leucorodia",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001518",
+   "synonyms": [],
+   "nibrSci": "Platalea leucorodia Linnaeus, 1758",
+   "family": "저어새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001518"
   },
   {
    "esCode": "ES-AV-2-011",
@@ -6315,8 +9006,12 @@
    "sci": "Aegypius monachus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001594",
+   "synonyms": [],
+   "nibrSci": "Aegypius monachus (Linnaeus, 1766)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001594"
   },
   {
    "esCode": "ES-AV-2-012",
@@ -6324,8 +9019,12 @@
    "sci": "Nipponia nippon",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001516",
+   "synonyms": [],
+   "nibrSci": "Nipponia nippon (Temminck, 1835)",
+   "family": "저어새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001516"
   },
   {
    "esCode": "ES-AV-2-013",
@@ -6333,8 +9032,12 @@
    "sci": "Gallicrex cinerea",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001639",
+   "synonyms": [],
+   "nibrSci": "Gallicrex cinerea (Gmelin, 1789)",
+   "family": "뜸부기과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001639"
   },
   {
    "esCode": "ES-AV-2-014",
@@ -6342,8 +9045,12 @@
    "sci": "Falco peregrinus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001578",
+   "synonyms": [],
+   "nibrSci": "Falco peregrinus Tunstall, 1771",
+   "family": "매과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001578"
   },
   {
    "esCode": "ES-AV-2-015",
@@ -6351,8 +9058,12 @@
    "sci": "Emberiza sulphurata",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000002229",
+   "synonyms": [],
+   "nibrSci": "Emberiza sulphurata Temminck & Schlegel, 1848",
+   "family": "멧새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000002229"
   },
   {
    "esCode": "ES-AV-2-016",
@@ -6360,8 +9071,12 @@
    "sci": "Pandion haliaetus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001581",
+   "synonyms": [],
+   "nibrSci": "Pandion haliaetus (Linnaeus, 1758)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001581"
   },
   {
    "esCode": "ES-AV-2-017",
@@ -6369,8 +9084,12 @@
    "sci": "Pernis ptilorhynchus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001583",
+   "synonyms": [],
+   "nibrSci": "Pernis ptilorhynchus (Temminck, 1821)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001583"
   },
   {
    "esCode": "ES-AV-2-018",
@@ -6378,8 +9097,12 @@
    "sci": "Aythya baeri",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001453",
+   "synonyms": [],
+   "nibrSci": "Aythya baeri (Radde, 1863)",
+   "family": "오리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001453"
   },
   {
    "esCode": "ES-AV-2-019",
@@ -6387,8 +9110,12 @@
    "sci": "Accipiter soloensis",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001602",
+   "synonyms": [],
+   "nibrSci": "Accipiter soloensis (Horsfield, 1821)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001602"
   },
   {
    "esCode": "ES-AV-2-020",
@@ -6396,8 +9123,12 @@
    "sci": "Calidris tenuirostris",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001729",
+   "synonyms": [],
+   "nibrSci": "Calidris tenuirostris (Horsfield, 1821)",
+   "family": "도요과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001729"
   },
   {
    "esCode": "ES-AV-2-021",
@@ -6405,8 +9136,12 @@
    "sci": "Gorsachius goisagi",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001530",
+   "synonyms": [],
+   "nibrSci": "Gorsachius goisagi (Temminck, 1836)",
+   "family": "백로과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001530"
   },
   {
    "esCode": "ES-AV-2-022",
@@ -6414,8 +9149,12 @@
    "sci": "Synthliboramphus wumizusume",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001810",
+   "synonyms": [],
+   "nibrSci": "Synthliboramphus wumizusume (Temminck, 1836)",
+   "family": "바다오리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001810"
   },
   {
    "esCode": "ES-AV-2-023",
@@ -6423,8 +9162,12 @@
    "sci": "Galerida cristata",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000002004",
+   "synonyms": [],
+   "nibrSci": "Galerida cristata (Linnaeus, 1758)",
+   "family": "종다리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000002004"
   },
   {
    "esCode": "ES-AV-2-024",
@@ -6432,8 +9175,12 @@
    "sci": "Accipiter nisus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001604",
+   "synonyms": [],
+   "nibrSci": "Accipiter nisus (Linnaeus, 1758)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001604"
   },
   {
    "esCode": "ES-AV-2-025",
@@ -6441,8 +9188,12 @@
    "sci": "Falco subbuteo",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001575",
+   "synonyms": [],
+   "nibrSci": "Falco subbuteo Linnaeus, 1758",
+   "family": "매과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001575"
   },
   {
    "esCode": "ES-AV-2-026",
@@ -6450,8 +9201,12 @@
    "sci": "Locustella pleskei",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000002032",
+   "synonyms": [],
+   "nibrSci": "Locustella pleskei Taczanowski, 1890",
+   "family": "휘파람새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000002032"
   },
   {
    "esCode": "ES-AV-2-027",
@@ -6459,8 +9214,12 @@
    "sci": "Milvus migrans",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001585",
+   "synonyms": [],
+   "nibrSci": "Milvus migrans (Boddaert, 1783)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001585"
   },
   {
    "esCode": "ES-AV-2-028",
@@ -6468,8 +9227,12 @@
    "sci": "Emberiza yessoensis",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000002233",
+   "synonyms": [],
+   "nibrSci": "Emberiza yessoensis (Swinhoe, 1874)",
+   "family": "멧새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000002233"
   },
   {
    "esCode": "ES-AV-2-029",
@@ -6477,8 +9240,12 @@
    "sci": "Sterna albifrons",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000528812",
+   "synonyms": [],
+   "nibrSci": "Sternula albifrons (Pallas, 1764)",
+   "family": "갈매기과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000528812"
   },
   {
    "esCode": "ES-AV-2-030",
@@ -6486,8 +9253,12 @@
    "sci": "Bubo bubo",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001859",
+   "synonyms": [],
+   "nibrSci": "Bubo bubo (Linnaeus, 1758)",
+   "family": "올빼미과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001859"
   },
   {
    "esCode": "ES-AV-2-031",
@@ -6495,8 +9266,12 @@
    "sci": "Grus leucogeranus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000528844",
+   "synonyms": [],
+   "nibrSci": "Leucogeranus leucogeranus (Pallas, 1773)",
+   "family": "두루미과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000528844"
   },
   {
    "esCode": "ES-AV-2-032",
@@ -6504,8 +9279,12 @@
    "sci": "Circus melanoleucos",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001600",
+   "synonyms": [],
+   "nibrSci": "Circus melanoleucos (Pennant, 1769)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001600"
   },
   {
    "esCode": "ES-AV-2-033",
@@ -6513,8 +9292,12 @@
    "sci": "Numenius madagascariensis",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001710",
+   "synonyms": [],
+   "nibrSci": "Numenius madagascariensis (Linnaeus, 1766)",
+   "family": "도요과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001710"
   },
   {
    "esCode": "ES-AV-2-034",
@@ -6522,8 +9305,14 @@
    "sci": "Columba rupestris",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001821",
+   "synonyms": [
+    "낭비둘기"
+   ],
+   "nibrSci": "Columba rupestris Pallas, 1811",
+   "family": "비둘기과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001821"
   },
   {
    "esCode": "ES-AV-2-035",
@@ -6531,8 +9320,12 @@
    "sci": "Strix aluco",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001861",
+   "synonyms": [],
+   "nibrSci": "Strix aluco Linnaeus, 1758",
+   "family": "올빼미과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001861"
   },
   {
    "esCode": "ES-AV-2-036",
@@ -6540,8 +9333,12 @@
    "sci": "Grus vipio",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001650",
+   "synonyms": [],
+   "nibrSci": "Grus vipio Pallas, 1811",
+   "family": "두루미과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001650"
   },
   {
    "esCode": "ES-AV-2-037",
@@ -6549,8 +9346,12 @@
    "sci": "Circus cyaneus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001599",
+   "synonyms": [],
+   "nibrSci": "Circus cyaneus (Linnaeus, 1766)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001599"
   },
   {
    "esCode": "ES-AV-2-038",
@@ -6558,8 +9359,12 @@
    "sci": "Accipiter gularis",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001603",
+   "synonyms": [],
+   "nibrSci": "Accipiter gularis (Temminck and Schlegel, 1844)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001603"
   },
   {
    "esCode": "ES-AV-2-039",
@@ -6567,8 +9372,12 @@
    "sci": "Accipiter gentilis",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001605",
+   "synonyms": [],
+   "nibrSci": "Accipiter gentilis (Linnaeus, 1758)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001605"
   },
   {
    "esCode": "ES-AV-2-040",
@@ -6576,8 +9385,12 @@
    "sci": "Halcyon pileata",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001892",
+   "synonyms": [],
+   "nibrSci": "Halcyon pileata (Boddaert, 1783)",
+   "family": "물총새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001892"
   },
   {
    "esCode": "ES-AV-2-041",
@@ -6585,8 +9398,12 @@
    "sci": "Cygnus cygnus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001427",
+   "synonyms": [],
+   "nibrSci": "Cygnus cygnus (Linnaeus, 1758)",
+   "family": "오리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001427"
   },
   {
    "esCode": "ES-AV-2-042",
@@ -6594,8 +9411,12 @@
    "sci": "Anser fabalis",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001414",
+   "synonyms": [],
+   "nibrSci": "Anser fabalis (Latham, 1787)",
+   "family": "오리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001414"
   },
   {
    "esCode": "ES-AV-2-043",
@@ -6603,8 +9424,12 @@
    "sci": "Ixobrychus eurhythmus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001525",
+   "synonyms": [],
+   "nibrSci": "Ixobrychus eurhythmus (Swinhoe, 1873)",
+   "family": "백로과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001525"
   },
   {
    "esCode": "ES-AV-2-044",
@@ -6612,8 +9437,12 @@
    "sci": "Limosa lapponica",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000155076",
+   "synonyms": [],
+   "nibrSci": "Limosa lapponica (Linnaeus, 1758)",
+   "family": "도요과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000155076"
   },
   {
    "esCode": "ES-AV-2-045",
@@ -6621,8 +9450,12 @@
    "sci": "Buteo hemilasius",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001610",
+   "synonyms": [],
+   "nibrSci": "Buteo hemilasius Temminck & Schlegel, 1844",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001610"
   },
   {
    "esCode": "ES-AV-2-046",
@@ -6630,8 +9463,12 @@
    "sci": "Pitta nympha",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001922",
+   "synonyms": [],
+   "nibrSci": "Pitta nympha Temminck & Schlegel, 1850",
+   "family": "팔색조과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001922"
   },
   {
    "esCode": "ES-AV-2-047",
@@ -6639,8 +9476,12 @@
    "sci": "Aquila clanga",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000528834",
+   "synonyms": [],
+   "nibrSci": "Clanga clanga (Pallas, 1811)",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000528834"
   },
   {
    "esCode": "ES-AV-2-048",
@@ -6648,8 +9489,12 @@
    "sci": "Branta bernicla",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001423",
+   "synonyms": [],
+   "nibrSci": "Branta bernicla (Linnaeus, 1758)",
+   "family": "오리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001423"
   },
   {
    "esCode": "ES-AV-2-049",
@@ -6657,8 +9502,12 @@
    "sci": "Grus monacha",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001652",
+   "synonyms": [],
+   "nibrSci": "Grus monacha Temminck, 1835",
+   "family": "두루미과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001652"
   },
   {
    "esCode": "ES-AV-2-050",
@@ -6666,8 +9515,12 @@
    "sci": "Columba janthina",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001823",
+   "synonyms": [],
+   "nibrSci": "Columba janthina Temminck, 1830",
+   "family": "비둘기과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001823"
   },
   {
    "esCode": "ES-AV-2-051",
@@ -6675,8 +9528,12 @@
    "sci": "Charadrius placidus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000155046",
+   "synonyms": [],
+   "nibrSci": "Charadrius placidus J.E.Gray & G.R.Gray, 1863",
+   "family": "물떼새과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000155046"
   },
   {
    "esCode": "ES-AV-2-052",
@@ -6684,8 +9541,12 @@
    "sci": "Anser erythropus",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001417",
+   "synonyms": [],
+   "nibrSci": "Anser erythropus (Linnaeus, 1758)",
+   "family": "오리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001417"
   },
   {
    "esCode": "ES-AV-2-053",
@@ -6693,8 +9554,12 @@
    "sci": "Aquila heliaca",
    "group": "조류",
    "grade": "Ⅱ급",
-   "code": null,
-   "synonyms": []
+   "code": "120000001615",
+   "synonyms": [],
+   "nibrSci": "Aquila heliaca Savigny, 1809",
+   "family": "수리과",
+   "nibrStatus": "정명",
+   "nibrUrl": "https://species.nibr.go.kr/species-detail/120000001615"
   },
   {
    "esCode": "ES-HE-1-001",
@@ -6861,7 +9726,7 @@
   {
    "esCode": "ES-PI-1-011",
    "nameKo": "흰수마자",
-   "sci": "Gobiobotia nakdongensis",
+   "sci": "Gobiobotia naktongensis",
    "group": "어류",
    "grade": "Ⅰ급",
    "code": null,
@@ -7634,7 +10499,7 @@
   {
    "esCode": "ES-IV-2-022",
    "nameKo": "착생깃산호",
-   "sci": "Plumarella adhaerens",
+   "sci": "Plumarella adhaerans",
    "group": "무척추동물",
    "grade": "Ⅱ급",
    "code": null,
@@ -8926,7 +11791,7 @@
     "ES.THR.SEVERITY"
    ],
    "status": "open",
-   "detail": "식물은 낮은/중간/고강도/해당없음(3단계+), 곤충은 일부/미약/보통/위협/심각(5단계)으로 척도가 달라 분류군 간 비교·통합 분석이 불가함.",
+   "detail": "식물은 낮은/중간/고강도/해당없음(3단계+), 곤충은 일부/미약/보통/위협/심각(5단계)으로 척도가 달라 분류군 간 비교·통합 분석이 불가함. 조류는 곤충과 같은 5단계(일부~심각)를 사용.",
    "resolution": "분류군별 코드목록을 분리 유지. 통합 척도(예: 5단계) 및 상호 변환표 마련 필요."
   },
   {
@@ -8936,7 +11801,7 @@
     "ES.HAB.TYPE"
    ],
    "status": "open",
-   "detail": "식물은 대·중·소 3단계(산림지역>아고산>혼효림 등), 곤충은 대·중 2단계(산림>혼효림 등)로 체계와 용어가 다름.",
+   "detail": "식물은 대·중·소 3단계(산림지역>아고산>혼효림 등), 곤충은 대·중 2단계(산림>혼효림 등)로 체계와 용어가 다름. 조류는 대·중 2단계로 곤충과 비슷하나 산림(활엽수림)·해안(갯벌)·기타(동굴·해상) 구성이 달라 별도 목록(CL.HAB_AV)으로 분리.",
    "resolution": "분류군별 코드목록(CL.HAB_PL, CL.HAB_IN) 분리. 공통 상위 분류(산림·초지·습지·하천·해안·농경·도시) 매핑표 필요."
   },
   {
@@ -9043,7 +11908,27 @@
    ],
    "status": "resolved",
    "detail": "현재 국명 자유입력으로 오기·이명 혼용 가능성이 있음.",
-   "resolution": "종 코드표 282종 수록(1.2.0): 야생생물법 시행규칙 [별표 1](2022.12.9. 개정)의 국명·학명·분류군·등급. 육상식물 92종·곤충류 29종은 국가생물종목록(NIBR) 종 ID(ES.TAX.CODE)와 NIBR 학명·과명 연결 — 조롱박딱정벌레 3종은 NIBR에서 이명 레코드로만 확인되어 해당 ID 사용. 그 외 분류군은 NIBR 연결 미완(국가생물종 코드 공란). 로컬 CSV 가져오기로 보완 가능"
+   "resolution": "종 코드표 282종 수록(1.2.0): 야생생물법 시행규칙 [별표 1](2022.12.9. 개정)의 국명·학명·분류군·등급. 육상식물 92종·곤충류 29종은 국가생물종목록(NIBR) 종 ID(ES.TAX.CODE)와 NIBR 학명·과명 연결 — 조롱박딱정벌레 3종은 NIBR에서 이명 레코드로만 확인되어 해당 ID 사용. 그 외 분류군은 NIBR 연결 미완(국가생물종 코드 공란). 로컬 CSV 가져오기로 보완 가능 1.4.0: 조류 69종을 NIBR 조류 목록(617종)과 학명으로 연결(양비둘기는 NIBR 대표국명 낭비둘기를 이명으로 등록). 조류 관찰종은 data/birds.json으로 학명·종 ID 조회"
+  },
+  {
+   "id": "ISS-013",
+   "title": "플레이백 관찰거리 구간 경계 중복",
+   "elements": [
+    "ES.EVT.PLAYBACK"
+   ],
+   "status": "open",
+   "detail": "조류 플레이백 조사표의 관찰거리 구간(50m 이하 / 50~100m / 100~150m / 150m 이상)이 50·100·150m에서 겹침.",
+   "resolution": "조사표 표기를 그대로 코드화(PD-01~04). 경계값을 ‘50m 이하 / 50 초과~100m / 100 초과~150m / 150m 초과’로 명확히 하는 개정 검토 필요."
+  },
+  {
+   "id": "ISS-014",
+   "title": "날씨 척도 분류군 간 상이",
+   "elements": [
+    "ES.EVT.WEATHER"
+   ],
+   "status": "accepted",
+   "detail": "식물·곤충 전자야장은 맑음/흐림/비/기타, 조류 조사표는 구름없음/일부흐림/흐림/약한안개/조사불가를 사용.",
+   "resolution": "같은 코드목록(CL.WEATHER)에 조류 코드(WX-05~08)를 추가하고 흐림(WX-02)은 공유. 분류군 간 비교 시 구름없음·일부흐림→맑음 계열로 묶는 변환표 필요."
   }
  ],
  "speciesSource": {
