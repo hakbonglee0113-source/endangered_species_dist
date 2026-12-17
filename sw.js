@@ -1,9 +1,9 @@
 /* 멸종위기종 전자야장 Service Worker */
-const VER = 'v2.5.7';
+const VER = 'v2.5.8';
 const SHELL = 'es-shell-' + VER;
 const TILES = 'es-tiles';
 const SHELL_FILES = ['./', './index.html', './registry.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
-  './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
+  './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/app-qr.png',
   './data/endangered.json', './data/plants.json', './data/insects.json', './data/birds.json', './config.js', './vendor/supabase.js'];
 const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];

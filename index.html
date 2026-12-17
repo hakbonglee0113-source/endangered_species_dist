@@ -457,7 +457,8 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.5.7';
+const APP_VER = '2.5.8';
+const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
   insect: { ko: '곤충', color: '#b36a0e', co: 'insects', sketch: '조사지 약도', grp: 'IN', ex: '붉은점모시나비' },
@@ -1230,6 +1231,10 @@ async function paneSet() {
       <div class="grid2"><div><label>책임 성명</label><input id="sN" value="${esc(SET.name)}"></div><div><label>소속</label><input id="sO" value="${esc(SET.org)}"></div>
       <div><label>보조 성명</label><input id="sAN" value="${esc(SET.aName)}"></div><div><label>소속</label><input id="sAO" value="${esc(SET.aOrg)}"></div></div>
       <button class="btn block" style="margin-top:10px" id="sSave">저장</button></div>
+    <div class="card"><h3>앱 주소 · QR코드</h3><div class="hint">조사원에게 QR코드를 보내거나 인쇄해 두면, 휴대폰 카메라로 비춰 바로 앱을 열 수 있습니다.</div>
+      <img src="icons/app-qr.png" alt="전자야장 앱 주소 QR코드" style="display:block;width:180px;max-width:60%;margin:12px auto 6px;border-radius:12px;border:1px solid var(--line)">
+      <div style="text-align:center;font-size:12px;word-break:break-all;color:var(--muted);margin-bottom:10px">${esc(APP_URL)}</div>
+      <div class="stack"><button class="btn" id="qrDl">QR코드 이미지 저장·공유 (PNG)</button><button class="btn line" id="urlCp">앱 주소 복사</button></div></div>
     <div class="card"><h3>내보내기</h3><div class="stack">
       ${TAXON_IDS.map(t => `<button class="btn ghost" data-xcsv="${t}">${taxKo(t)} 야장 CSV (엑셀용)</button>`).join('')}
       ${TAXON_IDS.map(t => `<button class="btn ghost" data-xpdf="${t}">${taxKo(t)} 야장 PDF로 저장</button>`).join('')}
@@ -1245,6 +1250,8 @@ async function paneSet() {
   $('#sSave').onclick = () => { SET.name = $('#sN').value.trim(); SET.org = $('#sO').value.trim(); SET.aName = $('#sAN').value.trim(); SET.aOrg = $('#sAO').value.trim(); saveSet(); updateWatermark(); ST.who = null; toast('저장했습니다'); };
   $$('[data-xcsv]').forEach(b => b.onclick = () => exportCSV(b.dataset.xcsv)); $$('[data-xpdf]').forEach(b => b.onclick = () => pdfRecords(b.dataset.xpdf));
   $('#pS').onclick = pdfStats; $('#xJ').onclick = exportJSON;
+  $('#qrDl').onclick = async () => { try { const r = await fetch('icons/app-qr.png'); if (!r.ok) throw 0; await saveFile(await r.blob(), '전자야장_앱주소_QR코드.png'); } catch (_) { toast('QR코드 이미지를 불러오지 못했습니다'); } };
+  $('#urlCp').onclick = async () => { try { await navigator.clipboard.writeText(APP_URL); toast('앱 주소를 복사했습니다'); } catch (_) { prompt('앱 주소를 길게 눌러 복사하세요', APP_URL); } };
   $('#iJ').onchange = importJSON;
   $('#xDel').onclick = async () => { if (!RECS.length) return toast('삭제할 자료가 없습니다'); if (await confirmBox(`이 기기에 저장된 야장 <b>${RECS.length}건</b>을 모두 지웁니다.<br>서버에 올라간 기록은 남아 있고 다음 동기화 때 다시 내려받습니다. 서버에 올라가지 않은 기록(${SYNC.pending()}건)은 복구할 수 없습니다.`, '이 기기에서 모두 삭제', true)) { await DB.clear(); if (AUTH.uid()) localStorage.removeItem(PULL_KEY()); await reload(); paneSet(); toast('모두 삭제했습니다'); } };
 }
