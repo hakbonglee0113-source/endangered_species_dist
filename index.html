@@ -483,7 +483,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.6.5';
+const APP_VER = '2.6.6';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
@@ -1653,7 +1653,7 @@ function pbHTML() {
   const num3 = (i, k, l) => `<label class="fld"><span>${l}</span><div class="inrow"><input data-k="pb.${i}.${k}" type="number" inputmode="numeric" min="0" step="1" value="${esc(P[i][k] ?? '')}"></div></label>`;
   const sw = `<button type="button" class="slide ${f.pbLink ? 'on' : ''}" data-act="pbLink" role="switch" aria-checked="${!!f.pbLink}"><span class="side l">비연동</span><span class="trk"></span><span class="side r">연동</span>
       <span class="lbs"><b>${f.pbLink ? '개체수 연동' : '개체수 비연동'}</b><small>${f.pbLink ? '정점별 개체수(M+F+U) 합계가 ‘2. 조사지정보’의 개체수(성체 기준)에 자동 입력됩니다' : '‘2. 조사지정보’의 개체수(성체 기준)는 직접 적습니다. 오른쪽으로 밀면 정점 개체수와 연동'}</small></span></button>`;
-  return sw + `<div class="note">정점마다 ＋ 정점 추가로 기록합니다. 관찰방법 S/C: 소리(노래·울음), V: 육안. 개체수는 M(수컷)·F(암컷)·U(미상)으로 나눠 적습니다.</div>` + P.map((x, i) => `<div class="item pb-pt"><div class="item-h">정점 ${i + 1}<button type="button" class="btn sm red" data-act="pbDel" data-i="${i}">삭제</button></div>
+  return sw + (isUnconf() ? `<div class="hint" style="margin:-4px 0 10px">🔒 2. 조사지정보의 서식 가능 여부에 체크하셨으므로 정점별 개체수(M/F/U)는 입력할 수 없습니다. 체크를 해제하면 다시 입력할 수 있습니다</div>` : '') + `<div class="note">정점마다 ＋ 정점 추가로 기록합니다. 관찰방법 S/C: 소리(노래·울음), V: 육안. 개체수는 M(수컷)·F(암컷)·U(미상)으로 나눠 적습니다.</div>` + P.map((x, i) => `<div class="item pb-pt"><div class="item-h">정점 ${i + 1}<button type="button" class="btn sm red" data-act="pbDel" data-i="${i}">삭제</button></div>
       <label class="fld"><span>시작 시간</span><div class="inrow"><input data-k="pb.${i}.t" type="time" value="${esc(x.t ?? '')}"><button type="button" class="nb" data-act="now" data-for="pb.${i}.t">지금</button></div></label>
       ${cg(i, 'dist', '관찰거리', PB_DIST, 'radio')}${cg(i, 'obs', '관찰방법', PB_OBS, 'check')}${cg(i, 'resp', '세력권 대응', PB_RESP, 'radio')}
       <div class="lab">개체수 (성별 M/F/U)</div><div class="mfu">${num3(i, 'm', 'M 수컷')}${num3(i, 'f', 'F 암컷')}${num3(i, 'u', 'U 미상')}</div>
@@ -1671,9 +1671,10 @@ const LOCKS = {   // [키, 확인창에 보일 이름] — 이름 null은 화면
   insect: [['stage', '성장단계'], ['stageN', '단계별 개체수'], ['reproPct', '생식가능 개체수 비율'], ['sizeSamples', '개체평균크기'], ['size', null]],
   bird: [] };
 const LOCK_SET = Object.fromEntries(Object.entries(LOCKS).map(([t, L]) => [t, new Set(L.map(x => x[0]))]));
-const LOCK_LIST = { plant: '개체수(0으로 기록), 기존 대비 변동, 변동사유, 개체군 구조 전체(분포형태·생식가능개체수·개체평균높이·분포면적·성장단계·단계별 개체수), 소집단', insect: '개체수(0으로 기록), 성장단계, 단계별 개체수, 생식가능 개체수 비율, 개체평균크기', bird: '개체수(0으로 기록)' };
+const LOCK_LIST = { plant: '개체수(0으로 기록), 기존 대비 변동, 변동사유, 개체군 구조 전체(분포형태·생식가능개체수·개체평균높이·분포면적·성장단계·단계별 개체수), 소집단', insect: '개체수(0으로 기록), 성장단계, 단계별 개체수, 생식가능 개체수 비율, 개체평균크기', bird: '개체수(0으로 기록), 플레이백 정점별 개체수(M/F/U)' };
 const isUnconf = () => !!(F && F.f[UNCONF_K[F.taxon]]);
-const countLocked = k => isUnconf() && (k === 'count' || LOCK_SET[F.taxon].has(baseKey(k)));
+const PB_MFU = /^pb\.\d+\.[mfu]$/;   // 조류 플레이백 정점별 개체수(M/F/U)
+const countLocked = k => isUnconf() && (k === 'count' || LOCK_SET[F.taxon].has(baseKey(k)) || (F.taxon === 'bird' && PB_MFU.test(k)));
 const lockNote = () => `<div class="hint" style="margin:-6px 0 12px">🔒 ${UNCONF_LB[F.taxon]}에 체크하셨으므로 다음 항목은 입력할 수 없습니다 — ${LOCK_LIST[F.taxon]}. 체크를 해제하면 다시 입력할 수 있습니다</div>`;
 const lockHas = (k, v) => k === 'sizeSamples' ? sizeVals(F.f).length > 0 : k === 'sub' ? (v || []).some(g => g && Object.values(g).some(x => !isEmpty(x)))
   : Array.isArray(v) ? v.length > 0 : v && typeof v === 'object' ? Object.values(v).some(x => !isEmpty(x)) : !isEmpty(v);
@@ -1681,6 +1682,7 @@ function lockFilled() {   // 잠글 때 지워질 값
   const f = F.f, L = [];
   if (num(f.count) > 0) L.push(`개체수 ${f.count}개체`);
   LOCKS[F.taxon].forEach(([k, lb]) => { if (lb && lockHas(k, f[k])) L.push(lb); });
+  if (F.taxon === 'bird' && pbSum(f).n > 0) L.push(`플레이백 정점별 개체수(M/F/U, 합계 ${pbSum(f).n}개체)`);
   return L;
 }
 function applyLock() {   // 개체수 0, 나머지 잠금 항목은 비움
@@ -1689,6 +1691,7 @@ function applyLock() {   // 개체수 0, 나머지 잠금 항목은 비움
   LOCKS[F.taxon].forEach(([k]) => { const v = f[k];
     f[k] = k === 'sizeSamples' ? [{}] : Array.isArray(v) ? [] : v && typeof v === 'object' ? {} : '';
     Object.keys(f).filter(x => x.startsWith(k + '__')).forEach(x => { delete f[x]; }); F.auto.delete(k); });
+  if (F.taxon === 'bird') (f.pb || []).forEach(x => { ['m', 'f', 'u'].forEach(c => { if (x) x[c] = ''; }); });
 }
 function lockUI() {   // 화면을 그린 뒤 잠금 항목을 비활성화
   if (!isUnconf()) return; const fb = $('#fbody');
