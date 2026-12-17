@@ -254,7 +254,7 @@ textarea:focus{border-color:var(--navy2)}
 .cbtns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .item{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:10px}
 .item-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;color:var(--navy);margin-bottom:6px}
-.co-row{display:grid;grid-template-columns:1fr 92px 36px;gap:6px;margin-bottom:6px;align-items:center}
+.co-row{display:grid;grid-template-columns:1fr 92px 36px;gap:6px;margin-bottom:6px;align-items:center}.co-row.name{grid-template-columns:1fr 36px}
 .co-row input,.co-row select{padding:10px;border:1px solid var(--line);border-radius:10px;width:100%;min-width:0;background:#fff;outline:0}
 .del{border:0;background:#fdecea;color:var(--danger);border-radius:9px;height:38px;font-weight:800}
 .tree-g{background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:8px;overflow:hidden}
@@ -481,12 +481,12 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.6.0';
+const APP_VER = '2.6.1';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
   insect: { ko: '곤충', color: '#b36a0e', co: 'insects', sketch: '조사지 약도', grp: 'IN', ex: '붉은점모시나비' },
-  bird: { ko: '조류', color: '#1f62a8', co: null, sketch: '조사지 약도', grp: 'AV', ex: '팔색조' }
+  bird: { ko: '조류', color: '#1f62a8', co: 'birdco', sketch: '조사지 약도', grp: 'AV', ex: '팔색조' }
 };
 const TAXON_IDS = Object.keys(TAXA);
 const taxKo = t => (TAXA[t] || {}).ko || t;
@@ -731,7 +731,7 @@ const SCHEMA = {
   bird: [
     [{ t: 'auto' },
       { t: 'sec', label: '조사개요' },
-      { k: 'species', label: '조사종명', t: 'text', req: 1, ac: 'birdsp', ph: '예: 팔색조 (멸종위기종·관찰종 자동완성)' },
+      { k: 'species', label: '조사종명', t: 'text', req: 1, ac: 'birdsp', ph: '예: 팔색조 (국명 자동완성)' },
       { t: 'serial' },
       { k: 'round', label: '조사차수', t: 'number', unit: '차', step: '1', min: 1 },
       { k: 'date', label: '조사일자', t: 'date', req: 1 },
@@ -776,6 +776,8 @@ const SCHEMA = {
       { t: 'pb' }],
     [{ t: 'sec', label: '종합 내용' },
       { k: 'comment', label: '종합 내용', t: 'area', ph: '정점별 특이사항(둥지, 새끼 등), 서식지 관리 유형, 개체가 발견되지 않은 지점의 추후 조사 필요 여부 등' },
+      { t: 'sec', label: '동서출현종' },
+      { t: 'co', mode: 'name' },
       { t: 'sec', label: '현장 사진 · 조사지 약도' },
       { t: 'media', sketch: '조사지 약도' }]
   ]
@@ -1756,11 +1758,11 @@ function estSetsHTML() {
 }
 function coHTML(mode) {
   const c = F.f.co;
-  return c.map((r, i) => `<div class="co-row"><input data-k="co.${i}.name" data-ac="${TAXA[F.taxon].co || 'plants'}" autocomplete="off" spellcheck="false" placeholder="국명 (글자 입력 시 자동완성)" value="${esc(r.name ?? '')}">
-      ${mode === 'layer' ? `<select data-k="co.${i}.layer">${['', 'T', 'S', 'H'].map(l => `<option ${r.layer === l ? 'selected' : ''} value="${l}">${l ? `${l} (${{ T: '교목', S: '관목', H: '초본' }[l]})` : '층'}</option>`).join('')}</select>`
+  return c.map((r, i) => `<div class="co-row ${mode === 'name' ? 'name' : ''}"><input data-k="co.${i}.name" data-ac="${TAXA[F.taxon].co || 'plants'}" autocomplete="off" spellcheck="false" placeholder="국명 (글자 입력 시 자동완성)" value="${esc(r.name ?? '')}">
+      ${mode === 'name' ? '' : mode === 'layer' ? `<select data-k="co.${i}.layer">${['', 'T', 'S', 'H'].map(l => `<option ${r.layer === l ? 'selected' : ''} value="${l}">${l ? `${l} (${{ T: '교목', S: '관목', H: '초본' }[l]})` : '층'}</option>`).join('')}</select>`
         : `<input data-k="co.${i}.n" type="number" inputmode="numeric" placeholder="개체수" value="${esc(r.n ?? '')}">`}
       <button type="button" class="del" data-act="coDel" data-i="${i}">✕</button></div>`).join('')
-    + `<button type="button" class="btn ghost block" data-act="coAdd" style="margin-top:4px">＋ 출현종 추가</button>`;
+    + `<button type="button" class="btn ghost block" data-act="coAdd" style="margin-top:4px">＋ 출현종 추가${c.length ? ` (${c.length})` : ''}</button>`;
 }
 const habVal = x => Array.isArray(x) ? (x[0] || '') : (x || '');
 function treeHTML(fd) {
@@ -1818,9 +1820,11 @@ function acLoad(kind) {
   if (AC.data[kind]) return Promise.resolve(AC.data[kind]);
   if (kind === 'birdsp') return AC.wait[kind] ||= Promise.all([acLoad('endangered'), acLoad('birds')]).then(([E, B]) => {   // 멸종위기종 먼저, 나머지 조류는 관찰종
     const have = new Set(E.map(o => o.n)); return (AC.data[kind] = [...E, ...B.filter(o => !have.has(o.n))]); });
+  if (kind === 'birdco') return AC.wait[kind] ||= Promise.all([acLoad('endangered'), acLoad('birds')]).then(([E, B]) => {   // 동서출현종(조류): 멸종위기 조류(등급 표시) + 나머지 조류, 다른 분류군 제외
+    const EB = E.filter(o => o.g === '조류'), have = new Set(EB.map(o => o.n)); return (AC.data[kind] = [...EB, ...B.filter(o => !have.has(o.n))]); });
   return AC.wait[kind] ||= fetch(AC_SRC[kind]).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
     const L = kind === 'endangered' ? j.species.map(x => ({ n: x.name, sci: x.sci, sub: `${x.grade}급 · ${x.group}`, g: x.group }))
-      : kind === 'birds' ? j.species.map(x => ({ n: x.name, sci: x.sci, sub: `관찰종 · ${x.family || '조류'}`, g: '조류', code: x.code, fam: x.family }))
+      : kind === 'birds' ? j.species.map(x => ({ n: x.name, sci: x.sci, sub: x.family || '조류', g: '조류', code: x.code, fam: x.family }))
       : j.names.map(n => ({ n }));
     L.forEach(o => { o.k = acNorm(o.n); });
     if (kind === 'birds') BIRD_SP = new Map(L.map(o => [o.n, { sci: o.sci, code: o.code, family: o.fam }]));
@@ -1937,7 +1941,7 @@ TAXON_IDS.forEach(t => {
   SCHEMA[t].forEach(tab => tab.forEach(fd => {
     if (fd.t === 'stageN') fd.label = '단계별 개체수';
     if (fd.t === 'sub') fd.label = '소집단';
-    if (fd.t === 'co') fd.label = '공동/동서출현종';
+    if (fd.t === 'co') fd.label = t === 'bird' ? '동서출현종' : '공동/동서출현종';
     if (fd.t === 'tree') fd.label = t === 'plant' ? '서식처 유형' : '서식지 유형';
   }));
   const c = SCHEMA[t].flat().filter(x => x.t === 'coord'); c[0].dl = '실측 좌표'; c[1].dl = '기존 좌표';
@@ -2047,7 +2051,7 @@ fb.addEventListener('click', async e => {
   if (act === 'pick') { markManual(b.dataset.lat); openPicker(b.dataset.lat, b.dataset.lon); }
   if (act === 'subAdd') { f.sub.push({}); changed('sub'); renderTab(); }
   if (act === 'subDel') { f.sub.splice(+b.dataset.i, 1); changed('sub'); renderTab(); }
-  if (act === 'coAdd') { f.co.push({}); changed('co'); renderTab(); const ins = $$('.co-row input', fb); ins.length && ins[ins.length - (F.taxon === 'plant' ? 1 : 2)].focus(); }
+  if (act === 'coAdd') { f.co.push({}); changed('co'); renderTab(); const ins = $$('.co-row input', fb); ins.length && ins[ins.length - (F.taxon === 'insect' ? 2 : 1)].focus(); }
   if (act === 'coDel') { f.co.splice(+b.dataset.i, 1); changed('co'); renderTab(); }
   if (act === 'sizeAdd') { f.sizeSamples.push({}); changed('sizeSamples'); renderTab(); const ins = $$('input[data-k^="sizeSamples."]', fb); ins.length && ins[ins.length - 1].focus(); }
   if (act === 'sizeDel') { f.sizeSamples.splice(+b.dataset.i, 1); if (!f.sizeSamples.length) f.sizeSamples.push({}); syncSizeMean(); changed('sizeSamples'); renderTab(); }
@@ -3246,7 +3250,7 @@ window.showDetail = showDetail; window.openForm = openForm;
   try { await DB.open(); } catch (e) { toast('저장소를 열 수 없습니다: ' + e); }
   await authBoot(); AUTH.entered = true; updateWatermark();
   try { await reload(); if (RECS.some(r => OLD_LABELS.countCls[r.f.countCls] || OLD_LABELS.rock[r.f.rock])) { await migrateOldLabels(); await reload(); } if (RECS.length) fitAll(); } catch (e) { toast('저장소를 열 수 없습니다: ' + e); }
-  if (RECS.some(r => r.taxon === 'bird')) acLoad('birds');   // 조류 관찰종 학명·종 ID 조회용
+  if (RECS.some(r => r.taxon === 'bird')) acLoad('birds');   // 조류(멸종위기종 외) 학명·종 ID 조회용
   if ('serviceWorker' in navigator) {   // 새 버전을 올리면 바로 적용 (GitHub Pages 10분 캐시 무시, 작성 중이면 저장 후 적용)
     const had = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(r => { r.update().catch(() => {}); }).catch(() => {});
