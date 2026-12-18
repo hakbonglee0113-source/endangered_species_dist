@@ -321,12 +321,13 @@ textarea:focus{border-color:var(--navy2)}
 .thrc{display:grid;grid-template-columns:1fr;gap:6px}
 .thrc select{padding:10px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff;font-size:14px}
 #fPause.on,#fVoice.on{background:#fff;color:var(--navy)}
-#voBar{position:absolute;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:2px solid var(--navy);box-shadow:0 -6px 20px rgba(20,30,60,.18);padding:10px 12px calc(10px + var(--sab));max-height:46vh;overflow:auto}
+#voBar{position:absolute;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:2px solid var(--navy);box-shadow:0 -6px 20px rgba(20,30,60,.18);padding:10px 12px calc(10px + var(--sab));max-height:40vh;overflow:auto}
 #voBar[hidden]{display:none}#scForm.vo #fbody{padding-bottom:240px}.vo-top{display:flex;align-items:center;gap:8px}.vo-st{flex:1;min-width:0;font-size:13px;color:var(--muted)}
 .vo-mic{width:46px;height:46px;border-radius:50%;border:0;background:var(--navy);color:#fff;display:grid;place-items:center;flex:0 0 auto}
 #voBar.rec .vo-mic{background:#c0352b;animation:voPulse 1.1s ease-in-out infinite}@keyframes voPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,53,43,.45)}50%{box-shadow:0 0 0 9px rgba(192,53,43,0)}}
-#voBar.rec .vo-st{color:#c0352b;font-weight:600}#voX{color:var(--muted)}
-#voOut{margin:6px 0 4px;font-size:13.5px}#voOut .vo-said{color:var(--muted);margin-bottom:2px}#voOut .vo-ok{color:#1f6b40}#voOut .vo-no{color:#b3261e}
+#voX{color:var(--muted)}
+#voBar.pz{display:none}#voOut{margin:6px 0 4px;font-size:13.5px}#voOut .vo-e{padding:4px 0;border-bottom:1px dashed var(--line)}#voOut .vo-e.old{opacity:.55;font-size:12px;padding:2px 0}#voOut .vo-e.old>div{line-height:1.35}#voOut .vo-said span{font-size:11px;margin-right:4px}
+.vo-st.on{color:#c0352b;font-weight:600}.vo-st.warn{color:#8a5a00}.vo-st.err{color:#b3261e;font-weight:600}#voOut .vo-said{color:var(--muted);margin-bottom:2px}#voOut .vo-ok{color:#1f6b40}#voOut .vo-no{color:#b3261e}
 .vo-in{display:flex;gap:6px}.vo-in input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px}
 .vo-ex{margin:0 0 10px;padding-left:18px;font-size:14px;line-height:1.7}
 #pauseOv{position:absolute;left:0;right:0;bottom:0;top:56px;z-index:20;background:rgba(22,35,90,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
@@ -529,7 +530,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.7.4';
+const APP_VER = '2.7.5';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
@@ -1984,9 +1985,9 @@ function pauseUI() {
   $('#fPause').classList.toggle('on', on); $('#fPause').setAttribute('aria-label', on ? '이어서 작성' : '작성 중단');
   if (on) { const tick = () => { const sec = Math.floor((Date.now() - s.pausedAt) / 1000); $('#pauseClk').textContent = `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`; }; tick(); pauseT = setInterval(tick, 1000); }
 }
-function pauseStart() { const s = F && F.sess; if (!s || s.pausedAt) return; acClose(); document.activeElement && document.activeElement.blur && document.activeElement.blur();
+function pauseStart() { const s = F && F.sess; if (!s || s.pausedAt) return; if (VO.want) { VO.resume = true; voStopListen(); } { const vb = $('#voBar'); if (vb) vb.classList.add('pz'); } acClose(); document.activeElement && document.activeElement.blur && document.activeElement.blur();
   s.pausedAt = Date.now(); s.pauses = (s.pauses || 0) + 1; saveDraft(); pauseUI(); }
-function pauseEnd(at = Date.now()) { const s = F && F.sess; if (!s || !s.pausedAt) return; s.paused = (s.paused || 0) + Math.max(0, at - s.pausedAt); s.pausedAt = null; saveDraft(); pauseUI(); }
+function pauseEnd(at = Date.now()) { const s = F && F.sess; if (!s || !s.pausedAt) return; s.paused = (s.paused || 0) + Math.max(0, at - s.pausedAt); s.pausedAt = null; saveDraft(); pauseUI(); { const vb = $('#voBar'); if (vb) vb.classList.remove('pz'); } if (VO.resume && $('#voBar') && !$('#voBar').hidden) { VO.resume = false; voStart(); } }
 $('#fVoice').onclick = () => { const b = $('#voBar'); b && !b.hidden ? voClose() : voOpen(); };
 $('#fPause').onclick = () => (F && F.sess && F.sess.pausedAt ? pauseEnd() : pauseStart()); $('#pauseGo').onclick = () => pauseEnd();
 $('#fTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTab(+b.dataset.t); });
@@ -2705,7 +2706,7 @@ function voParse(text) {
   }
   return { ops, miss, FD };
 }
-const VO = { rec: null, on: false, undo: null };
+const VO = { rec: null, on: false, want: false, undos: [], log: [], q: Promise.resolve(), fails: 0, lastHeard: 0, started: 0, last: ['', 0], resume: false };   // want: 계속 듣기 상태
 async function voApply(text) {
   if (!F) return;
   const { ops, miss, FD } = voParse(text), f = F.f, done = [], skip = [...miss.map(m => '알아듣지 못함: ' + m)];
@@ -2714,13 +2715,13 @@ async function voApply(text) {
   const lab = k => { const m = /^pb\.(\d+)\.(\w+)$/.exec(k); if (m) return `정점 ${+m[1] + 1} ${({ m: 'M(수컷)', f: 'F(암컷)', u: 'U(미상)', resp: '대응', dist: '관찰거리', obs: '관찰방법' })[m[2]] || m[2]}`; return (FD.get(baseKey(k)) || {}).label || k; };
   for (const o of ops) {
     if (o.op === 'cmd') {
-      if (o.v === 'undo') { voUndo(); return; }
+      if (o.v === 'undo') { voUndo(text); return; }
       if (o.v === 'next' || o.v === 'prev' || o.v === 'tab') { const n = TABS[F.taxon].length, to = o.v === 'tab' ? o.n - 1 : F.tab + (o.v === 'next' ? 1 : -1);
         if (to >= 0 && to < n) { const b = $(`#fTabs button[data-t="${to}"]`); if (b) b.click(); done.push(`${TABS[F.taxon][to]} 탭으로 이동`); } else skip.push('이동할 탭이 없음'); continue; }
       if (o.v === 'save') { voClose(); $('#fSave').click(); return; }
       if (o.v === 'auto') { const b = document.createElement('button'); await autoFill(b); done.push('현재 위치·날씨 자동 기입'); continue; }
       if (o.v === 'pbAdd') { if (F.taxon !== 'bird') { skip.push('정점 추가는 조류 야장에서만'); continue; } f.pb ||= []; f.pb.push({ pt: f.pb.length + 1, t: nowHM() }); changed('pb'); rerender = true; done.push(`정점 ${f.pb.length} 추가`); continue; }
-      if (o.v === 'pause') { voClose(); $('#fPause').click(); return; }
+      if (o.v === 'pause') { $('#fPause').click(); voLog(text, ['작성 중단 — 마이크도 잠시 끕니다'], []); return; }
       continue;
     }
     const k = o.k;
@@ -2740,56 +2741,87 @@ async function voApply(text) {
     const val = o.op === 'clear' ? '(지움)' : o.op === 'del' ? `${o.v} 해제` : typeof o.v === 'boolean' ? (o.v ? '예' : '아니오') : o.v;
     done.push(o.show && /[\d]/.test(o.show) && k.includes('.') ? o.show : `${lab(k)}: ${val}`);
   }
-  if (done.length) VO.undo = snap;
+  if (done.length) { VO.undos.push(snap); if (VO.undos.length > 30) VO.undos.shift(); }
   if (rerender) renderTab();
-  voShow(text, done, skip);
+  voLog(text, done, skip);
   qLog('voice_cmd', { ok: done.length, miss: skip.length });
 }
-function voUndo() {
-  const s = VO.undo; if (!s || !F) { voShow('', [], ['되돌릴 음성 입력이 없음']); return; }
-  F.f = s.f; F.auto = new Set(s.auto); F.voice = new Set(s.voice); VO.undo = null; F.dirty = true; saveDraft(); renderTab(); voShow('', ['방금 음성 입력을 되돌렸습니다'], []);
+function voUndo(said = '') {   // 마지막 한 마디의 음성 입력을 되돌림 (여러 번 누르면 차례로)
+  const sn = VO.undos.pop(); if (!sn || !F) { voLog(said, [], ['되돌릴 음성 입력이 없음']); return; }
+  F.f = sn.f; F.auto = new Set(sn.auto); F.voice = new Set(sn.voice); F.dirty = true; saveDraft(); renderTab(); voLog(said, ['직전 음성 입력을 되돌렸습니다'], []);
 }
-function voShow(text, done, skip) {
+function voLog(text, done, skip) {   // 최근 말한 내용과 적용 결과 (새 것이 위)
+  VO.log.unshift({ text, done, skip, t: nowHM() }); VO.log = VO.log.slice(0, 5); voShow();
+}
+function voShow() {
   const box = $('#voOut'); if (!box) return;
-  box.innerHTML = (text ? `<div class="vo-said">“${esc(text)}”</div>` : '') + done.map(d => `<div class="vo-ok">✔ ${esc(d)}</div>`).join('') + skip.map(d => `<div class="vo-no">✖ ${esc(d)}</div>`).join('');
-  $('#voUndo').hidden = !VO.undo;
+  box.innerHTML = VO.log.map((x, i) => `<div class="vo-e ${i ? 'old' : ''}">${x.text ? `<div class="vo-said"><span>${x.t}</span> “${esc(x.text)}”</div>` : ''}${x.done.map(d => `<div class="vo-ok">✔ ${esc(d)}</div>`).join('')}${x.skip.map(d => `<div class="vo-no">✖ ${esc(d)}</div>`).join('')}</div>`).join('');
+  const u = $('#voUndo'); if (u) u.hidden = !VO.undos.length;
+}
+const voSt = (t, cls = '') => { const e = $('#voSt'); if (e) { e.textContent = t; e.className = 'vo-st ' + cls; } };
+function voMicUI() { const b = $('#voBar'); if (!b) return; b.classList.toggle('rec', VO.want); const m = $('#voMic'); if (m) m.setAttribute('aria-label', VO.want ? '마이크 끄기' : '마이크 켜기'); }
+function voEnqueue(t) {   // 한 마디씩 차례로 적용 (확인 창이 떠 있으면 닫힐 때까지 다음 말은 기다림)
+  const now = Date.now(); if (t === VO.last[0] && now - VO.last[1] < 2000) return; VO.last = [t, now];   // 일부 안드로이드의 같은 문장 중복 결과 무시
+  VO.q = VO.q.then(() => voApply(t)).catch(() => {});
 }
 function voOpen() {
   if (!F) return;
   let bar = $('#voBar');
   if (!bar) { bar = document.createElement('div'); bar.id = 'voBar';
     bar.innerHTML = `<div class="vo-top"><button type="button" class="vo-mic" id="voMic" aria-label="말하기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
-      <div class="vo-st" id="voSt">마이크를 누르고 말하세요</div><button type="button" class="btn sm line" id="voUndo" hidden>되돌리기</button><button type="button" class="btn sm ghost" id="voHelp">예시</button><button type="button" class="icon-btn" id="voX" aria-label="닫기">✕</button></div>
+      <div class="vo-st" id="voSt">마이크를 켜는 중…</div><button type="button" class="btn sm line" id="voUndo" hidden>되돌리기</button><button type="button" class="btn sm ghost" id="voHelp">예시</button><button type="button" class="icon-btn" id="voX" aria-label="닫기">✕</button></div>
       <div id="voOut"></div><form id="voForm" class="vo-in"><input id="voTxt" placeholder="또는 글로 입력: 날씨 맑음, 개체수 12" autocomplete="off" enterkeyhint="send"><button class="btn sm">적용</button></form>`;
     $('#scForm').appendChild(bar);
-    $('#voMic', bar).onclick = () => VO.on ? voStop() : voListen();
-    $('#voUndo', bar).onclick = voUndo; $('#voX', bar).onclick = voClose; $('#voHelp', bar).onclick = voHelp;
-    $('#voForm', bar).onsubmit = e => { e.preventDefault(); const t = $('#voTxt').value.trim(); if (t) { voApply(t); $('#voTxt').value = ''; } };
+    $('#voMic', bar).onclick = () => VO.want ? voStopListen() : voStart();
+    $('#voUndo', bar).onclick = () => voUndo(); $('#voX', bar).onclick = voClose; $('#voHelp', bar).onclick = voHelp;
+    $('#voForm', bar).onsubmit = e => { e.preventDefault(); const t = $('#voTxt').value.trim(); if (t) { VO.last = ['', 0]; voEnqueue(t); $('#voTxt').value = ''; } };
   }
-  bar.hidden = false; $('#fVoice').classList.add('on'); $('#scForm').classList.add('vo'); voShow('', [], []);
-  if (window.SpeechRecognition || window.webkitSpeechRecognition) voListen();
-  else $('#voSt').textContent = '이 브라우저는 음성 인식을 지원하지 않습니다 (안드로이드 Chrome 권장) — 아래에 글로 입력할 수 있습니다';
+  bar.hidden = false; $('#fVoice').classList.add('on'); $('#scForm').classList.add('vo'); VO.log = []; VO.undos = []; voShow();
+  voStart();
+}
+function voStart() {   // 마이크 켜기 — 끌 때까지 계속 듣고, 한 마디가 끝날 때마다 바로 적용
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { voSt('이 브라우저는 음성 인식을 지원하지 않습니다 (안드로이드 Chrome 권장) — 아래에 글로 입력할 수 있습니다', 'err'); return; }
+  VO.want = true; VO.fails = 0; VO.lastHeard = Date.now(); voMicUI(); voListen();
+  clearInterval(VO.idleT); VO.idleT = setInterval(() => { if (VO.want && Date.now() - VO.lastHeard > 10 * 60 * 1000) { voStopListen(); voSt('10분 동안 말이 없어 마이크를 껐습니다 — 누르면 다시 듣습니다'); } }, 30000);
 }
 function voListen() {
+  if (!VO.want || !F) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
-  if (!navigator.onLine) { $('#voSt').textContent = '음성 인식은 인터넷 연결이 필요합니다 — 아래에 글로 입력할 수 있습니다'; return; }
+  if (!navigator.onLine) { voSt('오프라인 — 인터넷이 연결되면 자동으로 다시 듣습니다 (아래에 글로 입력 가능)', 'warn'); return; }
   try { VO.rec && VO.rec.abort(); } catch (_) {}
-  const r = VO.rec = new SR(); r.lang = 'ko-KR'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  let fin = '';
-  r.onstart = () => { VO.on = true; $('#voBar').classList.add('rec'); $('#voSt').textContent = '듣는 중… 말을 마치면 자동으로 적용됩니다'; };
-  r.onresult = e => { let t = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript; else t += e.results[i][0].transcript; } $('#voSt').textContent = '듣는 중… ' + (fin + t); };
-  r.onerror = e => { const m = { 'not-allowed': '마이크 권한이 꺼져 있습니다 — 브라우저 설정에서 마이크를 허용해 주세요', 'service-not-allowed': '마이크 권한이 꺼져 있습니다', network: '음성 인식 서버에 연결하지 못했습니다 (인터넷 확인)', 'no-speech': '말소리가 들리지 않았습니다', 'audio-capture': '마이크를 찾지 못했습니다' }[e.error];
-    $('#voSt').textContent = m || '음성 인식 오류: ' + e.error; };
-  r.onend = () => { VO.on = false; const b = $('#voBar'); if (b) b.classList.remove('rec'); if (fin.trim()) { $('#voSt').textContent = '마이크를 누르고 다시 말하세요'; voApply(fin.trim()); } else if ($('#voSt') && /듣는 중/.test($('#voSt').textContent)) $('#voSt').textContent = '마이크를 누르고 말하세요'; };
-  try { r.start(); } catch (_) {}
+  const r = VO.rec = new SR(); r.lang = 'ko-KR'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+  r.onstart = () => { VO.on = true; VO.started = Date.now(); voSt('듣는 중 · 말하면 바로 체크됩니다', 'on'); };
+  r.onresult = e => { let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) { const tr = e.results[i][0].transcript;
+      if (e.results[i].isFinal) { if (tr.trim()) { VO.lastHeard = Date.now(); VO.fails = 0; voEnqueue(tr.trim()); } } else interim += tr; }
+    voSt(interim ? '🎙 ' + interim : '듣는 중 · 말하면 바로 체크됩니다', 'on'); };
+  r.onerror = e => {
+    if (e.error === 'no-speech' || e.error === 'aborted') return;   // 조용한 동안은 그냥 다시 듣기
+    const m = { 'not-allowed': '마이크 권한이 꺼져 있습니다 — 브라우저 설정에서 마이크를 허용해 주세요', 'service-not-allowed': '이 기기에서 음성 인식을 쓸 수 없습니다 (권한·설정 확인)', 'audio-capture': '마이크를 찾지 못했습니다', network: '음성 인식 서버 연결이 불안정합니다 — 다시 시도하는 중' }[e.error] || '음성 인식 오류: ' + e.error;
+    if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) { VO.want = false; voMicUI(); voSt(m, 'err'); } else { VO.fails++; voSt(m, 'warn'); } };
+  r.onend = () => { VO.on = false;   // 브라우저가 잠깐 끊어도(말이 없을 때·일정 시간 경과) 다시 켬
+    const bar = $('#voBar'), ok = VO.want && F && bar && !bar.hidden && !(F.sess && F.sess.pausedAt) && !document.hidden;
+    if (!ok) { voMicUI(); return; }
+    const quick = Date.now() - (VO.started || 0) < 1500; if (quick) VO.fails++;
+    if (VO.fails > 6) { VO.want = false; voMicUI(); voSt('음성 인식이 계속 끊깁니다 — 인터넷 연결을 확인하고 마이크를 다시 눌러 주세요', 'err'); return; }
+    setTimeout(voListen, quick ? 900 : 120); };
+  try { r.start(); } catch (_) { setTimeout(voListen, 600); }
 }
-function voStop() { try { VO.rec && VO.rec.stop(); } catch (_) {} }
-function voClose() { try { VO.rec && VO.rec.abort(); } catch (_) {} VO.on = false; const b = $('#voBar'); if (b) b.hidden = true; const m = $('#fVoice'); if (m) m.classList.remove('on'); const sf = $('#scForm'); if (sf) sf.classList.remove('vo'); }
+function voStopListen() { VO.want = false; clearInterval(VO.idleT); try { VO.rec && VO.rec.abort(); } catch (_) {} VO.on = false; voMicUI(); voSt('마이크 꺼짐 — 누르면 다시 계속 듣습니다'); }
+function voStop() { voStopListen(); }
+function voClose() { VO.want = false; VO.resume = false; clearInterval(VO.idleT); try { VO.rec && VO.rec.abort(); } catch (_) {} VO.on = false; voMicUI();
+  const b = $('#voBar'); if (b) b.hidden = true; const m = $('#fVoice'); if (m) m.classList.remove('on'); const sf = $('#scForm'); if (sf) sf.classList.remove('vo'); }
+document.addEventListener('visibilitychange', () => {   // 다른 앱으로 나가면 끄고, 돌아오면 다시 켬
+  if (document.hidden) { if (VO.want) { VO.resume = true; VO.want = false; try { VO.rec && VO.rec.abort(); } catch (_) {} } }
+  else if (VO.resume && F && $('#voBar') && !$('#voBar').hidden && !(F.sess && F.sess.pausedAt)) { VO.resume = false; voStart(); }
+});
+window.addEventListener('online', () => { if (VO.want && !VO.on) voListen(); });
 function voHelp() {
   const ex = { plant: ['날씨 맑음, 기온 이십삼 도', '개체수 서른다섯, 변동 감소', '성장단계 유묘 개화 및 결실기', '단계별 개체수 유묘 10 개화 및 결실기 25', '서식처 유형 침엽수림', '인위적 벌채 인간출입, 강도 고강도', '빛조건 반음지, 토습 적', '메모 계곡 상류에 소집단 추가 확인'],
     insect: ['날씨 흐림, 기온 18도', '개체수 열두 마리', '조사방법 뜰채 정점조사', '성장단계 성충 유충', '단계별 개체수 성충 8 유충 4', '위협 강도 심각, 발생시기 현재', '공동출현종 물방개 송장헤엄치게'],
     bird: ['날씨 구름없음, 바람 실바람, 소음 약함', '출현 있음, 개체수 3', '서식지 활엽수림', '정점추가', '정점 1 수컷 2 암컷 1 대응 있음 거리 50미터 이하 소리', '동서출현종 직박구리 박새', '종합 내용 둥지 1개 확인'] }[F.taxon];
-  showModal(`<h3>🎙 음성 입력 예시</h3><div class="hint" style="margin-bottom:8px">‘항목 이름 + 값’으로 말하고, 여러 항목은 쉼표처럼 끊어서 말하면 됩니다. 선택지만 말해도(예: “성충”) 한 항목에만 있는 선택지면 그 항목에 들어갑니다.</div>
+  showModal(`<h3>🎙 음성 입력 예시</h3><div class="hint" style="margin-bottom:8px"><b>마이크는 끌 때까지 계속 켜져 있습니다.</b> 한 마디 말하고 잠깐 쉬면 바로 야장에 체크되니, 화면을 보지 않고 이어서 말하면 됩니다. 잘못 들어갔으면 “되돌리기”(여러 번 가능).<br>‘항목 이름 + 값’으로 말하고, 여러 항목은 쉼표처럼 끊어서 말하면 됩니다. 선택지만 말해도(예: “성충”) 한 항목에만 있는 선택지면 그 항목에 들어갑니다.</div>
     <ul class="vo-ex">${ex.map(e => `<li>“${esc(e)}”</li>`).join('')}</ul>
     <div class="hint">다른 말: “해제·빼·지워”(체크 해제/지우기) · “다음 탭”, “이전 탭”, “3번 탭” · “현재 위치”(위치·날씨 자동 기입) · “되돌리기” · “저장” · “작성 중단”<br>숫자는 “12”, “열두”, “이십오”, “영하 3” 모두 됩니다. 메모·설명 항목은 그 뒤에 말한 내용이 모두 들어갑니다.<br>음성 인식은 인터넷이 필요하며 구글·애플의 음성 인식 서버를 거칩니다. 서식 가능 여부 체크로 잠긴 항목은 음성으로도 바뀌지 않습니다.</div>`, { acts: [['닫기', 'ghost']] });
 }
