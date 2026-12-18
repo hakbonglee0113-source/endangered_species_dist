@@ -437,7 +437,7 @@ textarea:focus{border-color:var(--navy2)}
 <aside id="drawer">
   <div class="dr-head">
     <div class="dr-title"><h2>조사기록</h2><button class="icon-btn" id="drClose" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="dr-tabs"><button data-p="search" class="on">검색</button><button data-p="stats">통계</button><button data-p="region" id="tabRegion" hidden>지역 분석</button><button data-p="reg">메타데이터</button><button data-p="set">설정·백업</button></div>
+    <div class="dr-tabs"><button data-p="search" class="on">검색</button><button data-p="stats">통계</button><button data-p="region" id="tabRegion" hidden>지역 분석</button><button data-p="reg" id="tabReg" hidden>메타데이터</button><button data-p="set">설정·백업</button></div>
   </div>
   <div class="dr-body" id="drBody"></div>
 </aside>
@@ -483,7 +483,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.6.6';
+const APP_VER = '2.6.8';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
@@ -1008,8 +1008,8 @@ $('#btnInstall').onclick = async () => {
    ========================================================= */
 let drPane = 'search', qText = '', qTaxon = 'all';
 function openDrawer() {
-  const adm = AUTH.isAdmin(); $('#tabRegion').hidden = !adm;
-  if (!adm && (drPane === 'region')) { drPane = 'search'; $$('.dr-tabs button').forEach(x => x.classList.toggle('on', x.dataset.p === 'search')); }
+  const adm = AUTH.isAdmin(); $('#tabRegion').hidden = !adm; $('#tabReg').hidden = !adm;   // 지역 분석·메타데이터: 관리자 전용
+  if (!adm && (drPane === 'region' || drPane === 'reg')) { drPane = 'search'; $$('.dr-tabs button').forEach(x => x.classList.toggle('on', x.dataset.p === 'search')); }
   if (!adm) ST.scope = 'mine';
   $('#drawer').classList.add('on'); $('#drBack').classList.add('on'); renderPane();
   pushLayer('drawer', () => { $('#drawer').classList.remove('on'); $('#drBack').classList.remove('on'); });
@@ -1056,6 +1056,7 @@ function detailHTML(r) {
   }).join('') + timingHTML(r) + stdInfoHTML(r);
 }
 function timingHTML(r) {
+  if (!AUTH.isAdmin()) return '';
   const t = timingSummary(r); if (!t) return '';
   const dt = x => new Date(x).toLocaleString('ko-KR'), F1 = t.first;
   return `<h4>작성 시간 (자동 기록)${t.practice ? ' <span class="tag prac">연습 기록 · 분석 제외</span>' : ''}</h4><dl>${F1 ? `<dt>작성 시작(＋ 버튼)</dt><dd>${dt(F1.start)}</dd><dt>최초 저장(저장 버튼)</dt><dd>${dt(F1.end)}</dd>
@@ -1188,7 +1189,7 @@ function statsBody(L, print) {
   }
   // 작성 효율 (연습 기록 제외)
   const TA = L.map(r => [r, timingSummary(r)]).filter(([, t]) => t && t.first), prac = TA.filter(([, t]) => t.practice).length, TM = TA.filter(([, t]) => !t.practice).map(([, t]) => t);
-  if (TA.length) {
+  if (TA.length && AUTH.isAdmin()) {   // 작성 효율은 관리자에게만 (조사자가 자기 기록 시간을 보고 입력 습관이 바뀌지 않도록)
     const perMin = (n, s) => n != null && s ? n / (s / 60) : null;
     const rowsT = [['최초 작성 소요 (경과, 분)', TM.map(t => t.first.wallSec / 60)], ['최초 작성 소요 (앱 사용, 분)', TM.map(t => t.first.activeSec / 60)],
       ['작성 중단 시간 (분)', TM.map(t => (t.first.pausedSec || 0) / 60)], ['사후 처리 시간 (앱 사용, 분)', TM.map(t => t.postActive / 60)],
@@ -1246,9 +1247,9 @@ async function admLoad(force) {
     try {
       const [P, D] = await Promise.all([fetchAllRows(() => AUTH.sb.from('profiles').select('id,email,name,org').order('created_at')),
         fetchAllRows(() => AUTH.sb.from('records').select('id,user_id,data,server_updated_at').eq('deleted', false).order('id'), 500)]);
-      const who = Object.fromEntries(P.map(x => [x.id, x.name || x.email]));
-      const byId = new Map(D.map(d => [d.id, { ...d.data, uid: d.user_id, _who: who[d.user_id] || '(삭제된 계정)', _srv: d.server_updated_at }]));
-      RECS.filter(r => r.sync && r.sync.status !== 'synced' && (!r.uid || r.uid === AUTH.uid())).forEach(r => byId.set(r.id, { ...r, _who: who[AUTH.uid()] || SET.name || '나' }));   // 아직 안 올라간 내 기록 포함
+      const who = Object.fromEntries(P.map(x => [x.id, x.name || x.email])), mail = Object.fromEntries(P.map(x => [x.id, x.email || '']));
+      const byId = new Map(D.map(d => [d.id, { ...d.data, uid: d.user_id, _who: who[d.user_id] || '(삭제된 계정)', _email: mail[d.user_id] || '', _srv: d.server_updated_at }]));
+      RECS.filter(r => r.sync && r.sync.status !== 'synced' && (!r.uid || r.uid === AUTH.uid())).forEach(r => byId.set(r.id, { ...r, _who: who[AUTH.uid()] || SET.name || '나', _email: mail[AUTH.uid()] || '' }));   // 아직 안 올라간 내 기록 포함
       RECS.filter(r => r.sync && r.sync.deleted).forEach(r => byId.delete(r.id));
       ADM.recs = [...byId.values()].filter(r => r && r.f && !r.deleted); ADM.at = Date.now(); ADM.err = null;
       qLog('admin_view', { n: ADM.recs.length }); flushLog();
@@ -1363,7 +1364,8 @@ async function paneRegion() {
   const rank = Object.keys(A).sort((x, y) => val(y) - val(x) || A[y].n - A[x].n);
   h += `<div class="card"><h3>${RG.unit === 'sido' ? '시·도' : '시·군·구'}별 ${esc(mLabel)} <span class="hint" style="font-weight:400">${rank.length}개 구역</span></h3>
     ${rank.length ? T([RG.unit === 'sido' ? '시·도' : '시·군·구', '조사 빈도', '조사지점', '고위협 지점', '종 수'], rank.map(c => `<tr data-rg="${c}" class="${RG.sel === c ? 'sel' : ''}"><td>${esc(nameOf(c))}</td>${fmtA(A[c]).map(x => `<td class="num">${x}</td>`).join('')}<td class="num">${Object.keys(A[c].sp).length}</td></tr>`)) : '<div class="hint">조건에 맞는 기록이 없습니다</div>'}
-    <div class="stack" style="margin-top:10px"><button class="btn ghost" id="rgCsv">지역·종별 통계 CSV 저장</button></div></div>`;
+    <div class="stack" style="margin-top:10px"><button class="btn ghost" id="rgSite">조사지점별 CSV 저장 (주소·좌표 포함)</button><button class="btn line" id="rgCsv">지역·종별 집계 CSV 저장</button></div>
+    <div class="hint" style="margin-top:6px">현재 고른 분류군·조사종명·연도 조건이 적용됩니다. ⚠ 조사지점 CSV에는 멸종위기종 출현 좌표가 들어 있으니 외부로 공유하지 마세요.</div></div>`;
   body.innerHTML = h;
   // 지도 (백지도: 배경 타일 없이 경계만)
   if (RG.map) { RG.view = [RG.map.getCenter(), RG.map.getZoom()]; RG.map.remove(); }
@@ -1386,8 +1388,26 @@ async function paneRegion() {
   if ($('#rgX')) $('#rgX').onclick = () => { RG.sel = null; paneRegion(); };
   $$('[data-rg]', body).forEach(tr => tr.onclick = () => { RG.sel = tr.dataset.rg; paneRegion(); body.scrollTop = 0; });
   $$('[data-rgsub]', body).forEach(tr => tr.onclick = () => { RG.unit = 'sgg'; RG.sel = tr.dataset.rgsub; RG.view = null; paneRegion(); body.scrollTop = 0; });
-  $('#rgCsv').onclick = () => rgCsv(LR, sgg, sido);
+  $('#rgCsv').onclick = () => rgCsv(LR, sgg, sido); $('#rgSite').onclick = () => rgSiteCsv(LR, sgg, sido);
   bindAdmBar(paneRegion);
+}
+function rgSiteCsv(LR, sgg, sido) {   // 조사지점(좌표 약 10m 단위) × 종 한 줄 — 주소(조사표 기재, 지번까지)·좌표 포함
+  const sn = Object.fromEntries(sido.features.map(f => [f.properties.c, f.properties.n])), gn = Object.fromEntries(sgg.features.map(f => [f.properties.c, f.properties.n]));
+  const M = new Map(), sevOf = r => [r.f.thrSev, r.f.thr2 && r.f.thr2.sev, r.f.thr3 && r.f.thr3.sev].filter(Boolean).join(' / ');
+  [...LR].sort((a, b) => String(a.f.date || '').localeCompare(String(b.f.date || '')) || (a.updatedAt || 0) - (b.updatedAt || 0)).forEach(r => {
+    const has = num(r.f.lat) != null && num(r.f.lon) != null, sp = r.f.species || '(종명 미기재)';
+    const k = (has ? siteKey(r) : 'nocoord:' + r.id) + '|' + sp + '|' + r.taxon;
+    const a = M.get(k) || { r, sp, n: 0, high: false, first: r.f.date || '', who: new Set(), addr: '', loc: '' }; M.set(k, a);
+    a.n++; a.last = r.f.date || a.last || ''; a.lastR = r; if (isHigh(r)) a.high = true; if (r._who || r.f.chiefName) a.who.add(r._who || r.f.chiefName);
+    if (String(r.f.addr || '').trim()) a.addr = String(r.f.addr).trim(); if (String(r.f.locDesc || '').trim()) a.loc = String(r.f.locDesc).trim(); });
+  const rows = [['시도코드', '시도', '시군구코드', '시군구', '행정구역 주소(조사표 기재, 지번까지)', '위도(WGS84 십진)', '경도(WGS84 십진)', '좌표 취득원', '위치설명', '분류군', '조사종명', '멸종위기 등급', '조사 빈도(기록 수)', '고위협 지점', '최근 위협요인 강도', '첫 조사일', '최근 조사일', '조사자']];
+  [...M.values()].map(a => ({ a, c: regionOf(a.lastR, sgg) })).sort((x, y) => (x.c || 'z').localeCompare(y.c || 'z') || x.a.sp.localeCompare(y.a.sp, 'ko')).forEach(({ a, c }) => {
+    const r = a.lastR, g = speciesLookup(a.sp, r.taxon), has = num(r.f.lat) != null;
+    rows.push([c ? c.slice(0, 2) : '', c ? sn[c.slice(0, 2)] || '' : has ? '경계 밖' : '좌표 없음', c || '', c ? gn[c] || '' : '',
+      a.addr || (c ? `${sn[c.slice(0, 2)] || ''} ${gn[c] || ''} (주소 미기재 — 좌표로 판정)` : ''), has ? (+r.f.lat).toFixed(6) : '', has ? (+r.f.lon).toFixed(6) : '', r.f.src || '', a.loc,
+      taxKo(r.taxon), a.sp, (g && g.grade) || '', a.n, a.high ? 'Y' : '', sevOf(r), a.first, a.last, [...a.who].join(', ')]); });
+  saveFile(csvBlob(rows), `조사지점별_멸종위기종_${todayStr().replace(/-/g, '')}.csv`);
+  qLog('admin_site_csv', { n: LR.length, sites: M.size }); flushLog();
 }
 function rgCsv(LR, sgg, sido) {
   const sn = Object.fromEntries(sido.features.map(f => [f.properties.c, f.properties.n])), gn = Object.fromEntries(sgg.features.map(f => [f.properties.c, f.properties.n]));
@@ -1450,6 +1470,9 @@ async function paneSet() {
       <button class="btn ghost" id="pS">통계 보고서 PDF로 저장</button>
       <button class="btn line" id="xJ">전체 백업 파일(JSON, 사진 포함)</button></div>
       <div class="hint" style="margin-top:8px">PDF는 인쇄 화면이 열리면 대상(프린터)을 ‘PDF로 저장’으로 고르면 됩니다. 통계 보고서는 통계 탭에서 고른 조건이 적용됩니다.</div></div>
+    ${AUTH.isAdmin() ? `<div class="card"><h3>전체 조사자 기록 내려받기 <span class="badge admin">관리자</span></h3><div class="hint">서버(백엔드)에 올라온 모든 조사자의 기록을 지금 받아 분류군별 CSV로 저장합니다. 조사자 계정·이메일·시도·시군구·좌표·사진 저장 경로가 함께 들어갑니다. 삭제된 기록은 빠지고, 이 휴대폰에서 아직 올리지 않은 내 기록은 ‘기기 내 미전송’으로 포함됩니다.</div>
+      <div class="stack" style="margin-top:10px">${TAXON_IDS.map(t => `<button class="btn ghost" data-xall="${t}">${taxKo(t)} 전체 조사자 CSV</button>`).join('')}</div>
+      <div class="hint" style="margin-top:8px">⚠ 멸종위기종 출현 좌표가 들어 있습니다. 받은 파일은 외부로 공유하지 마세요.</div></div>` : ''}
     <div class="card"><h3>가져오기 · 관리</h3><div class="stack">
       <label class="btn line" style="cursor:pointer">백업 파일 불러오기<input type="file" id="iJ" accept=".json,application/json" hidden></label>
       <button class="btn red" id="xDel">전체 자료 삭제</button></div>
@@ -1457,7 +1480,7 @@ async function paneSet() {
     <div class="hint" style="text-align:center">멸종위기종 전자야장 v${APP_VER} · 지도 © OpenStreetMap, Esri · 날씨 Open-Meteo · 주소 Nominatim</div>`;
   bindAcct();
   $('#sSave').onclick = () => { SET.name = $('#sN').value.trim(); SET.org = $('#sO').value.trim(); SET.aName = $('#sAN').value.trim(); SET.aOrg = $('#sAO').value.trim(); saveSet(); updateWatermark(); ST.who = null; toast('저장했습니다'); };
-  $$('[data-xcsv]').forEach(b => b.onclick = () => exportCSV(b.dataset.xcsv)); $$('[data-xpdf]').forEach(b => b.onclick = () => pdfRecords(b.dataset.xpdf));
+  $$('[data-xcsv]').forEach(b => b.onclick = () => exportCSV(b.dataset.xcsv)); $$('[data-xall]').forEach(b => b.onclick = () => exportAllCSV(b.dataset.xall, b)); $$('[data-xpdf]').forEach(b => b.onclick = () => pdfRecords(b.dataset.xpdf));
   $('#pS').onclick = pdfStats; $('#xJ').onclick = exportJSON;
   $('#qrDl').onclick = async () => { try { const r = await fetch('icons/app-qr.png'); if (!r.ok) throw 0; await saveFile(await r.blob(), '전자야장_앱주소_QR코드.png'); } catch (_) { toast('QR코드 이미지를 불러오지 못했습니다'); } };
   $('#urlCp').onclick = async () => { try { await navigator.clipboard.writeText(APP_URL); toast('앱 주소를 복사했습니다'); } catch (_) { prompt('앱 주소를 길게 눌러 복사하세요', APP_URL); } };
@@ -1477,15 +1500,32 @@ function timingCols(r) {
   return t ? [d(F1 && F1.start), d(F1 && F1.end), m(F1 && F1.wallSec), m(F1 && F1.activeSec), m(F1 && F1.pausedSec), t.pauses, t.edits, t.reviews, m(t.reviewActive), m(t.postActive), m(t.totalActive), t.items ?? '', t.itemsManual ?? '', t.itemsAuto ?? '']
     : Array(TIMING_HEAD.length).fill('');
 }
-function exportCSV(taxon) {
-  const list = RECS.filter(r => r.taxon === taxon); if (!list.length) return toast('내보낼 자료가 없습니다');
+function exportCSV(taxon, src, pre) {   // src·pre: 관리자 전체 조사자 내보내기(서버 기록 + 앞쪽 추가 열)
+  const list = (src || RECS).filter(r => r.taxon === taxon); if (!list.length) return toast('내보낼 자료가 없습니다');
+  const adm = AUTH.isAdmin();
   const fields = []; SCHEMA[taxon].forEach((tab, ti) => tab.flatMap(flatFields).forEach(fd => fields.push([`${ti + 1}.${fd.dl || fd.label}`, fd])));
-  const head = ['분류군', ...fields.map(x => x[0]), '실측위도(십진)', '실측경도(십진)', '사진수', '최종수정', ...TIMING_HEAD];
+  const head = [...(pre ? pre.head : []), '분류군', ...fields.map(x => x[0]), '실측위도(십진)', '실측경도(십진)', '사진수', ...(pre ? ['사진 저장 경로(서버)'] : []), '최종수정', ...(adm ? TIMING_HEAD : [])];
   const q = v => { v = String(v ?? ''); return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
-  const rows = list.map(r => [taxKo(taxon), ...fields.map(([, fd]) => fmtVal(fd, r.f, true)), r.f.lat ?? '', r.f.lon ?? '', (r.f.photos || []).length, new Date(r.updatedAt).toLocaleString('ko-KR'), ...timingCols(r)]);
+  const ph = r => (r.f.photos || []).map(x => x && typeof x === 'object' ? x.p : '(기기 내 미전송)').join(' ; ');
+  const rows = list.map(r => [...(pre ? pre.row(r) : []), taxKo(taxon), ...fields.map(([, fd]) => fmtVal(fd, r.f, true)), r.f.lat ?? '', r.f.lon ?? '', (r.f.photos || []).length, ...(pre ? [ph(r)] : []),
+    new Date(r.updatedAt).toLocaleString('ko-KR'), ...(adm ? timingCols(r) : [])]);
   const csv = '\ufeff' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
-  saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `현지조사표_${taxKo(taxon)}_${todayStr().replace(/-/g, '')}.csv`);
-  qLog('export_csv', { taxon, n: list.length });
+  saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${pre ? '전체조사자_' : ''}현지조사표_${taxKo(taxon)}_${todayStr().replace(/-/g, '')}.csv`);
+  qLog(pre ? 'admin_export_csv' : 'export_csv', { taxon, n: list.length });
+}
+async function exportAllCSV(taxon, btn) {   // 관리자: 서버에 올라온 모든 조사자 기록 (삭제 제외) + 관리자 기기의 미전송 기록
+  if (!AUTH.isAdmin()) return;
+  const t0 = btn.textContent; btn.disabled = true; btn.textContent = '서버에서 받는 중…';
+  try {
+    await admLoad(true); if (ADM.err && !ADM.recs) throw new Error(ADM.err);
+    let sgg = null; try { sgg = await rgGeo('sgg'); await rgGeo('sido'); } catch (_) {}
+    const sn = sgg ? Object.fromEntries(RG.geo.sido.features.map(f => [f.properties.c, f.properties.n])) : {}, gn = sgg ? Object.fromEntries(sgg.features.map(f => [f.properties.c, f.properties.n])) : {};
+    exportCSV(taxon, ADM.recs, { head: ['기록ID', '조사자 계정', '조사자 이메일', '서버 저장 시각', '서버 전송', '시도', '시군구'],
+      row: r => { const c = sgg ? regionOf(r, sgg) : null;
+        return [r.id, r._who || '', r._email || '', r._srv ? new Date(r._srv).toLocaleString('ko-KR') : '', r._srv ? '전송됨' : '기기 내 미전송', c ? sn[c.slice(0, 2)] || '' : '', c ? gn[c] || '' : '']; } });
+    if (ADM.err) toast(ADM.err);
+  } catch (er) { toast('내려받지 못했습니다: ' + (er.message || er)); }
+  finally { btn.disabled = false; btn.textContent = t0; }
 }
 function exportJSON() {
   if (!RECS.length) return toast('내보낼 자료가 없습니다');
@@ -2682,11 +2722,12 @@ function stamp(rec) {
   rec.qc = { at: Date.now(), errors: r.issues.filter(i => i.level === 'error').length, warns: r.issues.filter(i => i.level === 'warn').length, issues: r.issues };
   return rec;
 }
-const issueList = iss => `<ul class="qc-list">${iss.map(i => `<li class="${i.level}"><b>${i.level === 'error' ? '오류' : '경고'}</b> ${esc(i.name)} — ${esc(i.msg)}<span>${esc(i.id)}</span></li>`).join('')}</ul>`;
+const issueList = (iss, ids = true) => `<ul class="qc-list">${iss.map(i => `<li class="${i.level}"><b>${i.level === 'error' ? '오류' : '경고'}</b> ${esc(i.name)} — ${esc(i.msg)}${ids ? `<span>${esc(i.id)}</span>` : ''}</li>`).join('')}</ul>`;
 const qcBox = iss => new Promise(res => {
   let ok = false; const e = iss.filter(i => i.level === 'error').length;
-  showModal(`<h3>표준 검증 결과</h3><div class="hint">레지스트리 v${esc(REG.registry.version)} 기준 · 오류 ${e}건 · 경고 ${iss.length - e}건</div>${issueList(iss)}
-    <div class="hint" style="margin-top:8px">그대로 저장해도 검증 결과가 기록에 함께 남습니다.</div>`, { acts: [['돌아가서 수정'], ['그대로 저장', 'primary', () => { ok = true; }]], onClose: () => res(ok) });
+  const adm = AUTH.isAdmin();   // 일반 조사자에게는 레지스트리 버전·요소 ID 없이 확인할 내용만
+  showModal(`<h3>${adm ? '표준 검증 결과' : '입력 내용 확인'}</h3><div class="hint">${adm ? `레지스트리 v${esc(REG.registry.version)} 기준 · ` : ''}오류 ${e}건 · 경고 ${iss.length - e}건</div>${issueList(iss, adm)}
+    <div class="hint" style="margin-top:8px">${adm ? '그대로 저장해도 검증 결과가 기록에 함께 남습니다.' : '그대로 저장할 수 있지만, 오류는 가능하면 고쳐서 저장해 주세요.'}</div>`, { acts: [['돌아가서 수정'], ['그대로 저장', 'primary', () => { ok = true; }]], onClose: () => res(ok) });
 });
 
 /* =========================================================
@@ -3063,6 +3104,7 @@ function obText(e) {
   return ap.length > 1 && new Set(o).size > 1 ? ap.map((t, i) => `${taxKo(t)} ${OB_KO[o[i]] || '-'}`).join(' · ') : (OB_KO[o[0]] || '-');
 }
 function paneReg() {
+  if (!AUTH.isAdmin()) { $('#drBody').innerHTML = '<div class="empty">관리자만 볼 수 있습니다</div>'; return; }
   const B = $('#drBody');
   if (!REG) { B.innerHTML = `<div class="empty">레지스트리를 불러오지 못했습니다.<br>인터넷에 연결한 뒤 앱을 다시 열거나, 레지스트리 파일을 가져오세요.</div>
     <div class="card"><label class="btn line block" style="cursor:pointer">레지스트리 JSON 가져오기<input type="file" id="rgImp" accept=".json,application/json" hidden></label></div>`;
@@ -3281,6 +3323,7 @@ function exportProposals() {
   saveFile(csvBlob([['제안ID', '요소ID', '국문명', '제안내용', '제안자', '조사자ID', '기기ID', '레지스트리버전', '일시'], ...p.map(x => [x.id, x.elementId, (RX.byId[x.elementId] || {}).nameKo || '', x.text, x.by, x.sid, x.device, x.registryVersion, iso(x.at)])]), `레지스트리_개정제안_${todayStr().replace(/-/g, '')}.csv`);
 }
 function stdInfoHTML(r) {
+  if (!AUTH.isAdmin()) return '';   // 표준화·검증 정보는 관리자에게만
   if (!r.rv) return `<h4>표준화·검증 정보</h4><div class="hint">레지스트리 적용 전 기록입니다. 메타데이터 › 검증·내보내기에서 재검증하면 표준화됩니다.</div>`;
   return `<h4>표준화·검증 정보</h4><dl><dt>레지스트리</dt><dd>${esc(r.regId || '')} v${esc(r.rv)}</dd><dt>표준 요소</dt><dd>${Object.keys(r.std || {}).length}개</dd>
     <dt>검증 결과</dt><dd>${r.qc ? `오류 ${r.qc.errors} · 경고 ${r.qc.warns}` : '-'}</dd><dt>기록 ID</dt><dd><code>${esc(r.id)}</code></dd><dt>수정 차수</dt><dd>${r.rev || 1}</dd>
