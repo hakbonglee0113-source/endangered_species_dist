@@ -4,7 +4,7 @@
   "id": "KR-ES-FIELD-MDR",
   "nameKo": "멸종위기 야생생물 현지조사 전자야장 메타데이터 레지스트리",
   "nameEn": "Endangered Wildlife Field Survey Metadata Registry",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "status": "pilot",
   "issued": "2026-12-17",
   "publisher": "(관리기관 지정 예정)",
@@ -76,6 +76,11 @@
     "version": "1.4.3",
     "date": "2026-12-17",
     "note": "식물: 서식 가능 여부 ‘불가’에 사유 입력(textPrompt) 추가 — 서식 가능 여부 체크 시 변동사유가 잠기므로 생육 불가 사유는 여기에 기재"
+   },
+   {
+    "version": "1.4.4",
+    "date": "2026-12-18",
+    "note": "음성 입력 항목 수(ES.REC.ITEM_COUNT_VOICE) 추가 — 입력 항목 수 = 직접 입력 + 자동 기입 + 음성 입력"
    }
   ]
  },
@@ -3386,7 +3391,7 @@
    "group": "REC",
    "nameKo": "직접 입력 항목 수",
    "nameEn": "Manually entered element count",
-   "definition": "마지막 저장 시점 입력 항목 중 조사자가 직접 입력·선택한 요소 수. 효율 비교(분당 입력 항목 수)의 기준",
+   "definition": "마지막 저장 시점 입력 항목 중 조사자가 직접 입력·선택한 요소 수. 효율 비교(분당 입력 항목 수)의 기준 (1.4.4부터 음성 입력 항목은 제외 — ES.REC.ITEM_COUNT_VOICE)",
    "dataType": "integer",
    "applicability": [
     "plant",
@@ -3424,6 +3429,28 @@
    "sensitivity": "public",
    "status": "candidate",
    "since": "1.4.0"
+  },
+  {
+   "id": "ES.REC.ITEM_COUNT_VOICE",
+   "group": "REC",
+   "nameKo": "음성 입력 항목 수",
+   "nameEn": "Voice-entered item count",
+   "definition": "최종 저장 시 값이 있는 입력 항목 중 음성 입력(명령어)으로 채운 항목 수. 음성으로 채운 뒤 손으로 고친 항목은 직접 입력으로 셈",
+   "dataType": "integer",
+   "applicability": [
+    "plant",
+    "insect",
+    "bird"
+   ],
+   "obligation": {
+    "plant": "O",
+    "insect": "O",
+    "bird": "O"
+   },
+   "system": true,
+   "sensitivity": "public",
+   "status": "candidate",
+   "since": "1.4.4"
   }
  ],
  "codeLists": [
