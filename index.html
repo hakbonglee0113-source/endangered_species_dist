@@ -521,7 +521,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.7.2';
+const APP_VER = '2.7.3';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
@@ -962,7 +962,7 @@ async function openGuide(name) {
       <div class="gd-sec"><h4>보전 현황</h4><div class="gd-kv"><div><span>IUCN 적색목록</span><b>${esc(s.red.IUCN || '-')}</b></div><div><span>국가생물적색목록</span><b>${esc(s.red['국가생물적색목록'] || '-')}</b></div><div><span>CITES</span><b>${esc(s.red.CITES || '-')}</b></div></div>
         <div class="hint" style="margin:8px 0 4px">기관별 지정관리</div><div class="gd-kv">${Object.entries(s.mgmt).map(([k, v]) => `<div><span>${esc(k)}</span><b>${v === '○' ? '지정' : esc(v || '-')}</b></div>`).join('')}</div></div>
       ${sec('지정 이력', s.hist.join('\n'))}${sec('형태', s.morph)}${sec('생태', s.eco)}${cal}${sec('분포', s.dist)}${sec('위협 요인', s.thr)}
-      <div class="gd-src">출처: ${esc(GD.data.source.cite)}${s.p ? `, ${s.p}쪽` : ''}. 사진은 수록하지 않았습니다.</div>`;
+      <div class="gd-src">출처: ${esc(GD.data.source.cite)}${s.p ? `, ${s.p}쪽` : ''}.</div>`;
     $('#gdBack', m.el).onclick = () => { body().innerHTML = searchHTML(); bindSearch($('#gdQ', m.el).value); };
     body().scrollTop = 0; m.el.querySelector('.box').scrollTop = 0; qLog('guide_view', { sp: s.n }); };
   let lastQ = '';
