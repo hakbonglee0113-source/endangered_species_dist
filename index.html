@@ -34,7 +34,8 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 /* ---------- MAP SCREEN ---------- */
 #map{position:fixed;inset:0;z-index:1;background:#dfe5ee;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#wm{position:fixed;inset:0;z-index:2900;pointer-events:none;opacity:.5;background-repeat:no-repeat;background-position:center;background-size:min(94vw,560px) auto}   /* 모든 화면 위, 가운데 워터마크 1개 */
+#wm{position:fixed;inset:0;z-index:2900;pointer-events:none;opacity:.5;background-repeat:no-repeat;background-position:center;background-size:min(94%,560px) auto}   /* 모든 화면 위, 가운데 워터마크 1개 */
+body:has(#drawer.on):not(:has(.modal)) #wm{left:auto;width:min(440px,90vw)}   /* 조사기록(드로어)이 열려 있으면 같은 워터마크를 드로어 가운데로 — 넓은 화면에서도 보이도록 */
 #shield{position:fixed;inset:0;z-index:3000;background:var(--navy);display:none;
   align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
 #shield.on{display:flex}
@@ -150,6 +151,20 @@ mark{background:#ffe58a;color:inherit;padding:0 1px;border-radius:3px}
 
 /* stats */
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.big-n{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px;margin:4px 0 10px}
+.big-n>div{border-radius:14px;padding:12px 8px;text-align:center;background:var(--navy-soft);border:1px solid var(--line)}
+.big-n b{display:block;font-size:34px;line-height:1.1;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.big-n span{font-size:12px;color:var(--muted);font-weight:600}
+.big-n>.plant b{color:#2d7a4f}.big-n>.insect b{color:#b36a0e}.big-n>.bird b{color:#1f62a8}
+.big-n.one b{font-size:52px}
+.vb-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+.vb-leg{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin:2px 0 4px}.vb-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+table.ct td.bar{width:38%;min-width:60px;padding-left:2px}table.ct td:first-child{min-width:118px}table.ct.nt{min-width:560px}table.ct.nt td:first-child{min-width:150px;position:sticky;left:0;background:#fff}table.ct .bf{height:9px;border-radius:5px;background:var(--navy);min-width:2px}
+table.ct td.num,table.ct th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv{margin:10px 0 14px}.sv .lab{font-weight:700;font-size:13.5px;margin-bottom:4px}.sv .lab small{font-weight:400;color:var(--muted);margin-left:6px}
+.sp-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px}.sp-head b{font-size:18px}
+table.st tr[data-sp]{cursor:pointer}
+.filters select:disabled{opacity:.5}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .kpi .v{font-size:22px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
 .kpi .l{font-size:12px;color:var(--muted)}
@@ -483,7 +498,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.6.8';
+const APP_VER = '2.6.9';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
@@ -1086,7 +1101,7 @@ async function delRec(r) {
 function closeAllTo(n) { const k = LAY.length - n; if (k > 0) history.go(-k); }
 
 /* ---------- 통계 ---------- */
-const ST = { who: null, taxon: 'all', year: 'all', sp: 'all', scope: 'mine' };
+const ST = { who: null, taxon: 'all', per: 'all', pv: '', sp: '', scope: 'mine' };   // per: all·year·month·day, pv: 고른 기간('' = 기간별 추이), sp: 조사종('' = 선택 안 함)
 const sortNum = arr => arr.map(num).filter(v => v != null).sort((x, y) => x - y);
 const quant = (a, p) => { const h = (a.length - 1) * p, lo = Math.floor(h), hi = Math.ceil(h); return a[lo] + (h - lo) * (a[hi] - a[lo]); };
 const stat = arr => {
@@ -1139,55 +1154,135 @@ function boxplotSVG(rows, shared) {
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:560px" role="img">${g}</svg>
     <div class="bp-leg">상자: 1~3사분위(Q1–Q3) · <b>굵은 선: 중앙값</b> · <span style="color:#c0352b">◇ 평균</span> · 수염: 1.5×IQR 이내 최소·최대 · ○ 이상치</div>`;
 }
-const VARS = [['elev', '고도(m)'], ['temp', '기온(℃)'], ['slope', '경사도(°)'], ['aspect', '방위(°)'], ['height', '개체평균높이(cm)'], ['area', '분포면적(㎡)'], ['reproN', '생식가능개체수'], ['reproPct', '생식가능비율(%)'], ['size', '개체평균크기(cm)']];
 const statAll = () => ST.scope === 'all' && AUTH.isAdmin() && ADM.recs;
 const statSrc = () => statAll() ? ADM.recs : RECS;
 const whoOf = r => statAll() ? r._who : r.f.chiefName;   // 전체 조사자: 서버 계정(이름) 기준, 내 기록: 책임조사자 성명
-function statFilter() {
+const perKey = (r, per) => { const d = String(r.f.date || ''); return per === 'year' ? d.slice(0, 4) : per === 'month' ? d.slice(0, 7) : per === 'day' ? d.slice(0, 10) : ''; };
+const perLabel = (per, v) => !v ? '' : per === 'year' ? v + '년' : per === 'month' ? `${v.slice(0, 4)}년 ${+v.slice(5, 7)}월` : v;
+const perShort = (per, v) => per === 'year' ? v : per === 'month' ? `${v.slice(2, 4)}.${v.slice(5, 7)}` : `${v.slice(5, 7)}.${v.slice(8, 10)}`;
+const PER_LB = { all: '기간 전체선택', year: '연별', month: '월별', day: '일별' };
+function statBase() {   // 조사자·분류군·기간 조건 (조사종 제외)
   return statSrc().filter(r => (ST.who === 'all' || whoOf(r) === ST.who) && (ST.taxon === 'all' || r.taxon === ST.taxon)
-    && (ST.year === 'all' || (r.f.date || '').startsWith(ST.year)) && (ST.sp === 'all' || r.f.species === ST.sp));
+    && (ST.per === 'all' || !ST.pv || perKey(r, ST.per) === ST.pv));
 }
-function filterDesc() { return [(statAll() ? '[전체 조사자] ' : '') + (ST.who === 'all' ? '조사자 전체' : ST.who), (ST.taxon === 'all' ? '분류군 전체' : taxKo(ST.taxon)), ST.year === 'all' ? '전체 기간' : ST.year + '년', ST.sp === 'all' ? '전체 종' : ST.sp].join(' · '); }
-function bpBtn(id) { return `<button type="button" class="bp-btn" data-bp="${id}">📦 박스플롯</button>`; }
-function statsBody(L, print) {
-  const cnt = stat(L.map(r => r.f.count));
-  const spp = [...new Set(L.map(r => r.f.species).filter(Boolean))];
-  const days = new Set(L.map(r => r.f.date).filter(Boolean)).size;
-  let h = `<div class="kpis"><div class="kpi"><div class="v">${L.length}</div><div class="l">조사표 수</div></div>
-    <div class="kpi"><div class="v">${spp.length}</div><div class="l">조사 대상종 수</div></div>
-    <div class="kpi"><div class="v">${cnt ? fx(cnt.sum, 0) : '-'}</div><div class="l">확인 개체수 합계</div></div>
-    <div class="kpi"><div class="v">${days}</div><div class="l">조사 일수</div></div></div>`;
-  const bySp = {}; L.forEach(r => (bySp[r.f.species || '(미기재)'] ||= []).push(r));
-  const spRows = Object.entries(bySp).sort((a, b) => b[1].length - a[1].length).map(([sp, rs]) => ({ label: sp, n: rs.length, s: stat(rs.map(r => r.f.count)) }));
-  h += `<div class="card"><h3><span>종별 개체수 기술통계</span>${print ? '' : bpBtn('sp')}</h3><div class="tbl-wrap"><table class="st"><tr><th>종명</th><th>조사</th><th>합계</th><th>평균</th><th>SD</th><th>중앙값</th><th>최소</th><th>최대</th></tr>${
-    spRows.map(({ label, n, s }) => `<tr><td>${esc(label)}</td><td>${n}</td><td>${s ? fx(s.sum, 0) : '-'}</td><td>${s ? fx(s.mean) : '-'}</td><td>${s ? fx(s.sd) : '-'}</td><td>${s ? fx(s.med) : '-'}</td><td>${s ? fx(s.min, 0) : '-'}</td><td>${s ? fx(s.max, 0) : '-'}</td></tr>`).join('')}</table></div>
-    <div class="bp" data-bpbox="sp" ${print ? '' : 'hidden'}><div class="bp-t">종별 개체수 박스플롯 (공통 축)</div>${boxplotSVG(spRows, true)}</div>
-    <div class="hint" style="margin-top:6px">SD: 표본표준편차(n−1). 개체수 미기재 야장은 계산에서 제외</div></div>`;
-  const vars = VARS.map(([k, l]) => ({ label: l, s: stat(L.map(r => r.f[k])) })).filter(x => x.s);
-  if (vars.length) h += `<div class="card"><h3><span>측정 변수 기술통계</span>${print ? '' : bpBtn('var')}</h3><div class="tbl-wrap"><table class="st"><tr><th>변수</th><th>n</th><th>평균</th><th>SD</th><th>중앙값</th><th>최소</th><th>최대</th></tr>${
-    vars.map(({ label, s }) => `<tr><td>${label}</td><td>${s.n}</td><td>${fx(s.mean)}</td><td>${fx(s.sd)}</td><td>${fx(s.med)}</td><td>${fx(s.min)}</td><td>${fx(s.max)}</td></tr>`).join('')}</table></div>
-    <div class="bp" data-bpbox="var" ${print ? '' : 'hidden'}><div class="bp-t">측정 변수 박스플롯 (변수별 개별 축)</div>${boxplotSVG(vars, false)}</div></div>`;
-  h += `<div class="card"><h3>월별 조사 횟수</h3>${bars(tally(L, r => (r.f.date || '').slice(0, 7)).sort((a, b) => a[0].localeCompare(b[0])))}</div>`;
-  h += `<div class="card"><h3>시·도별 조사 횟수</h3>${bars(tally(L, r => (r.f.addr || '').split(/\s+/)[0]))}</div>`;
-  h += `<div class="card"><h3>위협요인 빈도</h3>${bars(tally(L, r => ['thrA', 'thrN', 'thrB'].flatMap(k => (r.f[k] || []).map(v => `${THR_CAT[k]}·${v}`))).slice(0, 15), '#c0352b')}</div>`;
-  h += `<div class="card"><h3>서식지(처) 유형</h3>${bars(tally(L, r => habVal(r.f.hab)), '#2d7a4f')}</div>`;
-  h += `<div class="card"><h3>성장단계 기록 빈도</h3>${bars(tally(L, r => r.f.stage), '#b36a0e')}</div>`;
-  const pl = L.filter(r => r.taxon === 'plant');
-  if (pl.length) {
-    h += `<div class="card"><h3>식물 분포형태</h3>${bars(tally(pl, r => r.f.distType))}</div>`;
-    h += `<div class="card"><h3>식물 빛조건 · 토습</h3>${bars([...tally(pl, r => r.f.light && '빛 ' + r.f.light), ...tally(pl, r => r.f.moist && '토습 ' + r.f.moist)])}</div>`;
+function statFilter() { const B = statBase(); return ST.sp ? B.filter(r => r.f.species === ST.sp) : B; }
+function filterDesc() { return [(statAll() ? '[전체 조사자] ' : '') + (ST.who === 'all' ? '조사자 전체' : ST.who), ST.taxon === 'all' ? '분류군 전체' : taxKo(ST.taxon),
+  ST.per === 'all' ? '전체 기간' : ST.pv ? perLabel(ST.per, ST.pv) : `${PER_LB[ST.per]} 추이`, ST.sp ? '조사종 ' + ST.sp : ''].filter(Boolean).join(' · '); }
+const sitesOf = L => new Set(L.filter(r => num(r.f.lat) != null && num(r.f.lon) != null).map(siteKey));
+/* 세로 막대그래프 — cats: 범주, series: [{name, color, vals}] */
+function vbarsSVG(cats, series) {
+  if (!cats.length) return '<div class="hint">자료 없음</div>';
+  const S = series.length, bw = 15, gap = 4, gw = S * bw + (S - 1) * gap + 18, L0 = 34, H = 210, top = 18, bot = 46;
+  const W = Math.max(330, L0 + cats.length * gw + 8), mx = Math.max(1, ...series.flatMap(s => s.vals)), tk = niceTicks(0, mx, 4), Y = v => top + (H - top - bot) * (1 - v / tk.hi);
+  const rot = cats.length > 5 || cats.some(c => String(c).length > 4);
+  let g = tk.t.map(v => `<line x1="${L0}" x2="${W - 4}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6e9f0"/><text x="${L0 - 5}" y="${Y(v) + 3.5}" font-size="10" fill="#646b7d" text-anchor="end">${fx(v, 0)}</text>`).join('');
+  cats.forEach((c, i) => { const x0 = L0 + i * gw + 9;
+    series.forEach((s, j) => { const v = s.vals[i] || 0, x = x0 + j * (bw + gap), y = Y(v);
+      g += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(0, H - bot - y)}" rx="2.5" fill="${s.color}"/><text x="${x + bw / 2}" y="${y - 3}" font-size="10" text-anchor="middle" fill="#141a2b" font-weight="600">${v}</text>`; });
+    const cx = x0 + (gw - 18) / 2, lb = String(c).length > 8 ? String(c).slice(0, 8) + '…' : String(c);
+    g += rot ? `<text transform="translate(${cx + 3},${H - bot + 12}) rotate(-40)" font-size="10.5" fill="#141a2b" text-anchor="end">${esc(lb)}</text>` : `<text x="${cx}" y="${H - bot + 15}" font-size="11" fill="#141a2b" text-anchor="middle">${esc(lb)}</text>`; });
+  g += `<line x1="${L0}" x2="${W - 4}" y1="${H - bot}" y2="${H - bot}" stroke="#9aa1b2"/>`;
+  return `${S > 1 ? `<div class="vb-leg">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>` : ''}
+    <div class="vb-wrap"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;min-width:${W}px" role="img">${g}</svg></div>`;
+}
+/* 범주형 빈도표 (막대 포함) — base: 백분율 분모 */
+function catTable(entries, base) {
+  const mx = Math.max(1, ...entries.map(e => e[1]));
+  return `<div class="tbl-wrap"><table class="st ct"><tr><th>범주</th><th class="num">빈도</th><th class="num">%</th><th></th></tr>${entries.map(([l, v]) =>
+    `<tr><td>${esc(l)}</td><td class="num">${v}</td><td class="num">${base ? fx(v / base * 100) : '-'}</td><td class="bar"><div class="bf" style="width:${(v / mx * 100).toFixed(1)}%"></div></td></tr>`).join('')}</table></div>`;
+}
+const numTable = rows => `<div class="tbl-wrap"><table class="st ct nt"><tr><th>변수</th><th class="num">n</th><th class="num">평균</th><th class="num">SD</th><th class="num">중앙값</th><th class="num">Q1</th><th class="num">Q3</th><th class="num">최소</th><th class="num">최대</th></tr>${
+  rows.map(({ label, s }) => `<tr><td>${esc(label)}</td><td class="num">${s.n}</td><td class="num">${fx(s.mean, 2)}</td><td class="num">${fx(s.sd, 2)}</td><td class="num">${fx(s.med, 2)}</td><td class="num">${fx(s.q1, 2)}</td><td class="num">${fx(s.q3, 2)}</td><td class="num">${fx(s.min, 2)}</td><td class="num">${fx(s.max, 2)}</td></tr>`).join('')}</table></div>`;
+/* 종 선택 시: 해당 분류군 야장의 수치형·범주형 항목을 탭 순서대로 모두 요약 */
+function speciesVars(S, t) {
+  const N = S.length, out = [];
+  const ord = (fd, vals) => { const o = (fd.opts || []).map(x => normOpt(x).v); const m = {}; vals.forEach(v => { if (!isEmpty(v)) m[v] = (m[v] || 0) + 1; });
+    const e = o.map(v => [v, m[v] || 0]); Object.keys(m).filter(v => !o.includes(v)).forEach(v => e.push([v, m[v]])); return e; };
+  const cnt = arr => { const m = {}; arr.forEach(v => { if (!isEmpty(v)) m[v] = (m[v] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  SCHEMA[t].forEach((tab, ti) => {
+    const sec = { title: TABS[t][ti], nums: [], cats: [], empty: [] };
+    const NUM = (label, vals) => { const st = stat(vals); st ? sec.nums.push({ label, s: st }) : sec.empty.push(label); };
+    const CAT = (label, entries, base, note) => { const n = entries.reduce((x, e) => x + e[1], 0); n ? sec.cats.push({ label, entries, base, note }) : sec.empty.push(label); };
+    tab.flatMap(flatFields).forEach(fd => {
+      const lb = fd.dl || fd.label || '', f = r => r.f;
+      switch (fd.t) {
+        case 'number': NUM(lb + (fd.unit ? ` (${fd.unit})` : ''), S.map(r => f(r)[fd.k])); break;
+        case 'date': CAT('조사 월', cnt(S.map(r => String(f(r)[fd.k] || '').slice(0, 7))).sort((a, b) => a[0].localeCompare(b[0])), N, '기록 수 기준'); break;
+        case 'radio': { const e = ord(fd, S.map(r => f(r)[fd.k])); CAT(lb, e, e.reduce((x, y) => x + y[1], 0), '응답 기준'); break; }
+        case 'check': CAT(lb, ord(fd, S.flatMap(r => f(r)[fd.k] || [])), N, '복수선택 — % = 해당 기록 / 전체 기록'); break;
+        case 'tree': { const e = cnt(S.map(r => habVal(f(r)[fd.k]))); CAT(lb || '서식지 유형', e, e.reduce((x, y) => x + y[1], 0), '응답 기준'); break; }
+        case 'flag': if (fd.k === 'practice') break; CAT(lb, [['예', S.filter(r => f(r)[fd.k]).length], ['아니오', S.filter(r => !f(r)[fd.k]).length]], N); break;
+        case 'thrcode': { const e = cnt(S.map(r => { const c = thrCodeOf(f(r)[fd.k]); return c ? (c.major || c).code + ' ' + (c.major || c).label : f(r)[fd.k]; })); CAT('위협요인 분류 (대분류)', e, e.reduce((x, y) => x + y[1], 0), '응답 기준'); break; }
+        case 'stageN': (fd.stages || []).forEach(st => NUM(`단계별 개체수 — ${st}`, S.map(r => (f(r).stageN || {})[st]))); break;
+        case 'sizeSamples': NUM('개체크기 측정값 (cm, 개체 단위)', S.flatMap(r => sizeVals(f(r)))); break;
+        case 'estSets': NUM('평균 밀도 (개체/㎡)', S.map(r => estTotal(f(r)).mean)); break;
+        case 'est': NUM('추정 개체수', S.map(r => estTotal(f(r)).est)); break;
+        case 'pb': { const P = S.flatMap(r => (f(r).pb || []).filter(x => x && Object.entries(x).some(([k, v]) => k !== 'pt' && !isEmpty(v))));
+          ['m', 'f', 'u'].forEach(k => NUM(`정점 ${({ m: 'M(수컷)', f: 'F(암컷)', u: 'U(미상)' })[k]} — 정점 단위`, P.map(x => x[k])));
+          NUM('정점 개체수 합 — 정점 단위', P.map(x => ['m', 'f', 'u'].some(k => num(x[k]) != null) ? ['m', 'f', 'u'].reduce((a, k) => a + (num(x[k]) || 0), 0) : null));
+          NUM('정점 수 — 기록 단위', S.filter(r => pbOn(f(r))).map(r => (f(r).pb || []).length));
+          const e1 = ord({ opts: PB_DIST }, P.map(x => x.dist)); CAT('관찰거리 (정점 단위)', e1, e1.reduce((a, b) => a + b[1], 0), '응답 기준');
+          CAT('관찰방법 (정점 단위)', ord({ opts: PB_OBS }, P.flatMap(x => x.obs || [])), P.length, '복수선택 — % = 해당 정점 / 전체 정점');
+          const e2 = ord({ opts: PB_RESP }, P.map(x => x.resp)); CAT('세력권 대응 (정점 단위)', e2, e2.reduce((a, b) => a + b[1], 0), '응답 기준'); break; }
+        case 'pbTotal': NUM('플레이백 총 개체수 — 기록 단위', S.filter(r => pbSum(f(r)).pts).map(r => pbSum(f(r)).n)); break;
+        case 'rank': [['factor', '요인'], ['when', '발생시기'], ['sev', '강도'], ['eff', '영향'], ['range', '범위'], ['pred', '미래 예측']].forEach(([k, l]) => {
+          const e = cnt(S.map(r => (f(r)[fd.k] || {})[k])); CAT(`${lb} 위협요인 — ${l}`, e, e.reduce((a, b) => a + b[1], 0), '응답 기준'); }); break;
+        case 'co': { const e = cnt(S.flatMap(r => (f(r).co || []).map(x => x.name).filter(Boolean))); CAT(t === 'bird' ? '동서출현종 (상위 20)' : '공동/동서출현종 (상위 20)', e.slice(0, 20), N, '% = 해당 종이 기록된 조사 / 전체 조사');
+          if (t === 'plant') { const e3 = cnt(S.flatMap(r => (f(r).co || []).filter(x => x.name).map(x => x.layer))); CAT('공동출현종 층위', e3, e3.reduce((a, b) => a + b[1], 0), '출현종 단위'); }
+          if (t === 'insect') NUM('공동출현종 개체수 (출현종 단위)', S.flatMap(r => (f(r).co || []).filter(x => x.name).map(x => x.n))); break; }
+        case 'sub': NUM('소집단 수 (기록 단위)', S.map(r => (f(r).sub || []).length)); NUM('소집단 개체수 (소집단 단위)', S.flatMap(r => (f(r).sub || []).map(g => g && g.n))); break;
+      }
+    });
+    if (sec.nums.length || sec.cats.length) out.push(sec);
+  });
+  return out;
+}
+function speciesHTML(S, sp, print) {
+  const t = S[0].taxon, g = speciesLookup(sp, t), st = sitesOf(S), ds = S.map(r => r.f.date).filter(Boolean).sort();
+  let h = `<div class="card"><div class="sp-head"><span class="tag ${t}">${taxKo(t)}</span><b>${esc(sp)}</b>${g && g.grade ? `<span class="badge">${esc(g.grade)}</span>` : ''}${g && g.sci ? `<i class="hint">${esc(g.sci)}</i>` : ''}</div>
+    <div class="kpis"><div class="kpi"><div class="v">${S.length}</div><div class="l">조사횟수 (기록 수)</div></div><div class="kpi"><div class="v">${st.size}</div><div class="l">조사지점 수</div></div>
+    <div class="kpi"><div class="v">${new Set(S.map(whoOf).filter(Boolean)).size}</div><div class="l">조사자 수</div></div><div class="kpi"><div class="v" style="font-size:15px">${ds.length ? `${ds[0]}<br>~ ${ds[ds.length - 1]}` : '-'}</div><div class="l">조사 기간</div></div></div>
+    <div class="hint">${esc(TAXA[t].ko)} 야장의 모든 수치형·범주형 항목을 탭 순서대로 요약합니다. SD: 표본표준편차(n−1), Q1·Q3: 1·3사분위수. 빈칸은 계산에서 빠지며 n이 응답 수입니다.</div></div>`;
+  speciesVars(S, t).forEach(sec => {
+    h += `<div class="card"><h3>${esc(sec.title)}</h3>`;
+    if (sec.nums.length) h += `<div class="sv"><div class="lab">수치형 항목 기술통계</div>${numTable(sec.nums)}<div class="bp" style="margin-top:8px"><div class="bp-t">박스플롯 (항목별 개별 축)</div>${boxplotSVG(sec.nums, false)}</div></div>`;
+    sec.cats.forEach(c => { h += `<div class="sv"><div class="lab">${esc(c.label)}<small>n=${c.entries.reduce((a, e) => a + e[1], 0)}${c.note ? ' · ' + esc(c.note) : ''}</small></div>${catTable(c.entries, c.base)}</div>`; });
+    if (sec.empty.length) h += `<div class="hint">자료 없는 항목: ${sec.empty.map(esc).join(', ')}</div>`;
+    h += `</div>`;
+  });
+  return h;
+}
+function statsBody(B, print) {
+  const S = ST.sp ? B.filter(r => r.f.species === ST.sp) : null;
+  const spp = t => new Set(B.filter(r => !t || r.taxon === t).map(r => r.f.species).filter(Boolean)).size;
+  const sites = sitesOf(B), noXY = B.filter(r => num(r.f.lat) == null || num(r.f.lon) == null).length;
+  let h = `<div class="kpis"><div class="kpi"><div class="v">${B.length}</div><div class="l">총 조사횟수 (기록 수)</div></div><div class="kpi"><div class="v">${sites.size}</div><div class="l">총 조사지점</div></div>
+    <div class="kpi"><div class="v">${spp()}</div><div class="l">총 조사종수</div></div><div class="kpi"><div class="v">${new Set(B.map(r => r.f.date).filter(Boolean)).size}</div><div class="l">조사 일수</div></div></div>`;
+  // 조사자
+  const P = {}; B.forEach(r => (P[whoOf(r) || '(미기재)'] ||= []).push(r));
+  const pe = Object.entries(P).sort((a, b) => b[1].length - a[1].length);
+  h += `<div class="card"><h3>조사자별 조사지점 · 조사횟수</h3>${vbarsSVG(pe.map(e => e[0]), [{ name: '조사지점 (중복 지점 1개로 계수)', color: '#2d7a4f', vals: pe.map(e => sitesOf(e[1]).size) }, { name: '조사횟수', color: '#16235a', vals: pe.map(e => e[1].length) }])}
+    <div class="hint" style="margin-top:6px">조사지점: 좌표가 약 10m 안이면 같은 지점으로 1번만 셉니다${noXY ? ` · 좌표 없는 기록 ${noXY}건은 지점 수에서 제외` : ''}</div></div>`;
+  // 분류군 — 총 조사종수
+  const TX = ST.taxon === 'all' ? [null, ...TAXON_IDS] : [ST.taxon];
+  h += `<div class="card"><h3>분류군별 총 조사종수</h3><div class="big-n ${TX.length === 1 ? 'one' : ''}">${TX.map(t => `<div class="${t || ''}"><b>${spp(t)}</b><span>${t ? taxKo(t) : '전체'} (종)</span></div>`).join('')}</div>`;
+  const bySp = {}; B.forEach(r => { const k = r.taxon + '|' + (r.f.species || '(종명 미기재)'); (bySp[k] ||= []).push(r); });
+  const spRows = Object.entries(bySp).sort((a, b) => b[1].length - a[1].length);
+  h += `<div class="tbl-wrap" style="max-height:${print ? 'none' : '260px'};overflow:auto"><table class="st ct"><tr><th>분류군</th><th>조사종</th><th class="num">조사횟수</th><th class="num">지점</th><th class="num">개체수 합</th></tr>${spRows.map(([k, rs]) => { const [t, sp] = k.split('|'), c = stat(rs.map(r => r.f.count));
+    return `<tr ${print || sp === '(종명 미기재)' ? '' : `data-sp="${esc(sp)}"`} class="${ST.sp === sp ? 'sel' : ''}"><td><span class="tag ${t}">${taxKo(t)}</span></td><td>${esc(sp)}</td><td class="num">${rs.length}</td><td class="num">${sitesOf(rs).size}</td><td class="num">${c ? fx(c.sum, 0) : '-'}</td></tr>`; }).join('')}</table></div>
+    ${print ? '' : '<div class="hint" style="margin-top:6px">종을 누르면 아래에 그 종의 기술통계가 나옵니다</div>'}</div>`;
+  // 기간별 추이
+  if (ST.per !== 'all' && !ST.pv) {
+    const PK = {}; B.forEach(r => { const k = perKey(r, ST.per); if (k && k.length === { year: 4, month: 7, day: 10 }[ST.per]) (PK[k] ||= []).push(r); });
+    const ks = Object.keys(PK).sort();
+    h += `<div class="card"><h3>${PER_LB[ST.per]} 조사지점 · 조사횟수</h3>${vbarsSVG(ks.map(k => perShort(ST.per, k)), [{ name: '조사지점', color: '#2d7a4f', vals: ks.map(k => sitesOf(PK[k]).size) }, { name: '조사횟수', color: '#16235a', vals: ks.map(k => PK[k].length) }])}
+      <div class="hint" style="margin-top:6px">${ks.length ? `${perLabel(ST.per, ks[0])} ~ ${perLabel(ST.per, ks[ks.length - 1])} · 조사가 있던 ${ks.length}개 ${({ year: '연도', month: '월', day: '날짜' })[ST.per]}` : ''}. 위 ‘기간’ 두 번째 칸에서 특정 ${({ year: '연도', month: '월', day: '날짜' })[ST.per]}를 고르면 그 기간만 봅니다.</div></div>`;
   }
-  const ins = L.filter(r => r.taxon === 'insect');
-  if (ins.length) h += `<div class="card"><h3>곤충 조사방법</h3>${bars(tally(ins, r => r.f.method))}</div>`;
-  const bd = L.filter(r => r.taxon === 'bird');
-  if (bd.length) {
-    const P = bd.flatMap(r => (r.f.pb || []).filter(x => x && (x.dist || x.resp || (x.obs || []).length)));
-    h += `<div class="card"><h3>조류 기상조건 · 조사방법</h3>${bars([...tally(bd, r => r.f.weather && '날씨 ' + r.f.weather), ...tally(bd, r => r.f.wind && '바람 ' + r.f.wind), ...tally(bd, r => r.f.noise && '소음 ' + r.f.noise)])}</div>`;
-    if (P.length) h += `<div class="card"><h3>조류 플레이백 결과 <span class="hint" style="font-weight:400">정점 ${P.length}곳</span></h3>${bars([...tally(P, x => x.resp && '세력권 ' + x.resp), ...tally(P, x => (x.obs || []).map(o => '관찰방법 ' + o)), ...tally(P, x => x.dist && '거리 ' + x.dist)], '#1f62a8')}</div>`;
-    const ot = bd.map(r => r.f.thrCode).filter(Boolean).map(v => { const c = thrCodeOf(v); return c ? (c.major || c).code + ' ' + (c.major || c).label : v; });
-    if (ot.length) h += `<div class="card"><h3>조류 위협요인 분류 (대분류)</h3>${bars(tally(ot, x => x), '#c0352b')}</div>`;
-  }
-  // 작성 효율 (연습 기록 제외)
+  // 조사종
+  if (S && S.length) h += speciesHTML(S, ST.sp, print);
+  else if (!print) h += `<div class="card"><h3>조사종별 기술통계</h3><div class="hint">위 ‘조사종’ 칸(또는 종 목록)에서 종을 고르면, 그 종의 야장에 기입된 모든 수치형·범주형 항목의 기술통계가 표와 그래프로 나옵니다.</div></div>`;
+  // 작성 효율 (관리자, 연습 기록 제외)
+  const L = S || B;
   const TA = L.map(r => [r, timingSummary(r)]).filter(([, t]) => t && t.first), prac = TA.filter(([, t]) => t.practice).length, TM = TA.filter(([, t]) => !t.practice).map(([, t]) => t);
   if (TA.length && AUTH.isAdmin()) {   // 작성 효율은 관리자에게만 (조사자가 자기 기록 시간을 보고 입력 습관이 바뀌지 않도록)
     const perMin = (n, s) => n != null && s ? n / (s / 60) : null;
@@ -1196,11 +1291,9 @@ function statsBody(L, print) {
       ['총 소요 (최초 작성 + 사후 처리, 분)', TM.map(t => (t.first.activeSec + t.postActive) / 60)],
       ['입력 항목 수', TM.map(t => t.items)], ['직접 입력 항목 수', TM.map(t => t.itemsManual)], ['자동 기입 항목 수', TM.map(t => t.itemsAuto)],
       ['분당 직접 입력 항목 수 (앱 사용 기준)', TM.map(t => perMin(t.itemsManual, t.first.activeSec))], ['분당 입력 항목 수 (자동 포함)', TM.map(t => perMin(t.items, t.first.activeSec))]]
-      .map(([l, a]) => [l, stat(a)]).filter(x => x[1]);
-    h += `<div class="card"><h3>전자야장 작성 효율</h3>${rowsT.length ? `<div class="tbl-wrap"><table class="st"><tr><th>항목</th><th>n</th><th>평균</th><th>SD</th><th>중앙값</th><th>최소</th><th>최대</th></tr>${
-      rowsT.map(([l, s]) => `<tr><td>${l}</td><td>${s.n}</td><td>${fx(s.mean)}</td><td>${fx(s.sd)}</td><td>${fx(s.med)}</td><td>${fx(s.min)}</td><td>${fx(s.max)}</td></tr>`).join('')}</table></div>` : '<div class="hint">연습 기록만 있습니다</div>'}
-      <div class="hint" style="margin-top:6px">＋ 버튼을 누른 시각부터 저장 버튼을 누른 시각까지. 앱 사용 시간은 다른 앱을 쓰거나 화면이 꺼져 있던 시간과 ‘작성 중단’ 시간을 뺀 값입니다. 사후 처리는 최초 저장 이후 수정·검토(상세 보기 3초 이상)에 쓴 앱 사용 시간입니다. 직접 입력 항목은 자동 기입(위치·날씨·주소·고도·기본 조사자 정보·자동 계산)을 뺀 항목입니다.
-      ${TM.length}건 기준${prac ? ` · 연습 기록 ${prac}건 제외` : ''}${L.length - TA.length ? ` · 작성시간 기록 없음 ${L.length - TA.length}건` : ''}</div></div>`;
+      .map(([l, a]) => ({ label: l, s: stat(a) })).filter(x => x.s);
+    h += `<div class="card"><h3>전자야장 작성 효율 <span class="badge admin">관리자</span></h3>${rowsT.length ? numTable(rowsT) : '<div class="hint">연습 기록만 있습니다</div>'}
+      <div class="hint" style="margin-top:6px">＋ 버튼을 누른 시각부터 저장 버튼을 누른 시각까지. 앱 사용 시간은 다른 앱을 쓰거나 화면이 꺼져 있던 시간과 ‘작성 중단’ 시간을 뺀 값입니다. ${S ? `조사종 ${esc(ST.sp)} · ` : ''}${TM.length}건 기준${prac ? ` · 연습 기록 ${prac}건 제외` : ''}${L.length - TA.length ? ` · 작성시간 기록 없음 ${L.length - TA.length}건` : ''}</div></div>`;
   }
   return h;
 }
@@ -1208,28 +1301,33 @@ function paneStats() {
   const adm = AUTH.isAdmin(); if (!adm) ST.scope = 'mine';
   if (ST.scope === 'all' && admStale()) { admLoad().then(() => { if (drPane === 'stats') paneStats(); }); if (!ADM.recs) { $('#drBody').innerHTML = admBar('stats') + '<div class="empty">서버에서 전체 조사자 기록을 받는 중…</div>'; bindAdmBar(paneStats); return; } }
   const SRC = statSrc();
-  const people = [...new Set(SRC.map(whoOf).filter(Boolean))].sort();
-  if (ST.who == null || (ST.who !== 'all' && !people.includes(ST.who))) ST.who = !statAll() && SET.name && people.includes(SET.name) ? SET.name : 'all';
-  const years = [...new Set(SRC.map(r => (r.f.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
-  const spAll = [...new Set(SRC.filter(r => ST.taxon === 'all' || r.taxon === ST.taxon).map(r => r.f.species).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
-  if (ST.sp !== 'all' && !spAll.includes(ST.sp)) ST.sp = 'all';
-  const L = statFilter();
+  const people = [...new Set(SRC.map(whoOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+  if (ST.who == null || (ST.who !== 'all' && !people.includes(ST.who))) ST.who = 'all';
+  const perVals = ST.per === 'all' ? [] : [...new Set(SRC.map(r => perKey(r, ST.per)).filter(k => k && k.length === { year: 4, month: 7, day: 10 }[ST.per]))].sort().reverse();
+  if (ST.pv && !perVals.includes(ST.pv)) ST.pv = '';
+  const B = statBase();
+  const spBy = {}; B.forEach(r => { if (r.f.species) (spBy[r.taxon] ||= new Set()).add(r.f.species); });
+  if (ST.sp && !TAXON_IDS.some(t => spBy[t] && spBy[t].has(ST.sp))) ST.sp = '';
   const opt = (arr, cur) => arr.map(([v, l]) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
   let h = (adm ? admBar('stats') : '') + `<div class="filters">
-    <select id="sW">${opt([['all', '조사자 전체'], ...people.map(p => [p, p])], ST.who)}</select>
-    <select id="sT">${opt([['all', '분류군 전체'], ...TAXON_IDS.map(t => [t, taxKo(t)])], ST.taxon)}</select>
-    <select id="sY">${opt([['all', '전체 기간'], ...years.map(y => [y, y + '년'])], ST.year)}</select>
-    <select id="sS">${opt([['all', '조사종명 전체'], ...spAll.map(p => [p, p])], ST.sp)}</select></div>
-    <div class="st-top"><span class="hint">${L.length}건 분석</span>${L.length ? '<button class="btn sm line" id="sPdf">PDF로 저장</button>' : ''}</div>`;
-  h += L.length ? statsBody(L) : '<div class="empty">조건에 맞는 야장이 없습니다</div>';
+    <select id="sW" aria-label="조사자">${opt([['all', '조사자 전체선택'], ...people.map(p => [p, p])], ST.who)}</select>
+    <select id="sT" aria-label="분류군">${opt([['all', '분류군 전체선택'], ...TAXON_IDS.map(t => [t, taxKo(t)])], ST.taxon)}</select>
+    <select id="sP" aria-label="기간">${opt(Object.entries(PER_LB), ST.per)}</select>
+    <select id="sV" aria-label="기간 선택" ${ST.per === 'all' ? 'disabled' : ''}>${ST.per === 'all' ? '<option>—</option>' : opt([['', `전체 (${PER_LB[ST.per]} 추이)`], ...perVals.map(v => [v, perLabel(ST.per, v)])], ST.pv)}</select>
+    <select id="sS" aria-label="조사종" style="grid-column:1/-1"><option value="">조사종 선택 (종별 기술통계)</option>${TAXON_IDS.filter(t => spBy[t]).map(t => `<optgroup label="${taxKo(t)}">${[...spBy[t]].sort((a, b) => a.localeCompare(b, 'ko')).map(n => `<option value="${esc(n)}" ${ST.sp === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <div class="st-top"><span class="hint">${B.length}건 분석${ST.sp ? ` · 조사종 ${esc(ST.sp)} ${B.filter(r => r.f.species === ST.sp).length}건` : ''}</span>${B.length ? '<button class="btn sm line" id="sPdf">PDF로 저장</button>' : ''}</div>`;
+  h += B.length ? statsBody(B) : '<div class="empty">조건에 맞는 야장이 없습니다</div>';
+  const keep = $('#drBody').scrollTop;
   $('#drBody').innerHTML = h;
   $('#sW').onchange = e => { ST.who = e.target.value; paneStats(); };
   $('#sT').onchange = e => { ST.taxon = e.target.value; paneStats(); };
-  $('#sY').onchange = e => { ST.year = e.target.value; paneStats(); };
-  $('#sS').onchange = e => { ST.sp = e.target.value; paneStats(); };
+  $('#sP').onchange = e => { ST.per = e.target.value; ST.pv = ''; paneStats(); };
+  $('#sV').onchange = e => { ST.pv = e.target.value; paneStats(); };
+  $('#sS').onchange = e => { ST.sp = e.target.value; paneStats(); const c = $('#drBody .sp-head'); if (c) c.scrollIntoView({ block: 'start' }); };
+  $$('[data-sp]', $('#drBody')).forEach(tr => tr.onclick = () => { ST.sp = tr.dataset.sp; paneStats(); const c = $('#drBody .sp-head'); if (c) c.scrollIntoView({ block: 'start' }); });
   if ($('#sPdf')) $('#sPdf').onclick = () => pdfStats();
   bindAdmBar(paneStats);
-  $$('.bp-btn', $('#drBody')).forEach(b => b.onclick = () => { const box = $(`[data-bpbox="${b.dataset.bp}"]`); box.hidden = !box.hidden; b.classList.toggle('on', !box.hidden); });
+  if (keep) $('#drBody').scrollTop = keep;
 }
 
 /* =========================================================
@@ -1447,7 +1545,7 @@ function pdfRecords(taxon) {
 }
 function pdfRecord(r) { printReport(recordPage(r), `현지조사표_${r.f.serial || r.f.species || r.id}`); }
 function pdfStats() {
-  const L = statFilter(); if (!L.length) return toast('출력할 자료가 없습니다');
+  const L = statBase(); if (!L.length) return toast('출력할 자료가 없습니다');
   printReport(`<section class="pr-stats">${repHead('멸종위기종 현지조사 기술통계 보고서', `${esc(filterDesc())} · ${L.length}건 · 출력 ${todayStr()}`)}${statsBody(L, true)}</section>`,
     `전자야장_통계_${todayStr().replace(/-/g, '')}`);
 }
