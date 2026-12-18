@@ -59,6 +59,22 @@ body:has(#drawer.on):not(:has(.modal)) #wm{left:auto;width:min(440px,90vw)}   /*
   box-shadow:0 2px 10px rgba(20,30,60,.2);display:grid;place-items:center}
 #btnLocate{bottom:calc(24px + var(--sab))}
 #btnFit{bottom:calc(76px + var(--sab))}
+#btnGuide{position:fixed;z-index:500;left:10px;bottom:calc(130px + var(--sab));width:52px;height:52px;padding:0;border:0;border-radius:14px;background:none;cursor:pointer;
+  box-shadow:0 3px 12px rgba(20,30,60,.28);transition:transform .15s}#btnGuide:active{transform:scale(.93)}#btnGuide img{width:100%;height:100%;display:block;border-radius:14px}
+.gd-search{display:flex;gap:6px;align-items:center;border:1.5px solid var(--navy);border-radius:12px;padding:0 10px;background:#fff}
+.gd-search input{flex:1;border:0;outline:0;font:inherit;font-size:16px;padding:11px 0;background:none;min-width:0}
+.gd-list{margin-top:8px;max-height:min(50vh,360px);overflow:auto}
+.gd-list button{display:flex;width:100%;align-items:center;gap:8px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 4px;font:inherit;cursor:pointer}
+.gd-list button:hover,.gd-list button:focus{background:var(--navy-soft);outline:0}
+.gd-list b{font-size:15px}.gd-list i{color:var(--muted);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-g{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}.gd-g.g1{background:#fde8e6;color:#b3261e}.gd-g.g2{background:#fff3dc;color:#8a5a00}
+.gd-tx{font-size:11px;color:var(--muted);white-space:nowrap}
+.gd-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}.gd-h h3{margin:0;font-size:21px}.gd-h .sci{font-style:italic;color:var(--muted);font-size:13.5px}
+.gd-sec{margin-top:14px}.gd-sec h4{margin:0 0 5px;font-size:13.5px;color:var(--navy);border-left:3px solid var(--navy);padding-left:7px}
+.gd-sec p{margin:0 0 3px;font-size:14px;line-height:1.65;word-break:keep-all}.gd-sec p.li{padding-left:.9em;text-indent:-.9em}
+.gd-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gd-kv div{background:var(--navy-soft);border-radius:10px;padding:7px 8px;text-align:center}.gd-kv span{display:block;font-size:11px;color:var(--muted)}.gd-kv b{font-size:13px}
+.gd-cal{display:grid;grid-template-columns:72px repeat(12,1fr);gap:2px;font-size:11px;align-items:center}.gd-cal .m{text-align:center;color:var(--muted)}.gd-cal .c{height:14px;border-radius:3px;background:#eef0f5}.gd-cal .c.on{background:#2d7a4f}.gd-cal .lb{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-src{margin-top:16px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
 .lg{white-space:nowrap}
 .adm-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border-radius:12px;background:var(--navy-soft)}
 .adm-bar .chip{font-size:12.5px}.adm-bar .badge.admin{background:#fff}.adm-bar .hint{flex:1 1 100%;margin:0}
@@ -370,6 +386,7 @@ textarea:focus{border-color:var(--navy2)}
 .modal .acts .btn{flex:1}
 .modal.full .box{max-width:none;height:100%;max-height:none;border-radius:0;padding:0;display:flex;flex-direction:column}
 .modal.full{padding:0}
+.modal.gd .box{max-width:520px}
 .modal.wide .box{max-width:680px;padding:16px}.modal.wide .acts .btn{white-space:nowrap;padding-left:10px;padding-right:10px}.modal.wide .acts{position:sticky;bottom:-16px;background:#fff;padding:10px 0 4px;margin-top:10px}
 .warn .box{text-align:center;border-top:6px solid var(--danger)}
 .warn .ic{width:56px;height:56px;border-radius:50%;background:#fdecea;color:var(--danger);display:grid;place-items:center;margin:4px auto 12px;font-size:28px}
@@ -438,6 +455,7 @@ textarea:focus{border-color:var(--navy2)}
   <button id="btnInstall" title="앱 설치"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>설치</button>
   <button id="btnMenu" aria-label="메뉴"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
+<button id="btnGuide" aria-label="멸종위기종 도감 검색" title="멸종위기종 도감 검색"><img src="icons/guide-btn.png" alt="ESFN 멸종위기종 도감"></button>
 <button class="mini-btn" id="btnFit" aria-label="전체 조사지점 보기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <button class="mini-btn" id="btnLocate" aria-label="내 위치"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 <div id="countChip">조사지점 0</div>
@@ -503,7 +521,7 @@ textarea:focus{border-color:var(--navy2)}
 /* =========================================================
    멸종위기 야생생물 전자야장 (식물·곤충·조류)
    ========================================================= */
-const APP_VER = '2.7.1';
+const APP_VER = '2.7.2';
 const APP_URL = 'https://hakbonglee0113-source.github.io/endangered_species_dist/';   // 배포 주소 (QR코드 이미지: icons/app-qr.png)
 const TAXA = {
   plant: { ko: '식물', color: '#2d7a4f', co: 'plants', sketch: '입지위치도', grp: 'PL', ex: '한라송이풀' },
@@ -908,6 +926,57 @@ function fitAll() {
   if (pts.length) map.fitBounds(pts, { padding: [60, 60], maxZoom: 15 }); else map.setView([36.2, 127.9], 7);
 }
 $('#btnFit').onclick = fitAll;
+$('#btnGuide').onclick = () => openGuide();
+/* =========================================================
+   멸종위기종 도감 — 국명(또는 학명·초성)으로 찾아 282종 상세 정보를 보여 줌
+   자료: 국립생태원. 2023. 한 눈에 보는 멸종위기 야생생물 (본문 텍스트만 발췌, data/guide.json)
+   ========================================================= */
+const GD = { data: null, wait: null };
+function gdLoad() { return GD.wait ||= fetch('data/guide.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(j => { j.species.forEach(s => { s.k = acNorm(s.n); s.c = choOf(s.k); s.sl = s.sci.toLowerCase(); }); return (GD.data = j); }).catch(e => { GD.wait = null; throw e; }); }
+function gdFind(q) {
+  const S = GD.data.species, n = acNorm(q), lo = n.toLowerCase(), cho = /^[ㄱ-ㅎ]+$/.test(n);
+  if (!n) return [];
+  return S.map(s => { let r = 0;
+    if (cho) r = s.c.startsWith(n) ? 2 : s.c.includes(n) ? 3 : 0;
+    else r = s.k === n ? 1 : s.k.startsWith(n) ? 2 : s.k.includes(n) ? 3 : s.sl.replace(/\s+/g, '').includes(lo) ? 4 : 0;
+    return [r, s]; }).filter(x => x[0]).sort((a, b) => a[0] - b[0] || a[1].n.localeCompare(b[1].n, 'ko')).slice(0, 30).map(x => x[1]);
+}
+const gdBadge = g => `<span class="gd-g ${g === 'Ⅰ' ? 'g1' : 'g2'}">${g}급</span>`;
+async function openGuide(name) {
+  let m;
+  const body = () => $('#gdBody', m.el);
+  const showList = q => { const R = gdFind(q), L = $('#gdList', m.el);
+    L.innerHTML = !acNorm(q) ? `<div class="hint" style="padding:10px 2px">멸종위기 야생생물 ${GD.data.count}종 — 국명(초성 가능) 또는 학명을 입력하세요</div>`
+      : R.length ? R.map(s => `<button type="button" data-gn="${esc(s.n)}">${gdBadge(s.g)}<b>${esc(s.n)}</b><i>${esc(s.sci)}</i><span class="gd-tx">${esc(s.tx)}</span></button>`).join('')
+      : '<div class="hint" style="padding:10px 2px">찾는 종이 없습니다. 멸종위기 야생생물 282종(2022.12.9. 지정)만 수록되어 있습니다</div>';
+    $$('[data-gn]', L).forEach(b => b.onclick = () => showSp(b.dataset.gn)); };
+  const showSp = n => { const s = GD.data.species.find(x => x.n === n); if (!s) return;
+    const sec = (t, v) => v ? `<div class="gd-sec"><h4>${t}</h4>${String(v).split('\n').map(l => l.startsWith('• ') ? `<p class="li">${esc(l)}</p>` : `<p>${esc(l)}</p>`).join('')}</div>` : '';
+    const cal = s.cal.length ? `<div class="gd-sec"><h4>생활사 시기</h4><div class="gd-cal"><span></span>${[...Array(12)].map((_, i) => `<span class="m">${i + 1}</span>`).join('')}${s.cal.map(([lb, ms]) => {
+      const on = new Set(); ms.replace(/월/g, '').split(',').forEach(r => { const [a, b] = r.trim().split('~').map(Number); for (let k = a; k <= (b || a); k++) on.add(k); });
+      return `<span class="lb" title="${esc(lb)} ${esc(ms)}">${esc(lb)}</span>${[...Array(12)].map((_, i) => `<span class="c ${on.has(i + 1) ? 'on' : ''}"></span>`).join('')}`; }).join('')}</div>
+      <div class="hint" style="margin-top:4px">${s.cal.map(([lb, ms]) => `${esc(lb)} ${esc(ms)}`).join(' · ')}</div></div>` : '';
+    body().innerHTML = `<button type="button" class="btn sm line" id="gdBack" style="margin-bottom:10px">‹ 검색으로</button>
+      <div class="gd-h"><div style="flex:1"><h3>${esc(s.n)}</h3><div class="sci">${esc(s.sci)}</div></div>${gdBadge(s.g)}</div>
+      <div class="hint">${esc(s.tx)} · ${esc(s.cls)}${s.note ? ' · ' + esc(s.note.replace(/^\*\s*/, '')) : ''}</div>
+      <div class="gd-sec"><h4>보전 현황</h4><div class="gd-kv"><div><span>IUCN 적색목록</span><b>${esc(s.red.IUCN || '-')}</b></div><div><span>국가생물적색목록</span><b>${esc(s.red['국가생물적색목록'] || '-')}</b></div><div><span>CITES</span><b>${esc(s.red.CITES || '-')}</b></div></div>
+        <div class="hint" style="margin:8px 0 4px">기관별 지정관리</div><div class="gd-kv">${Object.entries(s.mgmt).map(([k, v]) => `<div><span>${esc(k)}</span><b>${v === '○' ? '지정' : esc(v || '-')}</b></div>`).join('')}</div></div>
+      ${sec('지정 이력', s.hist.join('\n'))}${sec('형태', s.morph)}${sec('생태', s.eco)}${cal}${sec('분포', s.dist)}${sec('위협 요인', s.thr)}
+      <div class="gd-src">출처: ${esc(GD.data.source.cite)}${s.p ? `, ${s.p}쪽` : ''}. 사진은 수록하지 않았습니다.</div>`;
+    $('#gdBack', m.el).onclick = () => { body().innerHTML = searchHTML(); bindSearch($('#gdQ', m.el).value); };
+    body().scrollTop = 0; m.el.querySelector('.box').scrollTop = 0; qLog('guide_view', { sp: s.n }); };
+  let lastQ = '';
+  const searchHTML = () => `<div class="gd-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="gdQ" type="search" placeholder="멸종위기종 국명 검색 (예: 팔색조, ㅍㅅㅈ)" autocomplete="off" enterkeyhint="search" value="${esc(lastQ)}"></div><div class="gd-list" id="gdList"></div>`;
+  const bindSearch = q => { const inp = $('#gdQ', m.el); inp.value = q || ''; showList(inp.value);
+    inp.oninput = () => { lastQ = inp.value; showList(inp.value); };
+    inp.onkeydown = e => { if (e.key === 'Enter') { const R = gdFind(inp.value); if (R.length) showSp(R[0].n); } };
+    setTimeout(() => inp.focus(), 60); };
+  m = showModal(`<h3 style="display:flex;align-items:center;gap:8px"><img src="icons/guide-btn.png" alt="" style="width:28px;height:28px;border-radius:7px">멸종위기종 도감</h3><div id="gdBody"><div class="hint">불러오는 중…</div></div>`, { cls: 'gd', acts: [['닫기', 'ghost']] });
+  try { await gdLoad(); } catch (e) { body().innerHTML = '<div class="hint">도감 자료를 불러오지 못했습니다. 인터넷에 연결된 상태에서 한 번 열어 주세요</div>'; return; }
+  body().innerHTML = searchHTML(); bindSearch(name || '');
+  if (name && GD.data.species.some(s => s.n === name)) showSp(name);
+}
 let meMarker = null;
 $('#btnLocate').onclick = async () => {
   toast('현재 위치 확인 중…');

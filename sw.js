@@ -1,10 +1,10 @@
 /* 멸종위기종 전자야장 Service Worker */
-const VER = 'v2.7.1';
+const VER = 'v2.7.2';
 const SHELL = 'es-shell-' + VER;
 const TILES = 'es-tiles';
 const SHELL_FILES = ['./', './index.html', './registry.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/app-qr.png',
-  './data/endangered.json', './data/plants.json', './data/insects.json', './data/birds.json', './data/kr_sido.json', './data/kr_sgg.json', './config.js', './vendor/supabase.js'];
+  './data/endangered.json', './data/plants.json', './data/insects.json', './data/birds.json', './data/kr_sido.json', './data/kr_sgg.json', './data/guide.json', './icons/guide-btn.png', './config.js', './vendor/supabase.js'];
 const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 const TILE_HOSTS = ['tile.openstreetmap.org', 'server.arcgisonline.com'];
